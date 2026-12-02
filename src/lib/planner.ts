@@ -1,11 +1,21 @@
-import { amortize, breakEvenMonth, monthlyPayment, positionAt, refinanceSavings } from './mortgage';
-import type { Schedule } from './mortgage';
+import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, positionAt, refinanceSavings } from './mortgage';
+import type { CashBudgetScenario, Loan, Schedule } from './mortgage';
 import { duration, money, payoffDate } from './format';
 
-interface Scenario { label: string; schedule: Schedule; }
+interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
 const colors = ['#9aa8b9', '#4b65d8', '#418b7b'];
-const commonFields = ['balance', 'rate', 'years'];
+const commonFields = ['balance', 'rate', 'years', 'payment'];
+const budgetLabels = { current: 'Keep current loan', principal: 'Principal payment, keep payment', recast: 'Recast', refinance: 'Refinance' };
+
+function downloadCsv(filename: string, lines: string[]) {
+  const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function drawChart(canvas: HTMLCanvasElement, series: ChartSeries[]) {
   const width = canvas.clientWidth;
@@ -72,73 +82,130 @@ function drawChart(canvas: HTMLCanvasElement, series: ChartSeries[]) {
 }
 
 function mountPlanner(root: HTMLElement) {
-  const form = root.querySelector<HTMLFormElement>('form')!;
+  const form = root.querySelector<HTMLFormElement>('form.loan-form')!;
+  const budgetForm = root.querySelector<HTMLFormElement>('[data-budget-form]');
+  const budgetDetails = root.querySelector<HTMLDetailsElement>('[data-budget-comparison]');
+  const statementDetails = root.querySelector<HTMLDetailsElement>('[data-statement]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-chart]')!;
   const mode = root.dataset.mode!;
   const compact = root.dataset.compact === 'true';
   let scenarios: Scenario[] = [];
   let series: ChartSeries[] = [];
+  let budgetScenarios: CashBudgetScenario[] = [];
 
-  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
-  const value = (name: string, fallback = 0) => field(name) ? Number(field(name)!.value) : fallback;
+  const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
+  const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
   const set = (name: string, text: string) => { const element = root.querySelector(`[data-${name}]`); if (element) element.textContent = text; };
+  type SavedInputs = Record<string, number | boolean | null>;
+  function savedInputs(key: string): SavedInputs {
+    try { return JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch { return {}; }
+  }
 
   try {
-    const saved = { ...JSON.parse(sessionStorage.getItem('financial-calc:loan') || '{}'), ...JSON.parse(sessionStorage.getItem(`financial-calc:${mode}`) || '{}') };
+    const saved = { ...savedInputs('financial-calc:loan'), ...savedInputs(`financial-calc:${mode}`) };
     for (const [name, savedValue] of Object.entries(saved)) {
       const input = field(name);
       if (!input) continue;
       if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = savedValue === true;
       else if (typeof savedValue === 'number' && Number.isFinite(savedValue)) input.value = String(savedValue);
+      else if (savedValue === null) input.value = '';
     }
+    statementDetails.open = !!field('payment')?.value;
+    if (budgetDetails) budgetDetails.open = saved.budgetOpen === true;
     if (Object.keys(saved).length) set('example', 'Your numbers');
   } catch { /* The calculator also works when browser storage is unavailable. */ }
 
   function saveInputs() {
-    const shared: Record<string, number | boolean> = {};
-    const specific: Record<string, number | boolean> = {};
-    for (const input of Array.from(form.elements)) {
+    const shared = savedInputs('financial-calc:loan');
+    const specific = savedInputs(`financial-calc:${mode}`);
+    for (const input of [...Array.from(form.elements), ...Array.from(budgetForm?.elements || [])]) {
       if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement) || !input.name) continue;
-      const inputValue = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : Number(input.value);
+      const inputValue = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value.trim() ? Number(input.value) : null;
       (commonFields.includes(input.name) ? shared : specific)[input.name] = inputValue;
     }
+    if (budgetDetails) specific.budgetOpen = budgetDetails.open;
     try {
       sessionStorage.setItem('financial-calc:loan', JSON.stringify(shared));
       sessionStorage.setItem(`financial-calc:${mode}`, JSON.stringify(specific));
     } catch { /* Storage is optional. */ }
   }
 
+  function currentLoan(): Loan {
+    return {
+      balance: value('balance'), annualRate: value('rate'),
+      months: field('years')!.value.trim() ? Math.round(value('years') * 12) : 600,
+      payment: field('payment')!.value.trim() ? value('payment') : undefined,
+    };
+  }
+
+  function renderBudget() {
+    if (!budgetForm || !budgetDetails?.open) return;
+    const error = root.querySelector<HTMLElement>('[data-budget-error]')!;
+    const output = root.querySelector<HTMLElement>('[data-budget-output]')!;
+    const download = root.querySelector<HTMLButtonElement>('[data-budget-download]')!;
+    try {
+      if (root.classList.contains('planner--invalid')) throw new Error('Update the current mortgage inputs above before comparing the cash budget.');
+      if (!budgetForm.checkValidity()) throw new Error('Check the cash-budget inputs and use values within the shown limits.');
+      if (!field('years')!.value.trim()) throw new Error('Enter the contractual remaining term above. The recast option needs it, even when you use a statement payment.');
+      const holdingMonths = Math.round(value('budgetYears') * 12);
+      const recastFee = mode === 'recast' ? value('fees') : value('budgetRecastFee');
+      const recastExtra = mode === 'recast' ? value('recastExtra') : value('budgetRecastExtra');
+      budgetScenarios = compareCashBudget({
+        loan: currentLoan(), cashBudget: value('cashBudget'), holdingMonths,
+        recastFee, recastExtraMonthly: recastExtra,
+        refinanceRate: value('budgetRate'), refinanceMonths: Math.round(value('budgetTerm') * 12), refinanceFee: value('budgetFees'),
+      });
+      set('budget-heading', `At the end of ${duration(holdingMonths)}`);
+      root.querySelector('[data-budget-rows]')!.innerHTML = budgetScenarios.map(option => `<tr><th scope="row">${budgetLabels[option.id]}${option.id === 'current' ? `<small>${money(value('cashBudget'), 2)} kept as cash</small>` : option.id === 'recast' && recastExtra ? `<small>Includes ${money(recastExtra, 2)}/mo extra</small>` : ''}</th><td>${money(option.upfrontCash, 2)}<small>${money(option.upfrontPrincipal, 2)} principal + ${money(option.upfrontFees, 2)} fees</small></td><td>${money(option.regularPayment, 2)}</td><td>${money(option.paymentsMade, 2)}</td><td>${money(option.remainingBalance, 2)}</td><td class="${option.savings >= 0 ? 'budget-saving' : 'budget-cost'}">${money(option.savings, 2)}</td></tr>`).join('');
+      set('budget-summary', `The principal-payment option keeps your current monthly P&I. Recast uses the same ${value('rate')}% rate and ${duration(currentLoan().months)} remaining term, with a ${money(recastFee)} fee. Refinance uses ${value('budgetRate')}% for ${duration(Math.round(value('budgetTerm') * 12))}, with ${money(value('budgetFees'))} closing costs. Negative savings mean additional cost.`);
+      output.hidden = false;
+      error.hidden = true;
+      download.disabled = false;
+    } catch (caught) {
+      error.textContent = caught instanceof Error ? caught.message : 'Check the cash budget and try again.';
+      error.hidden = false;
+      output.hidden = true;
+      download.disabled = true;
+      budgetScenarios = [];
+    }
+    saveInputs();
+  }
+
   function render() {
     const error = root.querySelector<HTMLElement>('[data-error]')!;
     const download = root.querySelector<HTMLButtonElement>('[data-download]');
     try {
+      (field('years') as HTMLInputElement).required = mode === 'recast' || !field('payment')!.value.trim();
       if (!form.checkValidity()) throw new Error('Check the highlighted inputs. Enter a balance above zero and use values within the shown limits.');
       const balance = value('balance');
       const rate = value('rate');
-      const months = Math.round(value('years') * 12);
-      const basePayment = monthlyPayment(balance, rate, months);
-      const current = amortize({ balance, annualRate: rate, months });
+      const loan = currentLoan();
+      const months = loan.months;
+      const current = amortize(loan);
+      const basePayment = current.monthlyPayment;
       let alternative: Schedule;
       if (mode === 'recast') {
         const lump = value('lump');
         if (lump >= balance) throw new Error('For a recast, enter a principal payment smaller than the remaining loan balance.');
         const fees = value('fees');
-        alternative = amortize({ balance: balance - lump, annualRate: rate, months });
+        const recastExtra = value('recastExtra');
+        alternative = amortize({ balance: balance - lump, annualRate: rate, months, extraMonthly: recastExtra });
         const keepPayment = amortize({ balance: balance - lump, annualRate: rate, months, payment: basePayment });
-        scenarios = [{ label: 'Keep current loan', schedule: current }, { label: 'Pay lump sum, keep payment', schedule: keepPayment }, { label: 'Recast your loan', schedule: alternative }];
-        set('main-label', 'Your monthly payment after recast');
+        scenarios = [{ label: 'Keep current loan', schedule: current }, { label: 'Pay lump sum, keep payment', schedule: keepPayment }, { label: recastExtra ? 'Recast + extra payments' : 'Recast your loan', schedule: alternative, extraMonthly: recastExtra }];
+        set('main-label', 'Your required payment after recast');
         set('main-value', money(alternative.monthlyPayment, 2));
         set('main-unit', '/mo');
-        set('context', `${money(basePayment - alternative.monthlyPayment, 2)} less each month`);
+        const difference = basePayment - alternative.monthlyPayment;
+        set('context', recastExtra ? `${money(alternative.monthlyPayment + recastExtra, 2)}/mo planned, including ${money(recastExtra, 2)} extra` : `${money(Math.abs(difference), 2)} ${difference >= 0 ? 'less' : 'more'} each month`);
         set('secondary-label', 'Net interest savings after fee');
         set('secondary-value', money(current.interest - alternative.interest - fees));
-        set('tertiary-label', 'Original monthly payment');
+        set('tertiary-label', 'Current monthly payment');
         set('tertiary-value', money(basePayment, 2));
         set('series-label', 'With recast');
-        set('chart-caption', compact ? 'Same rate. Same term. A smaller monthly commitment.' : `${money(lump)} paid toward principal now, plus a ${money(fees)} recast fee. Your original payoff term stays the same.`);
+        set('chart-caption', compact ? 'Same rate. Same term. A smaller monthly commitment.' : `${money(lump)} paid toward principal now, plus a ${money(fees)} recast fee. ${recastExtra ? `Your required payment uses the original term. Paying ${money(recastExtra, 2)} extra each month projects payoff in ${duration(alternative.rows.length)}.` : 'The new required payment uses your remaining contractual term.'}`);
       } else if (mode === 'extra') {
-        alternative = amortize({ balance, annualRate: rate, months, extraMonthly: value('extra'), lumpSum: value('lump'), lumpMonth: value('lumpMonth', 1) });
-        scenarios = [{ label: 'Keep current loan', schedule: current }, { label: 'Your extra-payment plan', schedule: alternative }];
+        alternative = amortize({ ...loan, extraMonthly: value('extra'), extraYearly: value('annual'), annualStartMonth: value('annualMonth', 12), lumpSum: value('lump'), lumpMonth: value('lumpMonth', 1) });
+        scenarios = [{ label: 'Keep current loan', schedule: current }, { label: 'Your extra-payment plan', schedule: alternative, extraMonthly: value('extra') }];
         set('main-label', 'Interest you could save');
         set('main-value', money(current.interest - alternative.interest));
         set('main-unit', '');
@@ -148,7 +215,7 @@ function mountPlanner(root: HTMLElement) {
         set('tertiary-label', 'Regular payment with extra');
         set('tertiary-value', `${money(basePayment + value('extra'), 2)}/mo`);
         set('series-label', 'With extra payments');
-        set('chart-caption', `${money(value('extra'))} extra each month. ${value('lump') ? `${money(value('lump'))} extra in month ${value('lumpMonth')}.` : 'Change the inputs to test a one-time payment too.'}`);
+        set('chart-caption', `${money(value('extra'))} extra each month. ${money(value('annual'))} extra every 12 months, starting in month ${value('annualMonth', 12)}. ${value('lump') ? `${money(value('lump'))} extra in month ${value('lumpMonth')}.` : ''}`);
       } else {
         const fees = value('fees');
         const financeFees = (field('financeFees') as HTMLInputElement).checked;
@@ -173,26 +240,29 @@ function mountPlanner(root: HTMLElement) {
         if (horizon) {
           const original = positionAt(current, hold);
           const replacement = positionAt(alternative, hold);
-          const cashBreakEven = monthlyDifference > 0 ? Math.ceil(upfront / monthlyDifference) : null;
-          const cashExplanation = cashBreakEven === null ? 'is not reached through monthly payment savings.' : financeFees ? 'starts immediately because closing costs are financed. Interest on those costs is included in the cost comparison above.' : `takes ${duration(cashBreakEven)} using upfront costs divided by monthly payment savings. Cost break-even also accounts for the difference in remaining principal.`;
+          const cashBreakEven = cashFlowBreakEvenMonth(current, alternative, upfront);
+          const cashExplanation = cashBreakEven === null ? 'is not reached through cumulative payment savings.' : cashBreakEven === 0 ? `starts immediately because there are no upfront fees and the new payment is no higher.${financeFees ? ' Financed costs and their interest are included in the cost comparison above.' : ''}` : `first occurs after ${duration(cashBreakEven)}, when cumulative payment savings cover upfront fees. Payments stop at payoff. Cost break-even also accounts for the difference in remaining principal.`;
           horizon.innerHTML = `<h3>At the end of ${hold / 12} years</h3><div><span>Current loan balance<strong>${money(original.balance)}</strong></span><span>New loan balance<strong>${money(replacement.balance)}</strong></span><span>Net ${savings >= 0 ? 'savings' : 'additional cost'}<strong>${money(Math.abs(savings))}</strong></span></div><p>Cash-flow break-even ${cashExplanation}</p>`;
         }
       }
       series = [{ label: 'Current loan', schedule: current, color: colors[0] }, { label: 'Your plan', schedule: alternative, color: colors[1] }];
       drawChart(canvas, series);
       const comparison = root.querySelector('[data-comparison]');
-      if (comparison) comparison.innerHTML = scenarios.map((item, index) => `<tr class="${index === scenarios.length - 1 ? 'selected-scenario' : ''}"><th scope="row"><span class="scenario-dot" style="background:${index === scenarios.length - 1 ? colors[1] : index === 0 ? colors[0] : colors[2]}"></span>${item.label}</th><td>${money(item.schedule.monthlyPayment + (mode === 'extra' && index === 1 ? value('extra') : 0), 2)}</td><td>${money(item.schedule.interest)}</td><td>${duration(item.schedule.rows.length)}</td></tr>`).join('');
+      set('table-description', 'Monthly amounts include planned monthly extras. Yearly and one-time extras appear in the schedule.');
+      if (comparison) comparison.innerHTML = scenarios.map((item, index) => `<tr class="${index === scenarios.length - 1 ? 'selected-scenario' : ''}"><th scope="row"><span class="scenario-dot" style="background:${index === scenarios.length - 1 ? colors[1] : index === 0 ? colors[0] : colors[2]}"></span>${item.label}</th><td>${money(item.schedule.monthlyPayment + (item.extraMonthly || 0), 2)}</td><td>${money(item.schedule.interest)}</td><td>${duration(item.schedule.rows.length)}</td></tr>`).join('');
       const table = root.querySelector('[data-schedule]');
       if (table) table.innerHTML = alternative.rows.map(row => `<tr><th scope="row">${row.month}</th><td>${money(row.payment, 2)}</td><td>${money(row.principal, 2)}</td><td>${money(row.interest, 2)}</td><td>${money(row.balance, 2)}</td></tr>`).join('');
       error.hidden = true;
       root.classList.remove('planner--invalid');
       if (download) download.disabled = false;
       saveInputs();
+      renderBudget();
     } catch (caught) {
       error.textContent = caught instanceof Error ? caught.message : 'Check your loan details and try again.';
       error.hidden = false;
       root.classList.add('planner--invalid');
       if (download) download.disabled = true;
+      renderBudget();
     }
   }
 
@@ -205,19 +275,40 @@ function mountPlanner(root: HTMLElement) {
     }
   });
   form.addEventListener('input', () => { set('example', 'Your numbers'); render(); });
-  root.querySelector('[data-reset]')?.addEventListener('click', () => { form.reset(); set('example', 'Example numbers'); render(); });
+  root.querySelector('[data-reset]')?.addEventListener('click', () => {
+    form.reset(); budgetForm?.reset(); statementDetails.open = false;
+    if (budgetDetails) budgetDetails.open = false;
+    set('example', 'Example numbers'); render();
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-annual-payments]').forEach(button => button.addEventListener('click', () => {
+    try {
+      field('annual')!.value = (amortize(currentLoan()).monthlyPayment * Number(button.dataset.annualPayments)).toFixed(2);
+      set('example', 'Your numbers');
+    } catch { /* render() shows the current-loan validation error. */ }
+    render();
+  }));
+  budgetDetails?.addEventListener('toggle', () => { renderBudget(); saveInputs(); });
+  budgetForm?.addEventListener('submit', event => { event.preventDefault(); renderBudget(); });
+  budgetForm?.addEventListener('input', () => renderBudget());
+  root.querySelectorAll<HTMLButtonElement>('[data-budget-years]').forEach(button => button.addEventListener('click', () => {
+    field('budgetYears')!.value = button.dataset.budgetYears!;
+    renderBudget();
+  }));
+  root.querySelector('[data-budget-download]')?.addEventListener('click', () => {
+    if (!budgetScenarios.length) return;
+    const lines = ['Scenario,Holding months,Cash budget,Upfront principal,Upfront fees,Upfront cash,Regular monthly PI,Payments made,Remaining balance,Total cost,Net savings vs current'];
+    for (const option of budgetScenarios) {
+      lines.push([`"${budgetLabels[option.id]}"`, Math.round(value('budgetYears') * 12), value('cashBudget').toFixed(2), ...[option.upfrontPrincipal, option.upfrontFees, option.upfrontCash, option.regularPayment, option.paymentsMade, option.remainingBalance, option.totalCost, option.savings].map(amount => amount.toFixed(2))].join(','));
+    }
+    downloadCsv(`financial-calc-${mode}-cash-budget.csv`, lines);
+  });
   root.querySelector('[data-download]')?.addEventListener('click', () => {
     const lines = ['Scenario,Month,Payment,Principal,Interest,Balance'];
     for (const scenario of scenarios) {
       lines.push(`"${scenario.label}",0,0,0,0,${scenario.schedule.initialBalance.toFixed(2)}`);
       lines.push(...scenario.schedule.rows.map(row => `"${scenario.label}",${row.month},${row.payment.toFixed(2)},${row.principal.toFixed(2)},${row.interest.toFixed(2)},${row.balance.toFixed(2)}`));
     }
-    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `financial-calc-${mode}-schedule.csv`;
-    anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadCsv(`financial-calc-${mode}-schedule.csv`, lines);
   });
   new ResizeObserver(() => drawChart(canvas, series)).observe(canvas.parentElement!);
   document.fonts.ready.then(() => drawChart(canvas, series));

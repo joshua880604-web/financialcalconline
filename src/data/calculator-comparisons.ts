@@ -27,11 +27,11 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
     rows: [
       {
         feature: 'Starting loan details',
-        values: ['Current balance, rate, and remaining term', 'Original loan amount, rate, term, and start date', 'Current balance, rate, and remaining years and months'],
+        values: ['Current balance, rate, remaining term, and optional statement P&I', 'Original loan amount, rate, term, and start date', 'Current balance, rate, and remaining years and months'],
       },
       {
         feature: 'After the lump-sum payment',
-        values: ['Compare recasting with keeping the original payment', 'Compare recasting with keeping the original payment', 'Recast with an optional extra monthly payment'],
+        values: ['Compare keeping the payment, recasting, and adding extra after recast', 'Compare recasting with keeping the original payment', 'Recast with an optional extra monthly payment'],
       },
       {
         feature: 'Recast fee',
@@ -39,7 +39,7 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
       },
       {
         feature: 'Results and repayment detail',
-        values: ['Three-scenario comparison, monthly schedule, and CSV download', 'Original, recast, and principal-paydown payment and interest comparisons', 'Before-and-after results, amortization schedule, and CSV download'],
+        values: ['Three scenarios, monthly schedule, CSV, and a separate same-cash-budget comparison with refinancing', 'Original, recast, and principal-paydown payment and interest comparisons', 'Before-and-after results, amortization schedule, and CSV download'],
       },
     ],
   },
@@ -54,11 +54,11 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
     rows: [
       {
         feature: 'Starting loan details',
-        values: ['Current balance, rate, and remaining term', 'Original loan details, or current balance, rate, and monthly payment', 'Home price, down payment, loan amount, rate, and term'],
+        values: ['Current balance and rate, plus remaining term or statement P&I', 'Original loan details, or current balance, rate, and monthly payment', 'Home price, down payment, loan amount, rate, and term'],
       },
       {
         feature: 'Recurring extra payments',
-        values: ['Monthly', 'Monthly and yearly inputs', 'Monthly'],
+        values: ['Monthly and yearly; choose the first yearly payment month; one- or two-payment yearly presets', 'Monthly and yearly inputs', 'Monthly'],
       },
       {
         feature: 'One-time payment',
@@ -81,7 +81,7 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
     rows: [
       {
         feature: 'Starting loan details',
-        values: ['Current balance, rate, and remaining term', 'Remaining balance and monthly payment, or original loan details', 'Remaining balance, remaining months, and current rate'],
+        values: ['Current balance and rate, plus remaining term or statement P&I', 'Remaining balance and monthly payment, or original loan details', 'Remaining balance, remaining months, and current rate'],
       },
       {
         feature: 'Closing-cost inputs',

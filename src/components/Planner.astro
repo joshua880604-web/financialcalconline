@@ -2,6 +2,7 @@
 import { appPath } from '../lib/paths';
 import { monthlyPayment, amortize, refinanceSavings, breakEvenMonth } from '../lib/mortgage';
 import { money, duration, payoffDate } from '../lib/format';
+import BudgetComparison from './BudgetComparison.astro';
 interface Props { mode: 'recast' | 'extra' | 'refinance'; compact?: boolean; }
 const { mode, compact = false } = Astro.props;
 const payment = monthlyPayment(350000, 6.5, 300);
@@ -11,7 +12,7 @@ const recast = amortize({ balance: 300000, annualRate: 6.5, months: 300 });
 const extra = amortize({ balance: 350000, annualRate: 6.5, months: 300, extraMonthly: 200 });
 const refinance = amortize({ balance: 350000, annualRate: 5.5, months: 300 });
 const initial = {
-  recast: { mainLabel: 'Your monthly payment after recast', main: money(recastPayment, 2), unit: '/mo', context: `${money(payment - recastPayment, 2)} less each month`, secondaryLabel: 'Net interest savings after fee', secondary: money(baseline.interest - recast.interest - (compact ? 0 : 300)), tertiaryLabel: 'Original monthly payment', tertiary: money(payment, 2), series: 'With recast' },
+  recast: { mainLabel: 'Your required payment after recast', main: money(recastPayment, 2), unit: '/mo', context: `${money(payment - recastPayment, 2)} less each month`, secondaryLabel: 'Net interest savings after fee', secondary: money(baseline.interest - recast.interest - (compact ? 0 : 300)), tertiaryLabel: 'Current monthly payment', tertiary: money(payment, 2), series: 'With recast' },
   extra: { mainLabel: 'Interest you could save', main: money(baseline.interest - extra.interest), unit: '', context: `Mortgage-free ${duration(300 - extra.rows.length)} sooner`, secondaryLabel: 'Your projected last payment', secondary: payoffDate(extra.rows.length), tertiaryLabel: 'Regular payment with extra', tertiary: `${money(payment + 200, 2)}/mo`, series: 'With extra payments' },
   refinance: { mainLabel: 'Your refinanced monthly payment', main: money(refinance.monthlyPayment, 2), unit: '/mo', context: `${money(payment - refinance.monthlyPayment, 2)} less each month`, secondaryLabel: 'Net savings after 5 years', secondary: money(refinanceSavings(baseline, refinance, 6000, 60)), tertiaryLabel: 'Cost break-even', tertiary: duration(breakEvenMonth(baseline, refinance, 6000)!), series: 'With refinance' },
 }[mode];
@@ -25,9 +26,17 @@ const initial = {
         <label class="field field--full">Remaining loan balance<div class="input-wrap"><span>$</span><input name="balance" type="number" min="1" max="50000000" step="0.01" value="350000" required inputmode="decimal" /></div></label>
         <label class="field">Interest rate<div class="input-wrap"><input name="rate" type="number" min="0" max="25" step="any" value="6.5" required inputmode="decimal" /><span>%</span></div></label>
         <label class="field">Remaining term<div class="input-wrap"><input name="years" type="number" min="0.083333333" max="50" step="any" value="25" required inputmode="decimal" /><span>years</span></div></label>
+        <details class="statement-details field--full" data-statement>
+          <summary>Use my statement payment<span aria-hidden="true">+</span></summary>
+          <label class="field">Current monthly principal &amp; interest<div class="input-wrap"><span>$</span><input name="payment" type="number" min="0.01" max="50000000" step="0.01" placeholder="Optional" inputmode="decimal" /></div></label>
+          <p class="field-help">Exclude escrow and extra payments. Leave blank to calculate from the remaining term. {mode === 'recast' ? 'A recast also needs your contractual remaining term.' : 'With a statement payment, the remaining term can be left blank.'}</p>
+        </details>
         {mode === 'recast' && <label class="field field--full">One-time principal payment<div class="input-wrap"><span>$</span><input name="lump" type="number" min="0" max="50000000" step="0.01" value="50000" required inputmode="decimal" /></div></label>}
         {mode === 'extra' && <>
           <label class="field field--full">Extra payment each month<div class="input-wrap"><span>$</span><input name="extra" type="number" min="0" max="1000000" step="0.01" value="200" required inputmode="decimal" /></div></label>
+          <label class="field">Extra payment each year<div class="input-wrap"><span>$</span><input name="annual" type="number" min="0" max="50000000" step="0.01" value="0" required inputmode="decimal" /></div></label>
+          <label class="field">First yearly payment<div class="input-wrap"><input name="annualMonth" type="number" min="1" max="600" step="1" value="12" required /><span>month</span></div></label>
+          <div class="annual-presets field--full"><p class="field-help">Fill the yearly amount from your monthly P&amp;I. This adds to any monthly extra above.</p><div><button type="button" data-annual-payments="1">1 extra payment / year</button><button type="button" data-annual-payments="2">2 extra payments / year</button></div></div>
           <label class="field">One-time payment<div class="input-wrap"><span>$</span><input name="lump" type="number" min="0" max="50000000" step="0.01" value="0" required inputmode="decimal" /></div></label>
           <label class="field">Make it in month<div class="input-wrap"><input name="lumpMonth" type="number" min="1" max="600" step="1" value="1" required /></div></label>
         </>}
@@ -39,7 +48,10 @@ const initial = {
           <label class="checkbox-field field--full"><input type="checkbox" name="financeFees" /> Add closing costs to the new loan</label>
           <label class="field field--full">How long will you keep the loan?<div class="input-wrap"><input name="holdYears" type="number" min="0.083333333" max="50" step="any" value="5" required inputmode="decimal" /><span>years</span></div></label>
         </>}
-        {!compact && mode === 'recast' && <label class="field field--full">Recast fee<div class="input-wrap"><span>$</span><input name="fees" type="number" min="0" max="100000" step="0.01" value="300" required inputmode="decimal" /></div></label>}
+        {!compact && mode === 'recast' && <>
+          <label class="field">Recast fee<div class="input-wrap"><span>$</span><input name="fees" type="number" min="0" max="100000" step="0.01" value="300" required inputmode="decimal" /></div></label>
+          <label class="field">Extra each month after recast<div class="input-wrap"><span>$</span><input name="recastExtra" type="number" min="0" max="1000000" step="0.01" value="0" required inputmode="decimal" /></div></label>
+        </>}
       </div>
       <button class="button button--primary calculate-button" type="submit">{compact ? 'See your possibilities' : 'Update my comparison'}<span class="arrow" aria-hidden="true">↗</span></button>
       <p class="form-note"><span class="privacy-dot" aria-hidden="true"></span>Your numbers stay in this browser.</p>
@@ -60,6 +72,7 @@ const initial = {
     <div class="table-scroll"><table class="comparison-table"><caption class="sr-only">Your mortgage scenario comparison</caption><thead><tr><th scope="col">Your options</th><th scope="col">Monthly principal & interest</th><th scope="col">Remaining interest</th><th scope="col">Paid off in</th></tr></thead><tbody data-comparison></tbody></table></div>
     {mode === 'refinance' && <div class="horizon-detail" data-horizon></div>}
     <details class="schedule-details"><summary>View month-by-month repayment schedule<span aria-hidden="true">+</span></summary><div class="table-scroll schedule-scroll"><table><caption class="sr-only">Alternative plan amortization</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div></details>
+    <BudgetComparison mode={mode} />
     <p class="calculation-note">Principal and interest only. Taxes, insurance, HOA fees, tax deductions, and investment returns are excluded. <a href={appPath('/methodology/')}>See the calculation assumptions</a>.</p>
   </div>}
 </section>
@@ -67,3 +80,17 @@ const initial = {
   import { mountPlanners } from '../lib/planner';
   mountPlanners();
 </script>
+
+<style>
+  .statement-details { border-block: 1px solid var(--line); padding-block: 5px; }
+  .statement-details summary { font-size: 11px; color: var(--blue); padding-block: 6px; gap: 10px; }
+  .statement-details .field { margin-top: 10px; }
+  .statement-details .field-help { margin: 9px 0; }
+  .field-help { color: var(--muted); font-size: 10px; line-height: 1.6; font-weight: 400; }
+  .annual-presets { margin-top: -6px; }
+  .annual-presets > div { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .annual-presets button { border: 1px solid #dce3ef; background: white; color: var(--blue); border-radius: 4px; padding: 7px 8px; font-size: 10px; }
+  .annual-presets button:hover { background: #eef2fc; }
+  .field-grid { align-items: end; }
+  .planner--compact .statement-details { grid-column: 1 / -1; }
+</style>

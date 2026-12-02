@@ -1,0 +1,67 @@
+---
+interface Props { mode: 'recast' | 'extra' | 'refinance'; }
+const { mode } = Astro.props;
+---
+<details class="budget-comparison" data-budget-comparison>
+  <summary><div><span class="budget-eyebrow">One budget. Three options.</span>Compare the same upfront cash budget</div><span aria-hidden="true">+</span></summary>
+  <div class="budget-body">
+    <p class="budget-intro">Compare a principal payment, a recast, and a refinance on the same future date. Each option uses the same cash now, with fees paid from that budget and the rest applied to principal.</p>
+    <form data-budget-form novalidate>
+      <div class="budget-fields">
+        <label class="field">Upfront cash budget, including fees<div class="input-wrap"><span>$</span><input name="cashBudget" type="number" min="0" max="50000000" step="0.01" value="50000" required inputmode="decimal" /></div></label>
+        <label class="field">Compare after<div class="input-wrap"><input name="budgetYears" type="number" min="0.083333333" max="50" step="any" value="5" required inputmode="decimal" /><span>years</span></div></label>
+        <label class="field">Refinance interest rate<div class="input-wrap"><input name="budgetRate" type="number" min="0" max="25" step="any" value="5.5" required inputmode="decimal" /><span>%</span></div></label>
+        <label class="field">Refinance term<div class="input-wrap"><input name="budgetTerm" type="number" min="1" max="50" step="1" value="25" required /><span>years</span></div></label>
+        <label class="field">Refinance closing costs, paid from budget<div class="input-wrap"><span>$</span><input name="budgetFees" type="number" min="0" max="1000000" step="0.01" value="6000" required inputmode="decimal" /></div></label>
+        {mode !== 'recast' && <>
+          <label class="field">Recast fee, paid from budget<div class="input-wrap"><span>$</span><input name="budgetRecastFee" type="number" min="0" max="100000" step="0.01" value="300" required inputmode="decimal" /></div></label>
+          <label class="field">Extra each month after recast<div class="input-wrap"><span>$</span><input name="budgetRecastExtra" type="number" min="0" max="1000000" step="0.01" value="0" required inputmode="decimal" /></div></label>
+        </>}
+      </div>
+      <div class="budget-actions"><button class="button button--dark" type="submit">Compare options <span class="arrow" aria-hidden="true">↗</span></button><div class="period-presets" aria-label="Holding period presets"><span>Try</span>{[3, 5, 10].map(years => <button type="button" data-budget-years={years}>{years} years</button>)}</div></div>
+      <p class="budget-assumptions">Uses the current balance, rate, {mode === 'recast' ? 'remaining term, statement payment, recast fee, and post-recast extra payment' : 'remaining term and optional statement payment'} above. {mode !== 'recast' && 'A recast needs the contractual remaining term. Other extra payments and refinance settings from the main plan are excluded.'}</p>
+      <p class="form-error" data-budget-error role="alert" hidden></p>
+    </form>
+    <div data-budget-output hidden>
+      <div class="budget-result-heading"><h3 data-budget-heading>At the end of 5 years</h3><button class="text-button" type="button" data-budget-download disabled>Download comparison ↓</button></div>
+      <p class="budget-scroll-hint">Scroll across the table to see every figure.</p>
+      <div class="table-scroll budget-table-scroll" tabindex="0" role="region" aria-label="Same cash budget comparison"><table><caption class="sr-only">Repayment options using the same upfront cash budget and holding period</caption><thead><tr><th scope="col">Option</th><th scope="col">Cash used now</th><th scope="col">Regular monthly P&amp;I</th><th scope="col">Payments by this date</th><th scope="col">Balance at this date</th><th scope="col">Net savings vs. current</th></tr></thead><tbody data-budget-rows></tbody></table></div>
+      <p class="budget-assumptions" data-budget-summary></p>
+      <p class="budget-assumptions">Net savings compare upfront cash + loan payments made + remaining principal. The current-loan reference keeps your cash, earning 0%. Figures use nominal dollars, with no tax deductions or investment returns. Regular monthly amounts include planned post-recast extras; annual and one-time extras are excluded. Monthly payments stop at payoff. Confirm recast eligibility and fees with your servicer.</p>
+    </div>
+  </div>
+</details>
+
+<style>
+  .budget-comparison { margin-top: 22px; border: 1px solid #dce4ef; border-radius: 7px; background: #fafbfd; }
+  summary { padding: 20px; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .budget-eyebrow { display: block; margin-bottom: 6px; color: var(--blue); font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; }
+  .budget-body { padding: 0 20px 22px; }
+  .budget-intro { max-width: 780px; font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 21px; }
+  .budget-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: end; }
+  .budget-actions { display: flex; align-items: center; gap: 20px; margin-top: 20px; flex-wrap: wrap; }
+  .period-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 11px; color: var(--muted); }
+  .period-presets button { background: white; border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; color: var(--blue); font-size: 11px; }
+  .period-presets button:hover { background: #eef2fc; }
+  .budget-assumptions { font-size: 11px; color: var(--muted); line-height: 1.8; margin-top: 15px; max-width: 900px; }
+  .budget-result-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 27px; margin-bottom: 15px; }
+  .budget-result-heading h3 { font-size: 15px; font-weight: 500; }
+  .budget-table-scroll { border: 1px solid var(--line); border-radius: 5px; background: white; }
+  .budget-scroll-hint { display: none; font-size: 10px; color: var(--muted); margin-bottom: 9px; }
+  table { min-width: 860px; }
+  .budget-table-scroll :global(small) { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; font-weight: 400; }
+  .budget-table-scroll :global(.budget-saving) { color: #327465; }
+  .budget-table-scroll :global(.budget-cost) { color: #a33d39; }
+  @media (max-width: 1100px) { .budget-scroll-hint { display: block; } }
+  @media (max-width: 760px) {
+    .budget-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .budget-table-scroll :global(th:first-child) { position: sticky; left: 0; z-index: 1; min-width: 140px; width: 140px; max-width: 140px; white-space: normal; background: white; box-shadow: 1px 0 var(--line); }
+    .budget-table-scroll :global(thead th:first-child) { background: #f8fafc; }
+  }
+  @media (max-width: 480px) {
+    summary { padding: 16px; font-size: 13px; }
+    .budget-body { padding: 0 14px 18px; }
+    .budget-fields { grid-template-columns: 1fr; }
+    .budget-result-heading { align-items: flex-start; flex-direction: column; gap: 9px; }
+  }
+</style>

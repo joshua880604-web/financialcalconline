@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amortize, monthlyPayment, positionAt, refinanceSavings, breakEvenMonth } from '../src/lib/mortgage.ts';
+import { amortize, monthlyPayment, positionAt, refinanceSavings, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget } from '../src/lib/mortgage.ts';
 
 test('standard fixed-rate payment matches the independent annuity formula', () => {
   const rate = 0.065 / 12;
@@ -90,4 +90,122 @@ test('a fee-free higher-rate refinance never reports immediate cost savings', ()
   const current = amortize({ balance: 100000, annualRate: 6, months: 120 });
   const replacement = amortize({ balance: 100000, annualRate: 7, months: 120 });
   assert.equal(breakEvenMonth(current, replacement, 0), null);
+});
+
+test('yearly extras start in the selected month and repeat every twelve months', () => {
+  const result = amortize({ balance: 60000, annualRate: 0, months: 60, extraYearly: 2000, annualStartMonth: 2 });
+  assert.equal(result.rows[0].payment, 1000);
+  assert.equal(result.rows[1].payment, 3000);
+  assert.equal(result.rows[12].payment, 1000);
+  assert.equal(result.rows[13].payment, 3000);
+  assert.equal(result.rows[25].payment, 3000);
+  assert.equal(result.paid, 60000);
+  const delayed = amortize({ balance: 60000, annualRate: 6, months: 60, extraYearly: 2000, annualStartMonth: 25 });
+  assert.equal(delayed.rows[12].payment, delayed.monthlyPayment);
+  assert.equal(delayed.rows[24].payment, 3159.97);
+});
+
+test('monthly, yearly, and one-time payments combine once in the same month', () => {
+  const loan = { balance: 60000, annualRate: 6, months: 60, extraMonthly: 100, extraYearly: 2000, annualStartMonth: 12, lumpSum: 5000, lumpMonth: 12 };
+  const result = amortize(loan);
+  assert.equal(result.rows[10].payment, result.monthlyPayment + 100);
+  assert.equal(result.rows[11].payment, result.monthlyPayment + 7100);
+  assert.equal(result.rows[23].payment, 3259.97);
+  assert.ok(Math.abs(result.paid - result.interest - loan.balance) < 0.01);
+});
+
+test('oversized yearly payments stop at payoff and invalid recurring inputs fail', () => {
+  const result = amortize({ balance: 1000, annualRate: 6, months: 12, extraYearly: 100000, annualStartMonth: 1 });
+  assert.equal(result.rows.length, 1);
+  assert.equal(result.paid, 1005);
+  for (const annualStartMonth of [0, 601, 1.5, NaN]) {
+    assert.throws(() => amortize({ balance: 1000, annualRate: 6, months: 12, annualStartMonth }), /payment months/);
+  }
+  assert.throws(() => amortize({ balance: 1000, annualRate: 6, months: 12, extraYearly: -1 }), /nonnegative/);
+});
+
+test('statement payments drive payoff and match the computed schedule when equal', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  const current = amortize(loan);
+  assert.deepEqual(amortize({ ...loan, payment: current.monthlyPayment }), current);
+  const faster = amortize({ ...loan, payment: 2600 });
+  assert.ok(faster.rows.length < current.rows.length);
+  const lower = amortize({ ...loan, payment: 2300 });
+  assert.ok(lower.rows.length > current.rows.length);
+  assert.throws(() => amortize({ ...loan, payment: 1900 }), /more than 50 years/);
+});
+
+test('cash-flow break-even uses actual cumulative payments when a loan ends early', () => {
+  const current = amortize({ balance: 1000, annualRate: 0, months: 1 });
+  const replacement = amortize({ balance: 1000, annualRate: 0, months: 36 });
+  // Dividing $1,000 by the initial payment reduction incorrectly predicts month 2.
+  assert.equal(Math.ceil(1000 / (current.monthlyPayment - replacement.monthlyPayment)), 2);
+  assert.equal(cashFlowBreakEvenMonth(current, replacement, 1000), null);
+  assert.equal(cashFlowBreakEvenMonth(current, replacement, 0), 0);
+});
+
+const budgetInput = {
+  loan: { balance: 350000, annualRate: 6.5, months: 300 }, cashBudget: 50000, holdingMonths: 60,
+  recastFee: 300, refinanceRate: 5.5, refinanceMonths: 300, refinanceFee: 6000,
+};
+
+test('all repayment alternatives spend the same cash and deduct fees from principal', () => {
+  const options = compareCashBudget(budgetInput);
+  assert.deepEqual(options.map(option => option.upfrontCash), [0, 50000, 50000, 50000]);
+  assert.deepEqual(options.map(option => option.upfrontPrincipal), [0, 50000, 49700, 44000]);
+  assert.deepEqual(options.map(option => option.upfrontFees), [0, 0, 300, 6000]);
+  assert.equal(options[1].regularPayment, monthlyPayment(350000, 6.5, 300));
+  assert.equal(options[2].regularPayment, monthlyPayment(300300, 6.5, 300));
+  assert.equal(options[3].regularPayment, monthlyPayment(306000, 5.5, 300));
+});
+
+test('budget results include payments and remaining debt on the same date', () => {
+  const options = compareCashBudget(budgetInput);
+  const schedules = [
+    amortize(budgetInput.loan),
+    amortize({ balance: 300000, annualRate: 6.5, months: 300, payment: monthlyPayment(350000, 6.5, 300) }),
+    amortize({ balance: 300300, annualRate: 6.5, months: 300 }),
+    amortize({ balance: 306000, annualRate: 5.5, months: 300 }),
+  ];
+  const baselineCost = options[0].totalCost;
+  options.forEach((option, index) => {
+    const expected = positionAt(schedules[index], 60);
+    assert.equal(option.paymentsMade, expected.paid);
+    assert.equal(option.remainingBalance, expected.balance);
+    assert.ok(Math.abs(option.totalCost - option.upfrontCash - expected.paid - expected.balance) < 0.01);
+    assert.ok(Math.abs(option.savings - baselineCost + option.totalCost) < 0.01);
+  });
+});
+
+test('zero-rate budget comparison counts neither retained cash nor fees twice', () => {
+  const options = compareCashBudget({ ...budgetInput, loan: { balance: 100000, annualRate: 0, months: 120 }, cashBudget: 20000, recastFee: 300, refinanceRate: 0, refinanceMonths: 240, refinanceFee: 6000 });
+  assert.deepEqual(options.map(option => option.totalCost), [100000, 100000, 100300, 106000]);
+  assert.deepEqual(options.map(option => option.savings), [0, 0, -300, -6000]);
+});
+
+test('post-recast extras and custom current payments are reflected in budget results', () => {
+  const options = compareCashBudget({ ...budgetInput, loan: { ...budgetInput.loan, payment: 2700 }, recastExtraMonthly: 400 });
+  const ordinary = compareCashBudget({ ...budgetInput, loan: { ...budgetInput.loan, payment: 2700 } });
+  assert.equal(options[0].regularPayment, 2700);
+  assert.equal(options[1].regularPayment, 2700);
+  assert.equal(options[2].regularPayment, ordinary[2].regularPayment + 400);
+  assert.ok(options[2].remainingBalance < ordinary[2].remainingBalance);
+  assert.ok(options[2].savings > ordinary[2].savings);
+});
+
+test('budget comparison stops loan payments after payoff even with a longer horizon', () => {
+  const options = compareCashBudget({ ...budgetInput, holdingMonths: 600 });
+  assert.ok(options.every(option => option.remainingBalance === 0));
+  const expected = amortize({ balance: 306000, annualRate: 5.5, months: 300 });
+  assert.equal(options[3].paymentsMade, expected.paid);
+});
+
+test('budget inputs reject insufficient cash, full payoffs, and invalid horizons', () => {
+  assert.throws(() => compareCashBudget({ ...budgetInput, cashBudget: 500 }), /cover both/);
+  assert.throws(() => compareCashBudget({ ...budgetInput, cashBudget: 350000 }), /smaller than/);
+  assert.throws(() => compareCashBudget({ ...budgetInput, holdingMonths: 0 }), /holding period/);
+  assert.throws(() => compareCashBudget({ ...budgetInput, holdingMonths: 60.5 }), /holding period/);
+  assert.throws(() => compareCashBudget({ ...budgetInput, recastFee: -100 }), /nonnegative/);
+  assert.throws(() => compareCashBudget({ ...budgetInput, recastFee: -0.001 }), /nonnegative/);
+  assert.throws(() => compareCashBudget({ ...budgetInput, cashBudget: NaN }), /nonnegative/);
 });

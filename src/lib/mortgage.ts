@@ -4,6 +4,8 @@ export interface Loan {
   months: number;
   payment?: number;
   extraMonthly?: number;
+  extraYearly?: number;
+  annualStartMonth?: number;
   lumpSum?: number;
   lumpMonth?: number;
 }
@@ -40,24 +42,30 @@ export function monthlyPayment(balance: number, annualRate: number, months: numb
 }
 
 export function amortize(loan: Loan): Schedule {
-  const scheduledPayment = loan.payment ?? monthlyPayment(loan.balance, loan.annualRate, loan.months);
+  const standardPayment = monthlyPayment(loan.balance, loan.annualRate, loan.months);
+  const scheduledPayment = loan.payment ?? standardPayment;
   const extra = loan.extraMonthly ?? 0;
+  const yearly = loan.extraYearly ?? 0;
+  const annualStart = loan.annualStartMonth ?? 12;
   const lump = loan.lumpSum ?? 0;
   const lumpMonth = loan.lumpMonth ?? 1;
-  monthlyPayment(loan.balance, loan.annualRate, loan.months);
-  if (![scheduledPayment, extra, lump].every(Number.isFinite) || scheduledPayment < 0 || extra < 0 || lump < 0 || !Number.isInteger(lumpMonth) || lumpMonth < 1 || lumpMonth > 600) {
-    throw new Error('Use positive payments and a lump-sum month between 1 and 600.');
+  if (![scheduledPayment, extra, yearly, lump].every(Number.isFinite) || scheduledPayment < 0 || extra < 0 || yearly < 0 || lump < 0) {
+    throw new Error('Payment amounts must be finite, nonnegative numbers.');
+  }
+  if (![lumpMonth, annualStart].every(month => Number.isInteger(month) && month >= 1 && month <= 600)) {
+    throw new Error('Choose payment months between 1 and 600.');
   }
   const rows: PaymentRow[] = [];
   let balance = cents(loan.balance);
   let paid = 0;
   let totalInterest = 0;
-  for (let month = 1; balance > 0 && month <= 601; month++) {
+  for (let month = 1; balance > 0 && month <= 600; month++) {
     const interest = cents(balance * loan.annualRate / 1200);
     const additional = month === lumpMonth ? lump : 0;
-    let payment = Math.min(cents(scheduledPayment + extra + additional), cents(balance + interest));
+    const annualPayment = month >= annualStart && (month - annualStart) % 12 === 0 ? yearly : 0;
+    let payment = Math.min(cents(scheduledPayment + extra + additional + annualPayment), cents(balance + interest));
     // Close tiny residuals caused by rounding the regular payment to cents.
-    if (month === loan.months && loan.payment === undefined) {
+    if (month === loan.months && scheduledPayment === standardPayment) {
       payment = cents(balance + interest);
     }
     if (payment <= interest && balance > 0) {
@@ -92,4 +100,76 @@ export function breakEvenMonth(current: Schedule, replacement: Schedule, upfront
     if (refinanceSavings(current, replacement, upfrontFees, month) >= 0) return month;
   }
   return null;
+}
+
+export function cashFlowBreakEvenMonth(current: Schedule, replacement: Schedule, upfrontFees: number): number | null {
+  if (upfrontFees === 0 && positionAt(current, 1).paid >= positionAt(replacement, 1).paid) return 0;
+  const horizon = Math.max(current.rows.length, replacement.rows.length);
+  for (let month = 1; month <= horizon; month++) {
+    if (cents(positionAt(current, month).paid - positionAt(replacement, month).paid) >= upfrontFees) return month;
+  }
+  return null;
+}
+
+export interface CashBudgetInput {
+  loan: Loan;
+  cashBudget: number;
+  holdingMonths: number;
+  recastFee: number;
+  recastExtraMonthly?: number;
+  refinanceRate: number;
+  refinanceMonths: number;
+  refinanceFee: number;
+}
+
+export interface CashBudgetScenario {
+  id: 'current' | 'principal' | 'recast' | 'refinance';
+  upfrontPrincipal: number;
+  upfrontFees: number;
+  upfrontCash: number;
+  regularPayment: number;
+  paymentsMade: number;
+  remainingBalance: number;
+  totalCost: number;
+  savings: number;
+}
+
+export function compareCashBudget(input: CashBudgetInput): CashBudgetScenario[] {
+  const { loan, holdingMonths, refinanceMonths, refinanceRate } = input;
+  const cashBudget = cents(input.cashBudget);
+  const recastFee = cents(input.recastFee);
+  const refinanceFee = cents(input.refinanceFee);
+  const recastExtra = input.recastExtraMonthly ?? 0;
+  if (![input.cashBudget, input.recastFee, input.refinanceFee, recastExtra].every(amount => Number.isFinite(amount) && amount >= 0)) {
+    throw new Error('Use nonnegative cash-budget, fee, and extra-payment amounts.');
+  }
+  if (cashBudget >= loan.balance) throw new Error('Use a cash budget smaller than the loan balance to compare all three repayment options.');
+  if (cashBudget < Math.max(recastFee, refinanceFee)) throw new Error('The cash budget must cover both the recast fee and the refinance fee. Increase the budget or adjust the fees.');
+  if (!Number.isInteger(holdingMonths) || holdingMonths < 1 || holdingMonths > 600) throw new Error('Choose a holding period of 1 to 600 months.');
+
+  const current = amortize({ balance: loan.balance, annualRate: loan.annualRate, months: loan.months, payment: loan.payment });
+  const baseline = positionAt(current, holdingMonths);
+  const baselineCost = cents(baseline.paid + baseline.balance);
+  const options: { id: CashBudgetScenario['id']; principal: number; fees: number; extra: number; schedule: Schedule }[] = [
+    { id: 'current', principal: 0, fees: 0, extra: 0, schedule: current },
+    { id: 'principal', principal: cashBudget, fees: 0, extra: 0, schedule: amortize({ balance: cents(loan.balance - cashBudget), annualRate: loan.annualRate, months: loan.months, payment: current.monthlyPayment }) },
+    { id: 'recast', principal: cents(cashBudget - recastFee), fees: recastFee, extra: recastExtra, schedule: amortize({ balance: cents(loan.balance - cashBudget + recastFee), annualRate: loan.annualRate, months: loan.months, extraMonthly: recastExtra }) },
+    { id: 'refinance', principal: cents(cashBudget - refinanceFee), fees: refinanceFee, extra: 0, schedule: amortize({ balance: cents(loan.balance - cashBudget + refinanceFee), annualRate: refinanceRate, months: refinanceMonths }) },
+  ];
+  return options.map(option => {
+    const position = positionAt(option.schedule, holdingMonths);
+    const upfrontCash = cents(option.principal + option.fees);
+    const totalCost = cents(upfrontCash + position.paid + position.balance);
+    return {
+      id: option.id,
+      upfrontPrincipal: option.principal,
+      upfrontFees: option.fees,
+      upfrontCash,
+      regularPayment: cents(option.schedule.monthlyPayment + option.extra),
+      paymentsMade: position.paid,
+      remainingBalance: position.balance,
+      totalCost,
+      savings: cents(baselineCost - totalCost),
+    };
+  });
 }
