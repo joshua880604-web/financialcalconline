@@ -1,13 +1,14 @@
 import type { APIRoute } from 'astro';
 import { appPath } from '../lib/paths';
 import { recastUpdatedOn } from '../data/recast-content';
+import { extraUpdatedOn } from '../data/extra-content';
+import { refinanceUpdatedOn } from '../data/refinance-content';
 
 const routes = [
   '/',
   '/mortgage/recast/',
   '/mortgage/extra-payments/',
   '/mortgage/refinance-break-even/',
-  '/guides/refinance-break-even/',
   '/methodology/',
   '/about/',
   '/editorial-policy/',
@@ -15,6 +16,8 @@ const routes = [
 
 const updatedPages: Record<string, string> = {
   '/mortgage/recast/': recastUpdatedOn,
+  '/mortgage/extra-payments/': extraUpdatedOn,
+  '/mortgage/refinance-break-even/': refinanceUpdatedOn,
   '/methodology/': '2026-12-02',
   '/about/': '2026-12-02',
   '/editorial-policy/': '2026-12-02',

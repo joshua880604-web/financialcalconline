@@ -1,8 +1,7 @@
 import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, positionAt, refinanceSavings } from './mortgage';
 import type { CashBudgetScenario, Loan, Schedule } from './mortgage';
 import { duration, money, payoffDate } from './format';
-import { recastExampleInputs } from '../data/recast-examples';
-import type { RecastExampleId } from '../data/recast-examples';
+import { mortgageExampleInputs } from '../data/mortgage-examples';
 
 interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
@@ -276,10 +275,13 @@ function mountPlanner(root: HTMLElement) {
       root.querySelector('.results')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
     }
   });
-  form.addEventListener('input', () => {
+  function markUserNumbers() {
     set('example', 'Your numbers');
     const loaded = root.querySelector<HTMLElement>('[data-example-status]');
     if (loaded) loaded.hidden = true;
+  }
+  form.addEventListener('input', () => {
+    markUserNumbers();
     render();
   });
   root.querySelector('[data-reset]')?.addEventListener('click', () => {
@@ -289,39 +291,42 @@ function mountPlanner(root: HTMLElement) {
     if (loaded) loaded.hidden = true;
     set('example', 'Example numbers'); render();
   });
-  if (mode === 'recast' && !compact) {
-    document.querySelectorAll<HTMLButtonElement>('[data-recast-example]').forEach(button => button.addEventListener('click', () => {
-      const inputs = recastExampleInputs[button.dataset.recastExample as RecastExampleId];
+  if (!compact) {
+    document.querySelectorAll<HTMLButtonElement>('[data-recast-example], [data-planner-example]').forEach(button => button.addEventListener('click', () => {
+      const exampleId = button.dataset.plannerExample || button.dataset.recastExample;
+      const inputs = exampleId && mortgageExampleInputs[mode]?.[exampleId];
       if (!inputs) return;
       form.reset(); budgetForm?.reset();
       for (const [name, savedValue] of Object.entries(inputs)) {
         const input = field(name);
-        if (input && (typeof savedValue === 'number' || savedValue === null)) input.value = savedValue === null ? '' : String(savedValue);
+        if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = savedValue === true;
+        else if (input && (typeof savedValue === 'number' || savedValue === null)) input.value = savedValue === null ? '' : String(savedValue);
       }
       statementDetails.open = false;
-      if (budgetDetails) budgetDetails.open = inputs.budgetOpen;
+      if (budgetDetails) budgetDetails.open = inputs.budgetOpen === true;
       render();
       set('example', 'Worked example');
-      set('example-status', `${button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
+      set('example-status', `${button.dataset.exampleLabel || button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
       const loaded = root.querySelector<HTMLElement>('[data-example-status]');
       if (loaded) loaded.hidden = false;
-      const destination = inputs.budgetOpen && budgetDetails ? budgetDetails : root;
+      const destination = inputs.budgetOpen === true && budgetDetails ? budgetDetails : root;
       destination.tabIndex = -1;
       destination.focus({ preventScroll: true });
       destination.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }));
   }
   root.querySelectorAll<HTMLButtonElement>('[data-annual-payments]').forEach(button => button.addEventListener('click', () => {
+    markUserNumbers();
     try {
       field('annual')!.value = (amortize(currentLoan()).monthlyPayment * Number(button.dataset.annualPayments)).toFixed(2);
-      set('example', 'Your numbers');
     } catch { /* render() shows the current-loan validation error. */ }
     render();
   }));
   budgetDetails?.addEventListener('toggle', () => { renderBudget(); saveInputs(); });
   budgetForm?.addEventListener('submit', event => { event.preventDefault(); renderBudget(); });
-  budgetForm?.addEventListener('input', () => renderBudget());
+  budgetForm?.addEventListener('input', () => { markUserNumbers(); renderBudget(); });
   root.querySelectorAll<HTMLButtonElement>('[data-budget-years]').forEach(button => button.addEventListener('click', () => {
+    markUserNumbers();
     field('budgetYears')!.value = button.dataset.budgetYears!;
     renderBudget();
   }));

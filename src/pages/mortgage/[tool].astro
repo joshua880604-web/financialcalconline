@@ -6,59 +6,67 @@ import CalculatorComparison from '../../components/CalculatorComparison.astro';
 import RecastOverview from '../../components/RecastOverview.astro';
 import RecastGuide from '../../components/RecastGuide.astro';
 import RecastSources from '../../components/RecastSources.astro';
+import TopicOverview from '../../components/TopicOverview.astro';
+import TopicSources from '../../components/TopicSources.astro';
+import ExtraPaymentsGuide from '../../components/ExtraPaymentsGuide.astro';
+import RefinanceGuide from '../../components/RefinanceGuide.astro';
 import { recastFaqs, recastSources, recastUpdatedOn } from '../../data/recast-content';
+import { extraFaqs, extraSources, extraUpdatedOn } from '../../data/extra-content';
+import { refinanceFaqs, refinanceSources, refinanceUpdatedOn } from '../../data/refinance-content';
+
 export function getStaticPaths() {
   return [{ params: { tool: 'recast' } }, { params: { tool: 'extra-payments' } }, { params: { tool: 'refinance-break-even' } }];
 }
 const tools = {
   recast: {
-    mode: 'recast' as const, title: 'Mortgage recast calculator', heading: 'Mortgage recast calculator',
+    mode: 'recast' as const, title: 'Mortgage recast calculator',
+    seoTitle: 'Mortgage recast calculator: payments, fees & examples',
     description: 'Calculate a mortgage recast payment and compare fees, extra payments, and refinancing. Includes amortization, three reproducible examples, and eligibility sources.',
     intro: 'A recast lowers required principal and interest after a lump sum, using your current rate and remaining term. Compare it with keeping the old payment and finishing sooner.',
-    notes: [{ heading: 'Keep your current rate', body: 'A recast recalculates your payment over the remaining term. Your interest rate stays the same.' }, { heading: 'Compare the trade-offs', body: 'Keeping your old payment after paying down principal can save more interest and shorten the loan.' }, { heading: 'Check with your servicer', body: 'Eligibility, minimum principal payments, and fees vary. Ask your servicer before sending a lump sum.' }],
-    guide: '/mortgage/recast/#recast-examples', guideTitle: 'Recast or make extra principal payments?',
-    faqs: recastFaqs,
+    label: 'recast', updatedOn: recastUpdatedOn, faqs: recastFaqs, sources: recastSources,
   },
   'extra-payments': {
-    mode: 'extra' as const, title: 'Mortgage calculator with extra payments', heading: 'Bring your last\nmortgage payment closer.',
-    description: 'Calculate mortgage payoff with extra monthly, yearly, and one-time payments. Use your statement payment and download the amortization schedule.',
-    intro: 'Extra each month, extra each year, or a one-time payment. Combine them and see what your plan could save in interest and time.',
-    notes: [{ heading: 'Start with today’s balance', body: 'Use the unpaid principal balance from your statement, with the remaining term or your monthly principal-and-interest payment.' }, { heading: 'Send extra to principal', body: 'Ask your servicer to apply extra money to principal. Check for prepayment penalties in your loan terms.' }, { heading: 'Keep cash for life', body: 'Consider your emergency savings and other debt before committing cash to your mortgage.' }],
-    guide: '/mortgage/recast/#recast-examples', guideTitle: 'How a lump sum changes your options',
-    faqs: [{ q: 'How do I model one or two extra mortgage payments a year?', a: 'Use the yearly presets to fill the annual amount with one or two of your current monthly principal-and-interest payments. Set the first yearly payment month. That amount repeats every 12 months and adds to any monthly or one-time extras. The presets capture the payment amount when clicked.' }, { q: 'Can I use the monthly payment from my mortgage statement?', a: 'Open Use my statement payment and enter principal and interest only, excluding escrow and extra payments. This drives the current-loan schedule, and you can leave the remaining term blank. The separate cash-budget comparison still needs the contractual remaining term for its recast option.' }, { q: 'Will extra payments lower my required monthly payment?', a: 'Extra principal payments generally shorten the repayment period while the required payment stays the same. A lender-approved recast may lower the required payment.' }, { q: 'When is the one-time payment applied?', a: 'Month 1 is your next scheduled payment. The calculator adds the lump sum to the regular payment in the month you choose, after that month’s interest is calculated.' }, { q: 'What if I make a payment larger than the balance?', a: 'The calculator caps the final payment at the remaining principal plus that month’s interest. The actual payoff quote from your servicer may include daily interest or other charges.' }],
+    mode: 'extra' as const, title: 'Mortgage calculator with extra payments',
+    seoTitle: 'Mortgage calculator with extra payments: payoff & examples',
+    description: 'Compare monthly, yearly, and one-time extra mortgage payments. See payoff dates, interest savings, amortization, and three reproducible payment-timing examples.',
+    intro: 'See how extra principal changes your interest and payoff date. Compare monthly, yearly, and one-time payments with your current loan.',
+    label: 'extra-payment', updatedOn: extraUpdatedOn, faqs: extraFaqs, sources: extraSources,
   },
   'refinance-break-even': {
-    mode: 'refinance' as const, title: 'Mortgage refinance break-even calculator', heading: 'A new rate.\nA clearer cost comparison.',
-    description: 'Find your mortgage refinance break-even point. Compare closing costs, monthly savings, and remaining loan balances over your expected holding period.',
-    intro: 'Put closing costs, monthly payments, and your remaining balance in the same picture. See whether a refinance pays off on your timeline.',
-    notes: [{ heading: 'Include all closing costs', body: 'Add lender fees, discount points, and other nonrefundable refinancing costs. Avoid counting refundable escrow deposits as fees.' }, { heading: 'Compare the same date', body: 'A longer new loan may lower the payment while leaving more principal outstanding. Our cost comparison accounts for that balance.' }, { heading: 'Use your own timeline', body: 'Select how long you expect to keep the new loan. Selling or refinancing again changes the savings.' }],
-    guide: '/guides/refinance-break-even/', guideTitle: 'How to calculate refinance break-even',
-    faqs: [{ q: 'What does cost break-even mean?', a: 'It is the first month when cumulative payments plus the remaining balance and upfront fees are no higher for the new loan than the current loan. The calculation compares nominal dollars and excludes taxes and investment returns.' }, { q: 'How is cash-flow break-even different?', a: 'Cash-flow break-even is the first month cumulative payment savings cover upfront closing costs, without adjusting for remaining loan balances. Payments stop at payoff. Dividing costs by the initial monthly reduction is a shortcut only while that reduction stays constant.' }, { q: 'What happens when I finance closing costs?', a: 'Those costs are added to the starting balance of the new loan. They accrue interest, and are counted through the new loan’s payments and remaining principal. They are not added again as an upfront payment.' }],
+    mode: 'refinance' as const, title: 'Mortgage refinance break-even calculator',
+    seoTitle: 'Mortgage refinance break-even calculator',
+    description: 'Compare refinance closing costs, financed fees, remaining debt, and your holding period. Includes cash-flow and cost break-even with three reproducible examples.',
+    intro: 'Compare the new payment, closing costs, and remaining debt on your own timeline. See whether a refinance pays off before you expect to sell or refinance again.',
+    label: 'refinance', updatedOn: refinanceUpdatedOn, faqs: refinanceFaqs, sources: refinanceSources,
   },
 };
 const tool = tools[Astro.params.tool as keyof typeof tools];
+const sections: [string, string][] = [
+  [`${tool.mode}-calculator`, 'Calculator'], [`${tool.mode}-inputs`, 'How to use it'],
+  [`${tool.mode}-results`, 'Read your results'], [`${tool.mode}-examples`, 'Three examples'],
+  [tool.mode === 'extra' ? 'extra-servicer' : 'refinance-costs', tool.mode === 'extra' ? 'Principal & fees' : 'Closing costs'],
+  ['calculator-comparison', 'Compare tools'], [`${tool.mode}-faq`, 'FAQs'], [`${tool.mode}-sources`, 'Sources & checks'],
+];
 ---
-<Layout title={tool.mode === 'recast' ? 'Mortgage recast calculator: payments, fees & examples' : tool.title} description={tool.description} updatedAt={tool.mode === 'recast' ? recastUpdatedOn : undefined} citations={tool.mode === 'recast' ? recastSources.map(source => source.url) : undefined}>
+<Layout title={tool.seoTitle} description={tool.description} updatedAt={tool.updatedOn} citations={tool.sources.map(source => source.url)}>
   <div class="tool-page container">
     <div class="breadcrumb"><a href={appPath('/')}>Home</a><span aria-hidden="true">/</span><span>{tool.title}</span></div>
-    <div class:list={['tool-page-intro', { 'tool-page-intro--recast': tool.mode === 'recast' }]}><div>{tool.mode !== 'recast' && <p class="tool-name">{tool.title}</p>}<h1>{tool.heading.split('\n').map((line, index) => <>{index > 0 && <br />}{line}</>)}</h1></div><p>{tool.intro}<a class="calculator-comparison-link" href="#calculator-comparison">Compare calculator features</a></p></div>
-    {tool.mode === 'recast' && <RecastOverview />}
-    <div id={tool.mode === 'recast' ? 'recast-calculator' : undefined}><Planner mode={tool.mode} /></div>
-    {tool.mode === 'recast' ? <RecastGuide /> : <>
-      <section class="tool-notes">{tool.notes.map(note => <div><h2>{note.heading}</h2><p>{note.body}</p></div>)}</section>
-      <div class="guide-banner"><div><span>Understand your options</span><h2>{tool.guideTitle}</h2></div><a class="button button--dark" href={appPath(tool.guide)}>Read the guide <span class="arrow" aria-hidden="true">↗</span></a></div>
-    </>}
+    <div class="tool-page-intro topic-page-intro"><div><h1>{tool.title}</h1></div><p>{tool.intro}<a class="calculator-comparison-link" href="#calculator-comparison">Compare calculator features</a></p></div>
+    {tool.mode === 'recast' ? <RecastOverview /> : <TopicOverview prefix={tool.mode} label={tool.label} updatedOn={tool.updatedOn} sections={sections} />}
+    <div id={`${tool.mode}-calculator`}><Planner mode={tool.mode} /></div>
+    {tool.mode === 'recast' ? <RecastGuide /> : tool.mode === 'extra' ? <ExtraPaymentsGuide /> : <RefinanceGuide />}
     <CalculatorComparison mode={tool.mode} />
-    <section id={tool.mode === 'recast' ? 'recast-faq' : undefined} class="faq-section"><h2>{tool.mode === 'recast' ? 'Mortgage recast questions' : 'A few things to know.'}</h2><div>{tool.faqs.map(faq => {
-      const source = 'source' in faq ? recastSources.find(item => item.id === faq.source) : undefined;
+    <section id={`${tool.mode}-faq`} class="faq-section"><h2>{tool.mode === 'recast' ? 'Mortgage recast questions' : tool.mode === 'extra' ? 'Extra-payment questions' : 'Refinance break-even questions'}</h2><div>{tool.faqs.map(faq => {
+      const source = 'source' in faq ? tool.sources.find(item => item.id === faq.source) : undefined;
       return <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}{source && <> <a class="faq-source" href={source.url} target="_blank" rel="noopener noreferrer">Read the {source.name} source</a>.</>}</p></details>;
     })}</div></section>
-    {tool.mode === 'recast' && <RecastSources />}
+    {tool.mode === 'recast' ? <RecastSources /> : <TopicSources prefix={tool.mode} updatedOn={tool.updatedOn} sources={tool.sources} />}
   </div>
 </Layout>
 
 <style>
   .calculator-comparison-link { display: block; width: fit-content; margin-top: 12px; color: var(--blue); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
   .faq-source { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-  .tool-page-intro--recast { align-items: center; }
+  .topic-page-intro { align-items: center; }
+  @media (max-width: 600px) { .topic-page-intro { align-items: flex-start; } }
 </style>

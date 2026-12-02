@@ -1,0 +1,74 @@
+.topic-guide { padding-top: 12px; }
+.topic-guide .topic-section { padding-top: 48px; margin-top: 8px; }
+.topic-guide .section-heading { margin-bottom: 25px; }
+.topic-guide h2 { font-size: 29px; letter-spacing: -.8px; max-width: 850px; }
+.topic-guide .section-heading > p { margin-top: 12px; }
+.topic-guide p, .topic-guide dd, .topic-guide li { font-size: 14px; color: var(--muted); line-height: 1.85; }
+.topic-guide p { max-width: 850px; }
+.topic-guide p + p { margin-top: 13px; }
+.topic-guide a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.topic-guide h3 { font-size: 18px; letter-spacing: -.35px; }
+.topic-guide .instruction-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 65px; align-items: start; }
+.topic-guide .instruction-steps { padding-left: 22px; margin: 0; }
+.topic-guide .instruction-steps li { padding-left: 8px; margin-bottom: 25px; }
+.topic-guide .instruction-steps li::marker { color: var(--blue); font-weight: 500; }
+.topic-guide .instruction-steps h3 { color: var(--ink); margin-bottom: 10px; }
+.topic-guide .instruction-steps li:last-child { margin-bottom: 0; }
+.topic-guide .input-reference { background: #f6f8fc; padding: 25px; border-radius: 7px; }
+.topic-guide .input-reference h3 { font-size: 16px; }
+.topic-guide dl { margin: 0; }
+.topic-guide .input-reference dl { margin-top: 20px; }
+.topic-guide .input-reference dl > div { margin-top: 18px; }
+.topic-guide dt { font-size: 13px; font-weight: 500; color: var(--ink); }
+.topic-guide dd { margin: 6px 0 0; }
+.topic-guide .input-reference dd, .topic-guide .input-reference p { font-size: 12px; }
+.topic-guide .input-reference p { margin-top: 23px; }
+.topic-guide .result-definitions { max-width: 970px; }
+.topic-guide .result-definitions > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-block: 20px; border-top: 1px solid var(--line); }
+.topic-guide .result-definitions dt { font-size: 14px; }
+.topic-guide .result-definitions dd { margin: 0; }
+.topic-guide .calculation-explainer { border-left: 3px solid var(--blue); background: #f6f8fc; padding: 23px 26px; margin-top: 20px; max-width: 970px; }
+.topic-guide .calculation-explainer h3 { margin-bottom: 12px; font-size: 16px; }
+.topic-guide .calculation-explainer p, .topic-guide .calculation-explainer a { font-size: 13px; }
+.topic-guide .calculation-explainer a { display: inline-block; margin-top: 13px; }
+.topic-guide .worked-example { padding: 29px 0 31px; border-top: 1px solid var(--line); }
+.topic-guide .worked-example:last-child { padding-bottom: 0; }
+.topic-guide .example-heading { margin-bottom: 17px; }
+.topic-guide .example-heading h3 { font-size: 22px; }
+.topic-guide .example-actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 18px 0 19px; }
+.topic-guide .example-actions .button { text-decoration: none; font-size: 12px; min-height: 41px; padding: 9px 14px; }
+.topic-guide .example-table { margin-block: 23px 19px; border: 1px solid var(--line); border-radius: 6px; }
+.topic-guide table { min-width: 780px; table-layout: fixed; }
+.topic-guide .table--six { min-width: 940px; }
+.topic-guide thead th:first-child { width: 26%; }
+.topic-guide .example-table thead th { font-size: 11px; }
+.topic-guide .example-table tbody tr:last-child th, .topic-guide .example-table tbody tr:last-child td { border-bottom: 0; }
+.topic-guide .example-takeaway { color: var(--ink); }
+.topic-guide .example-note { font-size: 12px; }
+.topic-guide .scroll-note { display: none; margin-top: 17px; font-size: 11px; }
+.topic-guide .decision-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px; }
+.topic-guide .decision-options h3 { margin-bottom: 12px; }
+.topic-guide .decision-options p { font-size: 13px; }
+.topic-guide .servicer-checklist { max-width: 900px; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 24px; }
+.topic-guide .servicer-checklist h3 { margin-bottom: 16px; }
+.topic-guide .servicer-checklist ul { margin: 0 0 17px; padding-left: 19px; }
+.topic-guide .servicer-checklist li { margin-top: 7px; padding-left: 3px; }
+@media (max-width: 1000px) {
+  .topic-guide .instruction-layout { grid-template-columns: minmax(0, 1fr) 270px; gap: 35px; }
+  .topic-guide .scroll-note { display: block; }
+  .topic-guide .example-table th:first-child { position: sticky; left: 0; width: 120px; max-width: 120px; min-width: 120px; white-space: normal; background: white; box-shadow: 1px 0 var(--line); }
+  .topic-guide .example-table thead th:first-child { background: #f8fafc; }
+}
+@media (max-width: 760px) {
+  .topic-guide .instruction-layout { grid-template-columns: 1fr; gap: 25px; }
+  .topic-guide .result-definitions > div { grid-template-columns: 1fr; gap: 9px; }
+  .topic-guide .decision-options { grid-template-columns: 1fr; gap: 25px; }
+}
+@media (max-width: 600px) {
+  .topic-guide h2 { font-size: 25px; }
+  .topic-guide .topic-section { padding-top: 36px; }
+  .topic-guide .section-heading { margin-bottom: 22px; }
+  .topic-guide p, .topic-guide dd, .topic-guide li { font-size: 13px; }
+  .topic-guide .example-heading h3 { font-size: 21px; }
+  .topic-guide .calculation-explainer { padding: 20px; }
+}

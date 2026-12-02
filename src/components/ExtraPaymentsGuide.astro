@@ -1,0 +1,96 @@
+---
+import { appPath } from '../lib/paths';
+import { money, duration } from '../lib/format';
+import { extraWorkedExample } from '../lib/worked-examples';
+import { extraExampleInputs } from '../data/mortgage-examples';
+import { extraSources } from '../data/extra-content';
+import '../styles/topic-guide.css';
+const base = extraExampleInputs['monthly-200'];
+const monthlyOptions = (['monthly-100', 'monthly-200', 'monthly-500'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
+const current = monthlyOptions[0].current;
+const annualOptions = (['spread-2400', 'annual-2400'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
+const lumpOptions = (['lump-now', 'lump-later'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
+const source = (id: string) => extraSources.find(item => item.id === id)!;
+---
+<div class="topic-guide extra-guide">
+  <section id="extra-inputs" class="topic-section" aria-labelledby="extra-inputs-heading">
+    <div class="section-heading"><h2 id="extra-inputs-heading">How to use the extra-payment mortgage calculator</h2><p>Use today’s unpaid balance and a payment plan you can actually fund.</p></div>
+    <div class="instruction-layout">
+      <ol class="instruction-steps">
+        <li><h3>Enter the loan’s current numbers</h3><p>Enter the unpaid principal balance, contractual rate, and remaining term. You can instead enter the current principal-and-interest payment from your statement and leave the remaining term blank. Exclude escrow and mortgage insurance from that payment.</p></li>
+        <li><h3>Set a monthly or yearly extra</h3><p>Monthly extras are added at every scheduled payment. Yearly extras start in the chosen month and repeat every 12 months. Set either amount to zero when you want to test the other frequency on its own.</p><p>The one- and two-payment presets fill the yearly amount using your current monthly P&amp;I when clicked. In this hypothetical loan, they fill {money(current.monthlyPayment, 2)} or {money(current.monthlyPayment * 2, 2)} per year. They add to any monthly extra already entered.</p></li>
+        <li><h3>Choose the month for a lump sum</h3><p>Month 1 is the next scheduled payment. The calculator first calculates that month’s interest, then adds the one-time payment. If a monthly extra, yearly extra, and lump sum fall together, all three are included, up to the amount needed for payoff.</p></li>
+        <li><h3>Compare the payoff time and inspect the rows</h3><p>Read the interest savings, projected payoff, and regular monthly commitment together. Open the repayment schedule to see which months have larger payments. The CSV includes each scenario so you can compare the original and accelerated schedules.</p></li>
+      </ol>
+      <aside class="input-reference" aria-labelledby="extra-input-reference-heading">
+        <h3 id="extra-input-reference-heading">Keep the inputs separate</h3><dl>
+          <div><dt>Current P&amp;I</dt><dd>Your existing scheduled principal and interest, before any extra.</dd></div>
+          <div><dt>Monthly extra</dt><dd>Additional principal paid at each monthly payment.</dd></div>
+          <div><dt>Yearly extra</dt><dd>A separate amount paid once every 12 months.</dd></div>
+          <div><dt>One-time extra</dt><dd>A single additional payment in the selected future month.</dd></div>
+        </dl><p>The CFPB explains <a href={source('payment').url} target="_blank" rel="noopener noreferrer">why P&amp;I differs from the total monthly bill</a>. Use the <a href={source('rate').url} target="_blank" rel="noopener noreferrer">interest rate rather than APR</a> for the loan calculation.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="extra-results" class="topic-section" aria-labelledby="extra-results-heading">
+    <div class="section-heading"><h2 id="extra-results-heading">How to read your mortgage payoff results</h2><p>The extra-payment plan keeps your existing scheduled payment and accelerates principal reduction.</p></div>
+    <dl class="result-definitions">
+      <div><dt>Interest you could save</dt><dd>Future interest on the current schedule minus future interest on the extra-payment plan. The projection runs to each loan’s payoff and excludes penalties, taxes, and returns you might earn by keeping the extra cash.</dd></div>
+      <div><dt>Mortgage-free sooner</dt><dd>The difference between the number of monthly payments in the two schedules. With a statement payment, the current-loan payoff follows that payment rather than assuming it exactly matches the contractual remaining term.</dd></div>
+      <div><dt>Regular payment with extra</dt><dd>Current P&amp;I plus the recurring monthly extra. Yearly and one-time amounts are additional payments in their selected months. They appear in the schedule and chart caption.</dd></div>
+      <div><dt>Projected last payment</dt><dd>An estimated calendar month based on monthly payments from now. A servicer’s payoff quote can differ because of exact payment dates, daily interest, fees, or posting rules.</dd></div>
+    </dl>
+    <div class="calculation-explainer"><h3>What happens each month</h3><p>Interest = opening principal balance × annual rate ÷ 12. The regular payment covers that interest; the rest, plus any extras due that month, reduces principal. The next month’s interest is calculated on the lower balance.</p><p>Payments and interest are rounded to cents. The final payment is capped at the remaining balance plus that month’s interest, so a planned large extra is not collected after payoff.</p><a href={appPath('/methodology/')}>Read the timing, rounding, and model limits</a></div>
+  </section>
+
+  <section id="extra-examples" class="topic-section" aria-labelledby="extra-examples-heading">
+    <div class="section-heading"><h2 id="extra-examples-heading">Three extra-payment examples you can reproduce</h2><p>These hypothetical cases start with {money(base.balance)} at {base.rate}%, with {base.years} years left and {money(current.monthlyPayment, 2)} scheduled monthly P&amp;I. Load a variant to replace the calculator’s inputs and inspect its schedule.</p></div>
+    <article id="extra-example-monthly" class="worked-example">
+      <div class="example-heading"><h3>Pay $100, $200, or $500 extra each month</h3></div>
+      <p>Start the monthly extra with the next payment. No yearly or one-time extras are included in these three variants.</p>
+      <div class="example-actions">{monthlyOptions.map(option => <button type="button" class="button button--outline" data-planner-example={option.id} data-example-label={`${money(option.input.extra)} monthly-extra example`}>Load {money(option.input.extra)}/month</button>)}</div>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Monthly extra-payment worked example" tabindex="0"><table><caption class="sr-only">Hypothetical monthly extra payments compared with the current loan</caption><thead><tr><th scope="col">Monthly extra</th><th scope="col">Regular P&amp;I + extra</th><th scope="col">Future interest</th><th scope="col">Paid off in</th><th scope="col">Interest saved</th></tr></thead><tbody>
+        <tr><th scope="row">No extra</th><td>{money(current.monthlyPayment, 2)}</td><td>{money(current.interest, 2)}</td><td>{duration(current.rows.length)}</td><td>{money(0, 2)}</td></tr>
+        {monthlyOptions.map(option => <tr data-example-row={option.id}><th scope="row">{money(option.input.extra)}/month</th><td>{money(option.plan.monthlyPayment + option.input.extra, 2)}</td><td>{money(option.plan.interest, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{money(option.interestSaved, 2)}</td></tr>)}
+      </tbody></table></div>
+      <p class="example-takeaway">The {money(base.extra)} monthly extra shortens this loan by {duration(monthlyOptions[1].monthsSaved)}. The larger plans save more loan interest, but also commit more cash each month. The calculation does not value emergency reserves or compare returns on other uses of that money.</p>
+    </article>
+
+    <article id="extra-example-yearly" class="worked-example">
+      <div class="example-heading"><h3>The same planned $2,400 a year, paid at different times</h3></div>
+      <p>Compare {money(annualOptions[0].input.extra)} each month with {money(annualOptions[1].input.annual)} in month 12 and every 12 months afterward. Both plans budget the same annual extra while the loan remains outstanding; payments are capped when the loan is paid off.</p>
+      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="spread-2400" data-example-label="Annual budget spread monthly">Load $200 monthly</button><button type="button" class="button button--outline" data-planner-example="annual-2400" data-example-label="Year-end extra-payment example">Load $2,400 yearly</button></div>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Monthly versus yearly extra-payment worked example" tabindex="0"><table><caption class="sr-only">A planned 2400-dollar annual extra budget, paid monthly versus at year end</caption><thead><tr><th scope="col">Payment timing</th><th scope="col">Monthly extra</th><th scope="col">Yearly extra</th><th scope="col">Paid off in</th><th scope="col">Future interest</th></tr></thead><tbody>{annualOptions.map(option => <tr data-example-row={option.id}><th scope="row">{option.input.annual ? 'Month 12, then yearly' : 'Every month'}</th><td>{money(option.input.extra, 2)}</td><td>{money(option.input.annual, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{money(option.plan.interest, 2)}</td></tr>)}</tbody></table></div>
+      <p class="example-takeaway">Spreading this annual budget across the monthly payments saves {money(annualOptions[1].plan.interest - annualOptions[0].plan.interest, 2)} more interest than waiting until the end of each year. Principal is reduced earlier in the year. A lump sum available at the start of the year would have different timing again.</p>
+    </article>
+
+    <article id="extra-example-lump" class="worked-example">
+      <div class="example-heading"><h3>A $10,000 extra in month 1 or month 12</h3></div>
+      <p>Make a single {money(lumpOptions[0].input.lump)} additional payment, with monthly and yearly extras set to zero. Month 1 means the next scheduled payment after its monthly interest has been calculated.</p>
+      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="lump-now" data-example-label="Month-one lump-sum example">Load month 1</button><button type="button" class="button button--outline" data-planner-example="lump-later" data-example-label="Month-twelve lump-sum example">Load month 12</button></div>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="One-time extra-payment timing worked example" tabindex="0"><table><caption class="sr-only">A 10000-dollar one-time extra payment in month one versus month twelve</caption><thead><tr><th scope="col">Payment month</th><th scope="col">One-time extra</th><th scope="col">Future interest</th><th scope="col">Paid off in</th><th scope="col">Interest saved</th></tr></thead><tbody>{lumpOptions.map(option => <tr data-example-row={option.id}><th scope="row">Month {option.input.lumpMonth}</th><td>{money(option.input.lump, 2)}</td><td>{money(option.plan.interest, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{money(option.interestSaved, 2)}</td></tr>)}</tbody></table></div>
+      <p class="example-takeaway">In this monthly-interest model, making the principal reduction in month 1 saves {money(lumpOptions[1].plan.interest - lumpOptions[0].plan.interest, 2)} more interest than month 12. Keep the payment date realistic: the tool does not assume that money arriving later is available today.</p>
+    </article>
+  </section>
+
+  <section id="extra-servicer" class="topic-section" aria-labelledby="extra-servicer-heading">
+    <div class="section-heading"><h2 id="extra-servicer-heading">Make sure the extra goes toward principal</h2><p>Confirm the instructions and any charges that apply to your own loan.</p></div>
+    <p><a href={source('fannie').url} target="_blank" rel="noopener noreferrer">Fannie Mae’s servicing guide</a> describes accepting and applying an identified principal curtailment on a current loan governed by that guide. It handles delinquent loans differently. Ask your servicer how its payment system designates an extra principal payment, and verify the reduction on a later statement.</p>
+    <p>The <a href={source('penalty').url} target="_blank" rel="noopener noreferrer">CFPB’s prepayment-penalty guidance</a> explains why you should check your agreement before an early payoff or large lump sum. Those charges are excluded from the displayed savings.</p>
+    <div class="servicer-checklist"><h3>Before starting an accelerated plan, check</h3><ul>
+      <li>How to designate additional money as principal, while still making the scheduled payment.</li>
+      <li>When the extra payment will post and appear in the unpaid principal balance.</li>
+      <li>Whether a prepayment penalty or payment-processing fee applies.</li>
+      <li>Whether enough cash remains for upcoming bills, emergencies, and other debt.</li>
+    </ul></div>
+  </section>
+
+  <section id="extra-options" class="topic-section" aria-labelledby="extra-options-heading">
+    <div class="section-heading"><h2 id="extra-options-heading">Match the tool to your mortgage decision</h2></div>
+    <div class="decision-options"><div><h3>Finish earlier at your current rate</h3><p>Use this page to vary monthly, yearly, and one-time principal payments. Each frequency has its own timing, and the current loan remains the comparison baseline.</p></div><div><h3>Lower the contractual monthly payment</h3><p>The <a href={appPath('/mortgage/recast/')}>recast calculator</a> compares a lender-approved recalculation with keeping the existing payment after a lump sum. Its page covers eligibility and fees.</p></div><div><h3>Evaluate a different loan offer</h3><p>The <a href={appPath('/mortgage/refinance-break-even/')}>refinance break-even calculator</a> includes transaction costs and compares remaining balances on your expected sale or refinance date.</p></div></div>
+  </section>
+</div>

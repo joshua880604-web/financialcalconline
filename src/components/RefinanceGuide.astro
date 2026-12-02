@@ -1,0 +1,99 @@
+---
+import { appPath } from '../lib/paths';
+import { money, duration } from '../lib/format';
+import { refinanceWorkedExample } from '../lib/worked-examples';
+import { refinanceExampleInputs } from '../data/mortgage-examples';
+import { refinanceSources } from '../data/refinance-content';
+import '../styles/topic-guide.css';
+const longInput = refinanceExampleInputs['longer-term'];
+const longer = refinanceWorkedExample(longInput);
+const feeOptions = (['fees-upfront', 'fees-financed'] as const).map(id => ({ id, input: refinanceExampleInputs[id], ...refinanceWorkedExample(refinanceExampleInputs[id]) }));
+const holdingOptions = (['hold-3', 'hold-5', 'hold-10'] as const).map(id => ({ id, input: refinanceExampleInputs[id], ...refinanceWorkedExample(refinanceExampleInputs[id]) }));
+const feeInput = refinanceExampleInputs['fees-upfront'];
+const holdingInput = refinanceExampleInputs['hold-5'];
+const breakLabel = (months: number | null) => months === null ? 'Not reached' : months === 0 ? 'Immediately' : duration(months);
+const source = (id: string) => refinanceSources.find(item => item.id === id)!;
+---
+<div class="topic-guide refinance-guide">
+  <section id="refinance-inputs" class="topic-section" aria-labelledby="refinance-inputs-heading">
+    <div class="section-heading"><h2 id="refinance-inputs-heading">How to compare a refinance quote</h2><p>Use your current statement alongside the proposed loan’s rate, term, and itemized costs.</p></div>
+    <div class="instruction-layout">
+      <ol class="instruction-steps">
+        <li><h3>Describe the current loan</h3><p>Enter today’s unpaid principal, contractual interest rate, and remaining term. You can instead supply the current monthly principal-and-interest payment from your statement and leave the remaining term blank for this main comparison.</p></li>
+        <li><h3>Enter the new offer’s rate and full term</h3><p>Use the offered interest rate, with transaction costs entered separately. If a loan with 10 years left is replaced by a new 30-year loan, enter 10 years for the old loan and 30 for the new one. A lower payment may come partly from extending repayment.</p></li>
+        <li><h3>Choose how the costs will be paid</h3><p>Enter the relevant nonnegative transaction costs after applicable lender credits. With the financing switch off, they are paid upfront. With it on, the same amount is added to the new loan and accrues interest.</p></li>
+        <li><h3>Use your likely holding period</h3><p>Enter how long you expect to keep this loan before selling, refinancing again, or paying it off. Compare net savings and both remaining balances at that date. Then test a shorter and longer period to see how sensitive the result is.</p></li>
+      </ol>
+      <aside class="input-reference" aria-labelledby="refinance-input-reference-heading"><h3 id="refinance-input-reference-heading">Find these on the quote</h3><dl>
+        <div><dt>Rate and loan term</dt><dd>The proposed contractual rate and number of years, rather than the current loan’s remaining term.</dd></div>
+        <div><dt>Loan costs and points</dt><dd>Relevant lender and third-party transaction costs, including any points paid for the quoted rate.</dd></div>
+        <div><dt>Lender credits</dt><dd>Credits that offset applicable charges. Compare the rate offered with those credits.</dd></div>
+        <div><dt>Escrow and prepaids</dt><dd>Separate reserves and ongoing homeownership costs from the refinancing-cost estimate.</dd></div>
+      </dl><p>Use the <a href={source('estimate').url} target="_blank" rel="noopener noreferrer">CFPB Loan Estimate Explainer</a> to identify the entries and compare written offers.</p></aside>
+    </div>
+  </section>
+
+  <section id="refinance-results" class="topic-section" aria-labelledby="refinance-results-heading">
+    <div class="section-heading"><h2 id="refinance-results-heading">Cash-flow and cost break-even, explained</h2><p>The two measures answer different questions about the same proposed loan.</p></div>
+    <dl class="result-definitions">
+      <div><dt>Cash-flow break-even</dt><dd>The first month cumulative payment savings cover the upfront fees. It does not adjust for remaining debt. Dividing fees by the monthly payment reduction is a shortcut while that reduction remains constant; the model follows actual scheduled payments and stops each loan at payoff.</dd></div>
+      <div><dt>Cost break-even</dt><dd>The first month the new loan’s cumulative payments, remaining balance, and upfront fees are no higher in total than the current loan’s payments and remaining balance. This compares nominal dollars and assigns no investment return to money retained.</dd></div>
+      <div><dt>Net savings after your holding period</dt><dd>The current-loan total minus the new-loan total at the selected date. Positive values are lower modeled cost; negative values are additional cost. This is separate from the first break-even month, especially when the two loans have different payoff dates.</dd></div>
+      <div><dt>Remaining principal</dt><dd>The unpaid debt at that future date, which would still need to be repaid if the property were sold. Lower monthly payments can leave more of it outstanding.</dd></div>
+    </dl>
+    <div class="calculation-explainer"><h3>The holding-period calculation</h3><p>Current-loan total = payments made through month H + remaining principal at H.</p><p>New-loan total = upfront costs + payments made through H + remaining principal at H.</p><p>Net savings = current-loan total − new-loan total. Financed fees are included in the new principal and are not added again as upfront costs. A first crossing is not a promise of savings at every later date; check the date you expect to keep the loan until.</p><a href={appPath('/methodology/')}>Read the complete calculation assumptions</a></div>
+  </section>
+
+  <section id="refinance-examples" class="topic-section" aria-labelledby="refinance-examples-heading">
+    <div class="section-heading"><h2 id="refinance-examples-heading">Three refinance examples you can reproduce</h2><p>Rates and fees below are hypothetical assumptions, not current market quotes or borrower outcomes. Each action loads the stated variant into the calculator above.</p></div>
+    <article id="refinance-example-term" class="worked-example">
+      <div class="example-heading"><h3>A much lower payment, with more debt remaining</h3></div>
+      <p>Assume {money(longInput.balance)} remains at {longInput.rate}%, with {longInput.years} years left. Replace it with a new {longInput.newYears}-year loan at {longInput.newRate}%, and pay {money(longInput.fees)} transaction costs upfront. Compare after {longInput.holdYears} years.</p>
+      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="longer-term" data-example-label="Longer refinance-term example">Load the longer-term example</button></div>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Longer refinance term worked example" tabindex="0"><table><caption class="sr-only">Current ten-years-left loan versus a new thirty-year loan at the five-year holding date</caption><thead><tr><th scope="col">Loan</th><th scope="col">Monthly P&amp;I</th><th scope="col">Payments in 5 years</th><th scope="col">Balance in 5 years</th><th scope="col">5-year total cost</th></tr></thead><tbody>
+        <tr><th scope="row">Keep current loan</th><td>{money(longer.current.monthlyPayment, 2)}</td><td>{money(longer.oldPosition.paid, 2)}</td><td>{money(longer.oldPosition.balance, 2)}</td><td>{money(longer.currentCost, 2)}</td></tr>
+        <tr data-example-row="longer-term"><th scope="row">New 30-year loan</th><td>{money(longer.plan.monthlyPayment, 2)}</td><td>{money(longer.newPosition.paid, 2)}</td><td>{money(longer.newPosition.balance, 2)}</td><td>{money(longer.newCost, 2)}</td></tr>
+      </tbody></table></div>
+      <p class="example-takeaway">Monthly P&amp;I falls by {money(longer.current.monthlyPayment - longer.plan.monthlyPayment, 2)}, but the five-year nominal cost is {money(Math.abs(longer.savings), 2)} higher. Cash-flow break-even is {duration(longer.cashBreakEven!)}, while cost break-even is not reached over either modeled repayment schedule. The lower required payment can help cash flow, with a longer debt obligation as the trade-off.</p>
+      <p class="example-note">The new-loan total includes the {money(longInput.fees)} upfront fee. Neither total includes escrow, tax deductions, mortgage insurance changes, or investment returns.</p>
+    </article>
+
+    <article id="refinance-example-fees" class="worked-example">
+      <div class="example-heading"><h3>Pay $6,000 upfront or finance the same fees?</h3></div>
+      <p>Use {money(feeInput.balance)} at {feeInput.rate}%, with {feeInput.years} years remaining, and a new {feeInput.newYears}-year loan at {feeInput.newRate}%. Compare the same {money(feeInput.fees)} transaction costs paid in cash or added to the new loan.</p>
+      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="fees-upfront" data-example-label="Upfront refinance-fee example">Load upfront fees</button><button type="button" class="button button--outline" data-planner-example="fees-financed" data-example-label="Financed refinance-fee example">Load financed fees</button></div>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Upfront versus financed refinance fees worked example" tabindex="0"><table class="table--six"><caption class="sr-only">The same six-thousand-dollar costs paid in cash or financed, compared after five years</caption><thead><tr><th scope="col">Cost treatment</th><th scope="col">New starting balance</th><th scope="col">Upfront fees</th><th scope="col">Monthly P&amp;I</th><th scope="col">Cost break-even</th><th scope="col">5-year net savings</th></tr></thead><tbody>{feeOptions.map(option => <tr data-example-row={option.id}><th scope="row">{option.input.financeFees ? 'Add to new loan' : 'Pay in cash'}</th><td>{money(option.plan.initialBalance, 2)}</td><td>{money(option.upfront, 2)}</td><td>{money(option.plan.monthlyPayment, 2)}</td><td>{breakLabel(option.costBreakEven)}</td><td>{money(option.savings, 2)}</td></tr>)}</tbody></table></div>
+      <p class="example-takeaway">Financing starts the new loan at {money(feeOptions[1].plan.initialBalance)} and adds interest on those fees. Its cash-flow break-even is immediate because no fees are paid upfront and its new payment is lower, but its cost break-even takes {duration(feeOptions[1].costBreakEven!)}. Paying the fees in cash reaches cash-flow break-even after {duration(feeOptions[0].cashBreakEven!)} and cost break-even after {duration(feeOptions[0].costBreakEven!)}.</p>
+      <p class="example-note">At five years, financing the fees produces {money(feeOptions[0].savings - feeOptions[1].savings, 2)} less nominal savings in this model. Retained cash earns 0%; taxes and investment returns are excluded. The schedule CSV records loan payments and starting debt. Upfront fees remain a separate cost in the holding-period calculation.</p>
+    </article>
+
+    <article id="refinance-example-holding" class="worked-example">
+      <div class="example-heading"><h3>Keep the new loan for 3, 5, or 10 years</h3></div>
+      <p>Assume {money(holdingInput.balance)} at {holdingInput.rate}%, with {holdingInput.years} years left. Test a new {holdingInput.newYears}-year loan at {holdingInput.newRate}% with {money(holdingInput.fees)} costs paid upfront. The proposed monthly P&amp;I is {money(holdingOptions[0].plan.monthlyPayment, 2)} in every row.</p>
+      <div class="example-actions">{holdingOptions.map(option => <button type="button" class="button button--outline" data-planner-example={option.id} data-example-label={`${option.input.holdYears}-year refinance holding example`}>Load {option.input.holdYears} years</button>)}</div>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Refinance holding-period worked example" tabindex="0"><table><caption class="sr-only">A hypothetical six-percent refinance compared at three, five, and ten years</caption><thead><tr><th scope="col">Holding period</th><th scope="col">Payment savings to date</th><th scope="col">Current loan balance</th><th scope="col">New loan balance</th><th scope="col">Net savings to date</th></tr></thead><tbody>{holdingOptions.map(option => <tr data-example-row={option.id}><th scope="row">{option.input.holdYears} years</th><td>{money(option.oldPosition.paid - option.newPosition.paid, 2)}</td><td>{money(option.oldPosition.balance, 2)}</td><td>{money(option.newPosition.balance, 2)}</td><td>{money(option.savings, 2)}</td></tr>)}</tbody></table></div>
+      <p class="example-takeaway">This offer has {money(Math.abs(holdingOptions[0].savings), 2)} additional modeled cost after three years and {money(holdingOptions[1].savings, 2)} savings after five years. Cost break-even first occurs after {duration(holdingOptions[0].costBreakEven!)}; cash-flow break-even takes {duration(holdingOptions[0].cashBreakEven!)}. Your expected sale or next refinance date changes the decision.</p>
+    </article>
+  </section>
+
+  <section id="refinance-costs" class="topic-section" aria-labelledby="refinance-costs-heading">
+    <div class="section-heading"><h2 id="refinance-costs-heading">Which closing costs belong in the comparison?</h2><p>Identify the transaction costs you will actually bear and how they are paid.</p></div>
+    <p>The <a href={source('estimate').url} target="_blank" rel="noopener noreferrer">CFPB Loan Estimate Explainer</a> identifies lender and third-party costs, points, credits, and cash-to-close information. Use the nonnegative refinancing transaction costs after applicable lender credits, including points and relevant lender or third-party charges. Separate escrow reserves and prepaid ongoing taxes or insurance from this model’s refinancing-cost comparison.</p>
+    <p><a href={source('points').url} target="_blank" rel="noopener noreferrer">CFPB’s guidance on points and lender credits</a> explains the trade-off between costs at closing and the interest rate. Compare the actual rate and cost combination in each written offer. A “no-cost” label can reflect lender credits, a higher rate, or costs added to the debt; the calculator needs the specific arrangement.</p>
+    <div class="servicer-checklist"><h3>Before relying on the estimate, check</h3><ul>
+      <li>The contractual interest rate, new term, and whether the quote is fixed-rate.</li>
+      <li>The itemized transaction costs, points, lender credits, and any amount financed.</li>
+      <li>New escrow deposits, existing escrow refunds, and other cash-to-close adjustments separately.</li>
+      <li>Any <a href={source('penalty').url} target="_blank" rel="noopener noreferrer">prepayment penalty</a>, daily-interest payoff adjustment, or mortgage-insurance change excluded from this model.</li>
+      <li>A realistic shorter, expected, and longer holding period.</li>
+    </ul><p>Cash-out proceeds, adjustable future rates, tax deductions, and investment returns require additional analysis. This tool compares fully amortizing fixed-rate, rate-and-term loans.</p></div>
+  </section>
+
+  <section id="refinance-options" class="topic-section" aria-labelledby="refinance-options-heading">
+    <div class="section-heading"><h2 id="refinance-options-heading">Compare the decision you are considering</h2></div>
+    <div class="decision-options"><div><h3>A new interest rate or term</h3><p>Use this page to compare a written refinance offer with keeping the current loan. Include its costs, remaining debt, and expected holding period.</p></div><div><h3>Keep your rate and reduce the required payment</h3><p>The <a href={appPath('/mortgage/recast/')}>recast theme page</a> covers a principal reduction followed by a servicer-approved payment recalculation. The separate cash-budget section on each tool compares three uses of the same upfront cash.</p></div><div><h3>Pay down the existing loan faster</h3><p>The <a href={appPath('/mortgage/extra-payments/')}>extra-payment calculator</a> compares monthly, yearly, and one-time additions without assuming you replace the loan.</p></div></div>
+  </section>
+</div>

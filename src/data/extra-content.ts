@@ -1,0 +1,66 @@
+import { extraExampleInputs } from './mortgage-examples';
+import { extraWorkedExample } from '../lib/worked-examples';
+import { money } from '../lib/format';
+const monthly200 = extraWorkedExample(extraExampleInputs['monthly-200']);
+export const extraUpdatedOn = '2026-12-02';
+
+export const extraSources = [
+  {
+    id: 'fannie', name: 'Fannie Mae', title: 'Processing Additional Principal Payments, C-1.2-01',
+    url: 'https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments',
+    scope: 'Explains principal curtailments for loans governed by this guide. Its instructions distinguish current loans from delinquent loans; they are not a universal servicing policy for all mortgages.',
+  },
+  {
+    id: 'penalty', name: 'Consumer Financial Protection Bureau', title: 'What is a prepayment penalty?',
+    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-prepayment-penalty-en-1957/',
+    scope: 'Explains that some loans have early-payoff penalties, including possible charges for a large principal reduction. Small extra-principal payments do not normally trigger one, but the loan’s terms must be checked.',
+  },
+  {
+    id: 'payment', name: 'Consumer Financial Protection Bureau', title: 'Principal and interest payment versus total monthly payment',
+    url: 'https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/',
+    scope: 'Supports separating principal and interest from mortgage insurance and escrow-related costs when entering a statement payment.',
+  },
+  {
+    id: 'rate', name: 'Consumer Financial Protection Bureau', title: 'Mortgage interest rate versus APR',
+    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/',
+    scope: 'Explains why the contractual rate, rather than an APR that includes other costs, is used to calculate monthly loan interest.',
+  },
+];
+
+export const extraFaqs = [
+  {
+    q: 'What happens if I pay $200 extra on my mortgage each month?',
+    a: `It depends on your balance, rate, and current payment. In our hypothetical $350,000 loan at 6.5% with 25 years remaining, $200 extra each month reduces the modeled payoff from ${monthly200.current.rows.length} to ${monthly200.plan.rows.length} months and saves ${money(monthly200.interestSaved, 2)} in future interest. Load the monthly-$200 example to inspect the full schedule.`,
+  },
+  {
+    q: 'How do I model one or two extra mortgage payments a year?',
+    a: 'The yearly presets fill the annual extra with one or two current monthly principal-and-interest payments. Choose when the first yearly payment occurs. It repeats every 12 months and adds to any monthly or one-time extras. The preset captures the payment amount when clicked; reapply it if that payment changes.',
+  },
+  {
+    q: 'Is it better to pay extra monthly or once a year?',
+    a: 'Compare the same annual extra amount and the actual timing. In the monthly-interest model, $200 paid each month reduces principal earlier than $2,400 paid at the end of each year, so it saves more interest. A yearly payment at the beginning of the year is a different timing comparison. Cash availability, other debt, and investment returns are outside this calculation.',
+  },
+  {
+    q: 'Should I designate an extra payment as principal or escrow?',
+    a: 'For this repayment plan, ask your servicer how to designate the additional amount as principal. Adding money to an escrow reserve is different from reducing loan principal. Confirm the balance reduction on a subsequent statement. Fannie Mae’s guide describes how identified principal curtailments are handled for loans governed by that guide.',
+    source: 'fannie',
+  },
+  {
+    q: 'Do extra payments lower my required monthly mortgage payment?',
+    a: 'The extra-payment model keeps the scheduled principal-and-interest payment and projects an earlier payoff. A servicer-approved recast is a separate process for recalculating the required payment after a principal reduction. Use the recast page when lowering the contractual payment is the goal.',
+  },
+  {
+    q: 'Can I choose the month for a one-time extra payment?',
+    a: 'Yes. Month 1 is the next scheduled payment. The chosen lump sum is added in that month after its monthly interest is calculated. An annual extra also starts in its selected month and then repeats every 12 months. Amounts combine when their months coincide, and the last payment is capped at the remaining balance plus that month’s interest.',
+  },
+  {
+    q: 'Could my lender charge a prepayment penalty?',
+    a: 'Check your loan documents and ask your servicer. CFPB explains that some mortgages have prepayment penalties, especially around an early payoff or a large principal payment. The calculator excludes these penalties, so add them to a separate cash-cost assessment if they apply to your loan.',
+    source: 'penalty',
+  },
+  {
+    q: 'Can I enter the payment from my statement instead of a remaining term?',
+    a: 'Yes. Open Use my statement payment and enter principal and interest only. For the main extra-payment plan, the remaining term may then be left blank; the payment drives the projected payoff, within the model’s 600-month limit. The separate cash-budget comparison still requires a contractual remaining term for its recast option.',
+    source: 'payment',
+  },
+];
