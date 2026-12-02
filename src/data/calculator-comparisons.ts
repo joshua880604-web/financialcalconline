@@ -1,0 +1,104 @@
+interface ComparisonColumn {
+  name: string;
+  url?: string;
+}
+
+interface ComparisonRow {
+  feature: string;
+  values: [string, string, string];
+}
+
+interface CalculatorComparison {
+  title: string;
+  description: string;
+  columns: [ComparisonColumn, ComparisonColumn, ComparisonColumn];
+  rows: ComparisonRow[];
+}
+
+export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', CalculatorComparison> = {
+  recast: {
+    title: 'Compare mortgage recast calculators',
+    description: 'Choose a starting point based on the loan details you have and the repayment options you want to compare.',
+    columns: [
+      { name: 'Financial Calc' },
+      { name: 'The Truth About Mortgage', url: 'https://www.thetruthaboutmortgage.com/mortgage-recast-calculator/' },
+      { name: 'RecastMyMortgage', url: 'https://www.recastmymortgage.com/' },
+    ],
+    rows: [
+      {
+        feature: 'Starting loan details',
+        values: ['Current balance, rate, and remaining term', 'Original loan amount, rate, term, and start date', 'Current balance, rate, and remaining years and months'],
+      },
+      {
+        feature: 'After the lump-sum payment',
+        values: ['Compare recasting with keeping the original payment', 'Compare recasting with keeping the original payment', 'Recast with an optional extra monthly payment'],
+      },
+      {
+        feature: 'Recast fee',
+        values: ['Separate fee input', 'No fee input shown in the reviewed form', 'Separate fee input'],
+      },
+      {
+        feature: 'Results and repayment detail',
+        values: ['Three-scenario comparison, monthly schedule, and CSV download', 'Original, recast, and principal-paydown payment and interest comparisons', 'Before-and-after results, amortization schedule, and CSV download'],
+      },
+    ],
+  },
+  extra: {
+    title: 'Compare extra-payment mortgage calculators',
+    description: 'The starting inputs and payment frequencies below help you choose a calculator that matches your repayment plan.',
+    columns: [
+      { name: 'Financial Calc' },
+      { name: 'Calculator.net', url: 'https://www.calculator.net/mortgage-payoff-calculator.html' },
+      { name: 'MortgageCalculator.org', url: 'https://www.mortgagecalculator.org/calculators/what-if-i-pay-more-calculator.php' },
+    ],
+    rows: [
+      {
+        feature: 'Starting loan details',
+        values: ['Current balance, rate, and remaining term', 'Original loan details, or current balance, rate, and monthly payment', 'Home price, down payment, loan amount, rate, and term'],
+      },
+      {
+        feature: 'Recurring extra payments',
+        values: ['Monthly', 'Monthly and yearly inputs', 'Monthly'],
+      },
+      {
+        feature: 'One-time payment',
+        values: ['Choose the amount and future payment month', 'One-time amount; no month selector shown in the reviewed form', 'Initial lump-sum payment'],
+      },
+      {
+        feature: 'Repayment detail',
+        values: ['Monthly schedule and CSV download', 'On-page amortization table', 'Optional schedule table'],
+      },
+    ],
+  },
+  refinance: {
+    title: 'Compare refinance calculators',
+    description: 'Check how each tool handles your existing loan, closing costs, and the timeline for a refinancing decision.',
+    columns: [
+      { name: 'Financial Calc' },
+      { name: 'Calculator.net', url: 'https://www.calculator.net/refinance-calculator.html' },
+      { name: 'MortgageCalculator.org', url: 'https://www.mortgagecalculator.org/calcs/refinance-breakeven.php' },
+    ],
+    rows: [
+      {
+        feature: 'Starting loan details',
+        values: ['Current balance, rate, and remaining term', 'Remaining balance and monthly payment, or original loan details', 'Remaining balance, remaining months, and current rate'],
+      },
+      {
+        feature: 'Closing-cost inputs',
+        values: ['One combined closing-cost amount', 'Points plus costs and fees', 'Discount points, origination points, and other closing costs'],
+      },
+      {
+        feature: 'Financing closing costs',
+        values: ['Switch between paying costs upfront and adding them to the loan', 'No separate cost-financing switch shown in the reviewed form', 'Financing choices for the individual cost categories'],
+      },
+      {
+        feature: 'Holding-period input',
+        values: ['Choose how long you expect to keep the loan', 'No holding-period field shown in the reviewed form', 'No holding-period field shown in the reviewed form'],
+      },
+      {
+        feature: 'Refinance options',
+        values: ['Rate-and-term refinancing', 'Cash-out amount input included', 'Rate-and-term refinancing'],
+      },
+    ],
+  },
+};
