@@ -1,0 +1,4 @@
+# Keep Workers development and preview URLs out of search results.
+# Custom production domains remain indexable.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

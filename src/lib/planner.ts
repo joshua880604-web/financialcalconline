@@ -90,6 +90,8 @@ function mountPlanner(root: HTMLElement) {
   const goalDetails = root.querySelector<HTMLDetailsElement>('[data-payoff-goal]');
   const goalRequested = window.location.hash === '#extra-payoff-target';
   const statementDetails = root.querySelector<HTMLDetailsElement>('[data-statement]')!;
+  const scheduleDetails = root.querySelector<HTMLDetailsElement>('.schedule-details');
+  const scheduleTable = root.querySelector<HTMLElement>('[data-schedule]');
   const canvas = root.querySelector<HTMLCanvasElement>('[data-chart]')!;
   const mode = root.dataset.mode!;
   const compact = root.dataset.compact === 'true';
@@ -97,6 +99,8 @@ function mountPlanner(root: HTMLElement) {
   let series: ChartSeries[] = [];
   let budgetScenarios: CashBudgetScenario[] = [];
   let goal: PayoffGoal | null = null;
+  let pendingSchedule: Schedule | null = null;
+  let displayedSchedule: Schedule | null = null;
 
   const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name) || goalForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
   const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
@@ -210,6 +214,18 @@ function mountPlanner(root: HTMLElement) {
     saveInputs();
   }
 
+  function renderSchedule() {
+    if (!scheduleTable) return;
+    if (!scheduleDetails?.open || !pendingSchedule || root.classList.contains('planner--invalid')) {
+      if (displayedSchedule) scheduleTable.replaceChildren();
+      displayedSchedule = null;
+      return;
+    }
+    if (displayedSchedule === pendingSchedule) return;
+    scheduleTable.innerHTML = pendingSchedule.rows.map(row => `<tr><th scope="row">${row.month}</th><td>${money(row.payment, 2)}</td><td>${money(row.principal, 2)}</td><td>${money(row.interest, 2)}</td><td>${money(row.balance, 2)}</td></tr>`).join('');
+    displayedSchedule = pendingSchedule;
+  }
+
   function render() {
     const error = root.querySelector<HTMLElement>('[data-error]')!;
     const download = root.querySelector<HTMLButtonElement>('[data-download]');
@@ -289,10 +305,10 @@ function mountPlanner(root: HTMLElement) {
       const comparison = root.querySelector('[data-comparison]');
       set('table-description', 'Monthly amounts include planned monthly extras. Yearly and one-time extras appear in the schedule.');
       if (comparison) comparison.innerHTML = scenarios.map((item, index) => `<tr class="${index === scenarios.length - 1 ? 'selected-scenario' : ''}"><th scope="row"><span class="scenario-dot" style="background:${index === scenarios.length - 1 ? colors[1] : index === 0 ? colors[0] : colors[2]}"></span>${item.label}</th><td>${money(item.schedule.monthlyPayment + (item.extraMonthly || 0), 2)}</td><td>${money(item.schedule.interest)}</td><td>${duration(item.schedule.rows.length)}</td></tr>`).join('');
-      const table = root.querySelector('[data-schedule]');
-      if (table) table.innerHTML = alternative.rows.map(row => `<tr><th scope="row">${row.month}</th><td>${money(row.payment, 2)}</td><td>${money(row.principal, 2)}</td><td>${money(row.interest, 2)}</td><td>${money(row.balance, 2)}</td></tr>`).join('');
+      pendingSchedule = alternative;
       error.hidden = true;
       root.classList.remove('planner--invalid');
+      renderSchedule();
       if (download) download.disabled = false;
       saveInputs();
       renderBudget();
@@ -301,6 +317,8 @@ function mountPlanner(root: HTMLElement) {
       error.textContent = caught instanceof Error ? caught.message : 'Check your loan details and try again.';
       error.hidden = false;
       root.classList.add('planner--invalid');
+      pendingSchedule = null;
+      renderSchedule();
       if (download) download.disabled = true;
       renderBudget();
       renderGoal();
@@ -315,6 +333,7 @@ function mountPlanner(root: HTMLElement) {
       root.querySelector('.results')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
     }
   });
+  scheduleDetails?.addEventListener('toggle', renderSchedule);
   function markUserNumbers() {
     set('example', 'Your numbers');
     const loaded = root.querySelector<HTMLElement>('[data-example-status]');
