@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Planner from '../../components/Planner.astro';
+export function getStaticPaths() {
+  return [{ params: { tool: 'recast' } }, { params: { tool: 'extra-payments' } }, { params: { tool: 'refinance-break-even' } }];
+}
+const tools = {
+  recast: {
+    mode: 'recast' as const, title: 'Mortgage recast calculator', heading: 'A little more room\nin your monthly budget.',
+    description: 'Compare a mortgage recast with keeping your payment after a lump-sum principal payment. See monthly payments, total interest, and payoff timelines.',
+    intro: 'See how a lump-sum principal payment could lower your monthly payment. Then compare it with keeping your payment and finishing sooner.',
+    notes: [{ heading: 'Keep your current rate', body: 'A recast recalculates your payment over the remaining term. Your interest rate stays the same.' }, { heading: 'Compare the trade-offs', body: 'Keeping your old payment after paying down principal can save more interest and shorten the loan.' }, { heading: 'Check with your servicer', body: 'Eligibility, minimum principal payments, and fees vary. Ask your servicer before sending a lump sum.' }],
+    guide: '/guides/recast-vs-extra-payments/', guideTitle: 'Recast or make extra principal payments?',
+    faqs: [{ q: 'Will a recast change my interest rate?', a: 'A recast uses your existing interest rate and remaining term. It reduces the required principal-and-interest payment after you make a principal reduction.' }, { q: 'Can I recast any mortgage?', a: 'Availability depends on your loan and servicer. Many conventional loans are eligible, while FHA and VA loans generally do not offer recasting. Ask your servicer about eligibility and minimum payments.' }, { q: 'Does the result include taxes and insurance?', a: 'The calculation shows principal and interest. Property taxes, homeowners insurance, and escrow adjustments are separate and may change your total monthly bill.' }],
+  },
+  'extra-payments': {
+    mode: 'extra' as const, title: 'Mortgage calculator with extra payments', heading: 'Bring your last\nmortgage payment closer.',
+    description: 'Calculate mortgage interest savings and an earlier payoff date with extra monthly payments and a one-time lump sum. Download your amortization schedule.',
+    intro: 'A little extra each month, a one-time payment, or both. See what your plan could save in interest and time.',
+    notes: [{ heading: 'Start with today’s balance', body: 'Use the unpaid principal balance from your most recent statement and the remaining loan term.' }, { heading: 'Send extra to principal', body: 'Ask your servicer to apply extra money to principal. Check for prepayment penalties in your loan terms.' }, { heading: 'Keep cash for life', body: 'Consider your emergency savings and other debt before committing cash to your mortgage.' }],
+    guide: '/guides/recast-vs-extra-payments/', guideTitle: 'How a lump sum changes your options',
+    faqs: [{ q: 'Will extra payments lower my required monthly payment?', a: 'Extra principal payments generally shorten the repayment period while the required payment stays the same. A lender-approved recast may lower the required payment.' }, { q: 'When is the one-time payment applied?', a: 'Month 1 is your next scheduled payment. The calculator adds the lump sum to the regular payment in the month you choose, after that month’s interest is calculated.' }, { q: 'What if I make a payment larger than the balance?', a: 'The calculator caps the final payment at the remaining principal plus that month’s interest. The actual payoff quote from your servicer may include daily interest or other charges.' }],
+  },
+  'refinance-break-even': {
+    mode: 'refinance' as const, title: 'Mortgage refinance break-even calculator', heading: 'A new rate.\nA clearer cost comparison.',
+    description: 'Find your mortgage refinance break-even point. Compare closing costs, monthly savings, and remaining loan balances over your expected holding period.',
+    intro: 'Put closing costs, monthly payments, and your remaining balance in the same picture. See whether a refinance pays off on your timeline.',
+    notes: [{ heading: 'Include all closing costs', body: 'Add lender fees, discount points, and other nonrefundable refinancing costs. Avoid counting refundable escrow deposits as fees.' }, { heading: 'Compare the same date', body: 'A longer new loan may lower the payment while leaving more principal outstanding. Our cost comparison accounts for that balance.' }, { heading: 'Use your own timeline', body: 'Select how long you expect to keep the new loan. Selling or refinancing again changes the savings.' }],
+    guide: '/guides/refinance-break-even/', guideTitle: 'How to calculate refinance break-even',
+    faqs: [{ q: 'What does cost break-even mean?', a: 'It is the first month when cumulative payments plus the remaining balance and upfront fees are no higher for the new loan than the current loan. The calculation compares nominal dollars and excludes taxes and investment returns.' }, { q: 'How is cash-flow break-even different?', a: 'Cash-flow break-even divides upfront closing costs by the monthly payment reduction. It measures when payment savings cover upfront cash, without adjusting for the difference in loan balances.' }, { q: 'What happens when I finance closing costs?', a: 'Those costs are added to the starting balance of the new loan. They accrue interest, and are counted through the new loan’s payments and remaining principal. They are not added again as an upfront payment.' }],
+  },
+};
+const tool = tools[Astro.params.tool as keyof typeof tools];
+---
+<Layout title={tool.title} description={tool.description}>
+  <div class="tool-page container">
+    <div class="breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>{tool.title}</span></div>
+    <div class="tool-page-intro"><div><p class="tool-name">{tool.title}</p><h1>{tool.heading.split('\n').map((line, index) => <>{index > 0 && <br />}{line}</>)}</h1></div><p>{tool.intro}</p></div>
+    <Planner mode={tool.mode} />
+    <section class="tool-notes">{tool.notes.map(note => <div><h2>{note.heading}</h2><p>{note.body}</p></div>)}</section>
+    <div class="guide-banner"><div><span>Understand your options</span><h2>{tool.guideTitle}</h2></div><a class="button button--dark" href={tool.guide}>Read the guide <span class="arrow" aria-hidden="true">↗</span></a></div>
+    <section class="faq-section"><h2>A few things to know.</h2><div>{tool.faqs.map(faq => <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}</p></details>)}</div></section>
+  </div>
+</Layout>

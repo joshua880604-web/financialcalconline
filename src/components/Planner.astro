@@ -1,0 +1,68 @@
+---
+import { monthlyPayment, amortize, refinanceSavings, breakEvenMonth } from '../lib/mortgage';
+import { money, duration, payoffDate } from '../lib/format';
+interface Props { mode: 'recast' | 'extra' | 'refinance'; compact?: boolean; }
+const { mode, compact = false } = Astro.props;
+const payment = monthlyPayment(350000, 6.5, 300);
+const recastPayment = monthlyPayment(300000, 6.5, 300);
+const baseline = amortize({ balance: 350000, annualRate: 6.5, months: 300 });
+const recast = amortize({ balance: 300000, annualRate: 6.5, months: 300 });
+const extra = amortize({ balance: 350000, annualRate: 6.5, months: 300, extraMonthly: 200 });
+const refinance = amortize({ balance: 350000, annualRate: 5.5, months: 300 });
+const initial = {
+  recast: { mainLabel: 'Your monthly payment after recast', main: money(recastPayment, 2), unit: '/mo', context: `${money(payment - recastPayment, 2)} less each month`, secondaryLabel: 'Net interest savings after fee', secondary: money(baseline.interest - recast.interest - (compact ? 0 : 300)), tertiaryLabel: 'Original monthly payment', tertiary: money(payment, 2), series: 'With recast' },
+  extra: { mainLabel: 'Interest you could save', main: money(baseline.interest - extra.interest), unit: '', context: `Mortgage-free ${duration(300 - extra.rows.length)} sooner`, secondaryLabel: 'Your projected last payment', secondary: payoffDate(extra.rows.length), tertiaryLabel: 'Regular payment with extra', tertiary: `${money(payment + 200, 2)}/mo`, series: 'With extra payments' },
+  refinance: { mainLabel: 'Your refinanced monthly payment', main: money(refinance.monthlyPayment, 2), unit: '/mo', context: `${money(payment - refinance.monthlyPayment, 2)} less each month`, secondaryLabel: 'Net savings after 5 years', secondary: money(refinanceSavings(baseline, refinance, 6000, 60)), tertiaryLabel: 'Cost break-even', tertiary: duration(breakEvenMonth(baseline, refinance, 6000)!), series: 'With refinance' },
+}[mode];
+---
+<section class:list={['planner', `planner--${mode}`, { 'planner--compact': compact }]} data-planner data-mode={mode} data-compact={compact} aria-label="Mortgage calculator">
+  {compact && <div class="preview-tabs"><span>Mortgage recast</span><a href="/mortgage/extra-payments/">Extra payments</a><a href="/mortgage/refinance-break-even/">Refinance</a></div>}
+  <div class="planner-layout">
+    <form class="loan-form" novalidate>
+      <div class="form-heading"><h2>{compact ? 'Start with your numbers' : 'Your current mortgage'}</h2><button type="button" class="text-button" data-reset>Reset</button></div>
+      <div class="field-grid">
+        <label class="field field--full">Remaining loan balance<div class="input-wrap"><span>$</span><input name="balance" type="number" min="1" max="50000000" step="0.01" value="350000" required inputmode="decimal" /></div></label>
+        <label class="field">Interest rate<div class="input-wrap"><input name="rate" type="number" min="0" max="25" step="any" value="6.5" required inputmode="decimal" /><span>%</span></div></label>
+        <label class="field">Remaining term<div class="input-wrap"><input name="years" type="number" min="0.083333333" max="50" step="any" value="25" required inputmode="decimal" /><span>years</span></div></label>
+        {mode === 'recast' && <label class="field field--full">One-time principal payment<div class="input-wrap"><span>$</span><input name="lump" type="number" min="0" max="50000000" step="0.01" value="50000" required inputmode="decimal" /></div></label>}
+        {mode === 'extra' && <>
+          <label class="field field--full">Extra payment each month<div class="input-wrap"><span>$</span><input name="extra" type="number" min="0" max="1000000" step="0.01" value="200" required inputmode="decimal" /></div></label>
+          <label class="field">One-time payment<div class="input-wrap"><span>$</span><input name="lump" type="number" min="0" max="50000000" step="0.01" value="0" required inputmode="decimal" /></div></label>
+          <label class="field">Make it in month<div class="input-wrap"><input name="lumpMonth" type="number" min="1" max="600" step="1" value="1" required /></div></label>
+        </>}
+        {mode === 'refinance' && <>
+          <div class="form-subheading">Your refinance offer</div>
+          <label class="field">New interest rate<div class="input-wrap"><input name="newRate" type="number" min="0" max="25" step="any" value="5.5" required inputmode="decimal" /><span>%</span></div></label>
+          <label class="field">New loan term<div class="input-wrap"><input name="newYears" type="number" min="1" max="50" step="1" value="25" required /><span>years</span></div></label>
+          <label class="field field--full">Total closing costs<div class="input-wrap"><span>$</span><input name="fees" type="number" min="0" max="1000000" step="0.01" value="6000" required inputmode="decimal" /></div></label>
+          <label class="checkbox-field field--full"><input type="checkbox" name="financeFees" /> Add closing costs to the new loan</label>
+          <label class="field field--full">How long will you keep the loan?<div class="input-wrap"><input name="holdYears" type="number" min="0.083333333" max="50" step="any" value="5" required inputmode="decimal" /><span>years</span></div></label>
+        </>}
+        {!compact && mode === 'recast' && <label class="field field--full">Recast fee<div class="input-wrap"><span>$</span><input name="fees" type="number" min="0" max="100000" step="0.01" value="300" required inputmode="decimal" /></div></label>}
+      </div>
+      <button class="button button--primary calculate-button" type="submit">{compact ? 'See your possibilities' : 'Update my comparison'}<span class="arrow" aria-hidden="true">↗</span></button>
+      <p class="form-note"><span class="privacy-dot" aria-hidden="true"></span>Your numbers stay in this browser.</p>
+      <p class="form-error" data-error role="alert" hidden></p>
+    </form>
+    <div class="results" aria-live="polite" aria-atomic="false">
+      <div class="results-heading"><span class="result-status"><span></span>{compact ? 'Your recast, at a glance' : 'Your comparison'}</span><span class="sample-label" data-example>Example numbers</span></div>
+      <div class="result-main"><p data-main-label>{initial.mainLabel}</p><div class="result-amount"><span data-main-value>{initial.main}</span><span data-main-unit>{initial.unit}</span></div><p class="result-context" data-context>{initial.context}</p></div>
+      <div class="results-metrics"><div><span data-secondary-label>{initial.secondaryLabel}</span><strong data-secondary-value>{initial.secondary}</strong></div><div><span data-tertiary-label>{initial.tertiaryLabel}</span><strong data-tertiary-value>{initial.tertiary}</strong></div></div>
+      <div class="chart-heading"><span data-chart-heading>Your remaining balance</span><span class="chart-legend"><i class="legend-original"></i>Current loan<i class="legend-new"></i><span data-series-label>{initial.series}</span></span></div>
+      <div class="chart-container"><canvas data-chart role="img" aria-label="Projected loan balance over time for your current loan and alternative plan"></canvas></div>
+      <p class="chart-caption" data-chart-caption>Same rate. Same term. A smaller monthly commitment.</p>
+      {compact && <a class="preview-detail" href="/mortgage/recast/">Explore your full recast comparison <span class="arrow" aria-hidden="true">↗</span></a>}
+    </div>
+  </div>
+  {!compact && <div class="comparison-details">
+    <div class="detail-heading"><div><h2>Look at the whole picture.</h2><p data-table-description>Compare the monthly commitment and the interest ahead.</p></div><button type="button" class="button button--outline" data-download>Download schedule <span aria-hidden="true">↓</span></button></div>
+    <div class="table-scroll"><table class="comparison-table"><caption class="sr-only">Your mortgage scenario comparison</caption><thead><tr><th scope="col">Your options</th><th scope="col">Monthly principal & interest</th><th scope="col">Remaining interest</th><th scope="col">Paid off in</th></tr></thead><tbody data-comparison></tbody></table></div>
+    {mode === 'refinance' && <div class="horizon-detail" data-horizon></div>}
+    <details class="schedule-details"><summary>View month-by-month repayment schedule<span aria-hidden="true">+</span></summary><div class="table-scroll schedule-scroll"><table><caption class="sr-only">Alternative plan amortization</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div></details>
+    <p class="calculation-note">Principal and interest only. Taxes, insurance, HOA fees, tax deductions, and investment returns are excluded. <a href="/methodology/">See the calculation assumptions</a>.</p>
+  </div>}
+</section>
+<script>
+  import { mountPlanners } from '../lib/planner';
+  mountPlanners();
+</script>

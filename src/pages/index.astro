@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Planner from '../components/Planner.astro';
+---
+<Layout title="A clearer plan for your mortgage" description="Explore mortgage recasting, extra payments, and refinancing. Compare monthly payments, interest, and payoff dates with private, free mortgage calculators.">
+  <section class="hero">
+    <div class="hero-grid container">
+      <div class="hero-copy"><h1>Your mortgage.<br />A clearer <br />next move.</h1><p>Lower your payment. Pay off sooner. See what a different plan could mean for your home.</p><a class="button button--dark" href="#tools">Find the right calculator <span class="arrow" aria-hidden="true">↗</span></a><div class="hero-assurance"><span class="check-circle" aria-hidden="true">✓</span><span>Free to use. No sign-up.<br /><strong>Just your numbers, clearly explained.</strong></span></div></div>
+      <div class="hero-planner"><Planner mode="recast" compact /></div>
+    </div>
+    <div class="hero-bottom container"><span>Built for the mortgage you already have.</span><a href="/methodology/">Understand the math behind your options <span class="arrow" aria-hidden="true">↗</span></a></div>
+  </section>
+  <section class="tools-section container" id="tools">
+    <div class="section-intro"><h2>What would you like<br />your mortgage to do?</h2><p>One loan. A few possible paths.<br />Start with the question on your mind.</p></div>
+    <div class="tool-cards">
+      <a class="tool-card tool-card--recast" href="/mortgage/recast/"><span class="tool-symbol" aria-hidden="true">↓</span><h3>Lower my<br />monthly payment.</h3><p>See how a lump-sum payment and a recast could give your budget more breathing room.</p><span class="tool-link">Mortgage recast <span class="arrow" aria-hidden="true">↗</span></span></a>
+      <a class="tool-card tool-card--extra" href="/mortgage/extra-payments/"><span class="tool-symbol" aria-hidden="true">⇥</span><h3>Make my last<br />payment sooner.</h3><p>Find out how extra monthly payments or a one-time payment change your payoff date.</p><span class="tool-link">Extra payments <span class="arrow" aria-hidden="true">↗</span></span></a>
+      <a class="tool-card tool-card--refinance" href="/mortgage/refinance-break-even/"><span class="tool-symbol" aria-hidden="true">⇄</span><h3>Know if a new<br />rate is worth it.</h3><p>Weigh a refinance against closing costs and how long you plan to keep the loan.</p><span class="tool-link">Refinance break-even <span class="arrow" aria-hidden="true">↗</span></span></a>
+    </div>
+  </section>
+  <section class="clarity-section"><div class="clarity-grid container"><div class="clarity-copy"><h2>The payment is only<br />part of the story.</h2><p>A lower monthly bill can come with a longer repayment timeline. Paying extra can save interest, but uses cash you might need elsewhere.</p><p>Put the options side by side. See the trade-offs before you make your move.</p><a class="plain-link" href="/guides/recast-vs-extra-payments/">Recast or pay down principal? <span class="arrow" aria-hidden="true">↗</span></a></div><div class="comparison-example"><div class="example-heading"><span>What happens to a $50,000 payment?</span><span class="example-tag">A worked example</span></div><div class="example-options"><div><span class="mini-symbol">↓</span><h3>Recast the loan</h3><strong>A lower payment</strong><p>Keep your interest rate and original payoff date.</p></div><div><span class="mini-symbol">⇥</span><h3>Keep paying the same</h3><strong>An earlier finish</strong><p>Keep your monthly payment and shorten the timeline.</p></div></div><a href="/mortgage/recast/">Compare both with your numbers <span class="arrow" aria-hidden="true">↗</span></a></div></div></section>
+  <section class="reading-section container"><div class="section-intro"><h2>A little context.<br />A more informed decision.</h2><a class="plain-link" href="/methodology/">How our calculations work <span class="arrow" aria-hidden="true">↗</span></a></div><div class="guide-list"><a href="/guides/recast-vs-extra-payments/"><span class="guide-category">Paying down your loan</span><h3>Recast or make extra principal payments?</h3><p>Two ways to use a lump sum. Different outcomes for your budget.</p><span class="read-link">Read the guide <span class="arrow" aria-hidden="true">↗</span></span></a><a href="/guides/refinance-break-even/"><span class="guide-category">Making sense of refinancing</span><h3>When does a refinance actually break even?</h3><p>Look beyond the monthly savings and account for your remaining balance.</p><span class="read-link">Read the guide <span class="arrow" aria-hidden="true">↗</span></span></a></div></section>
+</Layout>
