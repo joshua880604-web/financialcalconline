@@ -1,4 +1,5 @@
 ---
+import { appPath } from '../../lib/paths';
 import Layout from '../../layouts/Layout.astro';
 import Planner from '../../components/Planner.astro';
 export function getStaticPaths() {
@@ -34,11 +35,11 @@ const tool = tools[Astro.params.tool as keyof typeof tools];
 ---
 <Layout title={tool.title} description={tool.description}>
   <div class="tool-page container">
-    <div class="breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>{tool.title}</span></div>
+    <div class="breadcrumb"><a href={appPath('/')}>Home</a><span aria-hidden="true">/</span><span>{tool.title}</span></div>
     <div class="tool-page-intro"><div><p class="tool-name">{tool.title}</p><h1>{tool.heading.split('\n').map((line, index) => <>{index > 0 && <br />}{line}</>)}</h1></div><p>{tool.intro}</p></div>
     <Planner mode={tool.mode} />
     <section class="tool-notes">{tool.notes.map(note => <div><h2>{note.heading}</h2><p>{note.body}</p></div>)}</section>
-    <div class="guide-banner"><div><span>Understand your options</span><h2>{tool.guideTitle}</h2></div><a class="button button--dark" href={tool.guide}>Read the guide <span class="arrow" aria-hidden="true">↗</span></a></div>
+    <div class="guide-banner"><div><span>Understand your options</span><h2>{tool.guideTitle}</h2></div><a class="button button--dark" href={appPath(tool.guide)}>Read the guide <span class="arrow" aria-hidden="true">↗</span></a></div>
     <section class="faq-section"><h2>A few things to know.</h2><div>{tool.faqs.map(faq => <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}</p></details>)}</div></section>
   </div>
 </Layout>

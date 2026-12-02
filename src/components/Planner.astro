@@ -1,4 +1,5 @@
 ---
+import { appPath } from '../lib/paths';
 import { monthlyPayment, amortize, refinanceSavings, breakEvenMonth } from '../lib/mortgage';
 import { money, duration, payoffDate } from '../lib/format';
 interface Props { mode: 'recast' | 'extra' | 'refinance'; compact?: boolean; }
@@ -16,7 +17,7 @@ const initial = {
 }[mode];
 ---
 <section class:list={['planner', `planner--${mode}`, { 'planner--compact': compact }]} data-planner data-mode={mode} data-compact={compact} aria-label="Mortgage calculator">
-  {compact && <div class="preview-tabs"><span>Mortgage recast</span><a href="/mortgage/extra-payments/">Extra payments</a><a href="/mortgage/refinance-break-even/">Refinance</a></div>}
+  {compact && <div class="preview-tabs"><span>Mortgage recast</span><a href={appPath('/mortgage/extra-payments/')}>Extra payments</a><a href={appPath('/mortgage/refinance-break-even/')}>Refinance</a></div>}
   <div class="planner-layout">
     <form class="loan-form" novalidate>
       <div class="form-heading"><h2>{compact ? 'Start with your numbers' : 'Your current mortgage'}</h2><button type="button" class="text-button" data-reset>Reset</button></div>
@@ -51,7 +52,7 @@ const initial = {
       <div class="chart-heading"><span data-chart-heading>Your remaining balance</span><span class="chart-legend"><i class="legend-original"></i>Current loan<i class="legend-new"></i><span data-series-label>{initial.series}</span></span></div>
       <div class="chart-container"><canvas data-chart role="img" aria-label="Projected loan balance over time for your current loan and alternative plan"></canvas></div>
       <p class="chart-caption" data-chart-caption>Same rate. Same term. A smaller monthly commitment.</p>
-      {compact && <a class="preview-detail" href="/mortgage/recast/">Explore your full recast comparison <span class="arrow" aria-hidden="true">↗</span></a>}
+      {compact && <a class="preview-detail" href={appPath('/mortgage/recast/')}>Explore your full recast comparison <span class="arrow" aria-hidden="true">↗</span></a>}
     </div>
   </div>
   {!compact && <div class="comparison-details">
@@ -59,7 +60,7 @@ const initial = {
     <div class="table-scroll"><table class="comparison-table"><caption class="sr-only">Your mortgage scenario comparison</caption><thead><tr><th scope="col">Your options</th><th scope="col">Monthly principal & interest</th><th scope="col">Remaining interest</th><th scope="col">Paid off in</th></tr></thead><tbody data-comparison></tbody></table></div>
     {mode === 'refinance' && <div class="horizon-detail" data-horizon></div>}
     <details class="schedule-details"><summary>View month-by-month repayment schedule<span aria-hidden="true">+</span></summary><div class="table-scroll schedule-scroll"><table><caption class="sr-only">Alternative plan amortization</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div></details>
-    <p class="calculation-note">Principal and interest only. Taxes, insurance, HOA fees, tax deductions, and investment returns are excluded. <a href="/methodology/">See the calculation assumptions</a>.</p>
+    <p class="calculation-note">Principal and interest only. Taxes, insurance, HOA fees, tax deductions, and investment returns are excluded. <a href={appPath('/methodology/')}>See the calculation assumptions</a>.</p>
   </div>}
 </section>
 <script>

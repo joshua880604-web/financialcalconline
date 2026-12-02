@@ -1,9 +1,10 @@
 ---
+import { appPath } from '../lib/paths';
 import Article from '../layouts/Article.astro';
 ---
 <Article title="A clearer view of the mortgage you have." description="Financial Calc helps US homeowners understand the trade-offs between recasting, extra payments, and refinancing." category="About & privacy">
-  <h2>Make the trade-offs visible</h2><p>Our tools put your monthly payment, interest, remaining balance, and repayment timeline together. You can compare the options using your own numbers and download the repayment schedules.</p><p>Our <a href="/methodology/">methodology</a> describes the formulas and assumptions. The guides explain worked examples using the same calculation engine as the tools.</p>
+  <h2>Make the trade-offs visible</h2><p>Our tools put your monthly payment, interest, remaining balance, and repayment timeline together. You can compare the options using your own numbers and download the repayment schedules.</p><p>Our <a href={appPath('/methodology/')}>methodology</a> describes the formulas and assumptions. The guides explain worked examples using the same calculation engine as the tools.</p>
   <h2>Your loan details stay with you</h2><p>Loan inputs are processed on your device. We use browser session storage to remember your inputs when you navigate between calculators in the same tab. You can reset the inputs using the Reset button in each calculator.</p><p>This version has no analytics, advertising, account registration, or lead-generation forms. Your hosting provider may process standard request logs, such as IP addresses and requested page paths. Downloaded CSV files are generated locally.</p>
   <h2>Use the results to ask better questions</h2><p>Results are estimates for education and planning. Actual eligibility, payments, fees, and payoff amounts depend on your contract and servicer. Review a refinance Loan Estimate or request a written recast or payoff quote before making a commitment.</p>
-  <a class="button button--primary" href="/mortgage/recast/">Explore your options <span class="arrow" aria-hidden="true">↗</span></a>
+  <a class="button button--primary" href={appPath('/mortgage/recast/')}>Explore your options <span class="arrow" aria-hidden="true">↗</span></a>
 </Article>

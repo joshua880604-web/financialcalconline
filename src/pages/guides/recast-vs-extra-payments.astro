@@ -1,4 +1,5 @@
 ---
+import { appPath } from '../../lib/paths';
 import Article from '../../layouts/Article.astro';
 import { amortize, monthlyPayment } from '../../lib/mortgage';
 import { money, duration } from '../../lib/format';
@@ -14,6 +15,6 @@ const extra = amortize({ balance: 300000, annualRate: 6.5, months: 300, payment 
   <h2>If monthly flexibility matters</h2><p>A recast can reduce the amount you must pay each month. That flexibility may help if income changes or you want more space in your monthly budget. A lower required payment may also leave you free to make extra payments in months when you can afford them.</p>
   <h2>If your goal is an earlier payoff</h2><p>Keeping your original payment directs more of each future payment to principal. In this example, it saves {money(recast.interest - extra.interest)} more interest than recasting and making the lower required payment.</p>
   <h2>Before you send the money</h2><p>Check how much cash you want to keep for emergencies and upcoming expenses. Confirm recast eligibility, the minimum principal reduction, fees, and any prepayment penalty with your servicer. Ask how to designate your payment as principal-only.</p>
-  <a class="button button--primary" href="/mortgage/recast/">Compare with your numbers <span class="arrow" aria-hidden="true">↗</span></a>
-  <h2>Sources and calculation details</h2><p>Read the <a href="/methodology/">calculation methodology</a>. For servicing guidance, see <a href="https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments" target="_blank" rel="noopener noreferrer">Fannie Mae’s guidance on additional principal payments</a> and the <a href="https://www.consumerfinance.gov/consumer-tools/mortgages/" target="_blank" rel="noopener noreferrer">CFPB mortgage resources</a>.</p>
+  <a class="button button--primary" href={appPath('/mortgage/recast/')}>Compare with your numbers <span class="arrow" aria-hidden="true">↗</span></a>
+  <h2>Sources and calculation details</h2><p>Read the <a href={appPath('/methodology/')}>calculation methodology</a>. For servicing guidance, see <a href="https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments" target="_blank" rel="noopener noreferrer">Fannie Mae’s guidance on additional principal payments</a> and the <a href="https://www.consumerfinance.gov/consumer-tools/mortgages/" target="_blank" rel="noopener noreferrer">CFPB mortgage resources</a>.</p>
 </Article>
