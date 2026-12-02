@@ -3,24 +3,28 @@ import { appPath } from '../../lib/paths';
 import Layout from '../../layouts/Layout.astro';
 import Planner from '../../components/Planner.astro';
 import CalculatorComparison from '../../components/CalculatorComparison.astro';
+import RecastOverview from '../../components/RecastOverview.astro';
+import RecastGuide from '../../components/RecastGuide.astro';
+import RecastSources from '../../components/RecastSources.astro';
+import { recastFaqs, recastSources, recastUpdatedOn } from '../../data/recast-content';
 export function getStaticPaths() {
   return [{ params: { tool: 'recast' } }, { params: { tool: 'extra-payments' } }, { params: { tool: 'refinance-break-even' } }];
 }
 const tools = {
   recast: {
-    mode: 'recast' as const, title: 'Mortgage recast calculator', heading: 'A little more room\nin your monthly budget.',
-    description: 'Compare a mortgage recast, keeping your payment, and extra payments after recasting. See fees, amortization, and a same-cash-budget refinance comparison.',
-    intro: 'See how a lump-sum principal payment could lower your monthly payment. Then compare it with keeping your payment and finishing sooner.',
+    mode: 'recast' as const, title: 'Mortgage recast calculator', heading: 'Mortgage recast calculator',
+    description: 'Calculate a mortgage recast payment and compare fees, extra payments, and refinancing. Includes amortization, three reproducible examples, and eligibility sources.',
+    intro: 'A recast lowers required principal and interest after a lump sum, using your current rate and remaining term. Compare it with keeping the old payment and finishing sooner.',
     notes: [{ heading: 'Keep your current rate', body: 'A recast recalculates your payment over the remaining term. Your interest rate stays the same.' }, { heading: 'Compare the trade-offs', body: 'Keeping your old payment after paying down principal can save more interest and shorten the loan.' }, { heading: 'Check with your servicer', body: 'Eligibility, minimum principal payments, and fees vary. Ask your servicer before sending a lump sum.' }],
-    guide: '/guides/recast-vs-extra-payments/', guideTitle: 'Recast or make extra principal payments?',
-    faqs: [{ q: 'Can I keep making extra payments after a recast?', a: 'Yes, if your loan permits extra principal payments. Enter an extra monthly amount after recast to project earlier payoff and interest savings. The required-payment headline stays separate from your planned payment including extras.' }, { q: 'How do I compare a recast with refinancing using the same cash?', a: 'Open the same upfront cash budget comparison. Each alternative pays its fees from that budget and applies the rest to principal. Compare payments and remaining debt on the same future date. The comparison assumes retained cash earns 0% and excludes taxes and investment returns.' }, { q: 'Will a recast change my interest rate?', a: 'A recast uses your existing interest rate and remaining term. It reduces the required principal-and-interest payment after you make a principal reduction.' }, { q: 'Can I recast any mortgage?', a: 'Availability depends on your loan and servicer. Many conventional loans are eligible, while FHA and VA loans generally do not offer recasting. Ask your servicer about eligibility and minimum payments.' }, { q: 'Does the result include taxes and insurance?', a: 'The calculation shows principal and interest. Property taxes, homeowners insurance, and escrow adjustments are separate and may change your total monthly bill.' }],
+    guide: '/mortgage/recast/#recast-examples', guideTitle: 'Recast or make extra principal payments?',
+    faqs: recastFaqs,
   },
   'extra-payments': {
     mode: 'extra' as const, title: 'Mortgage calculator with extra payments', heading: 'Bring your last\nmortgage payment closer.',
     description: 'Calculate mortgage payoff with extra monthly, yearly, and one-time payments. Use your statement payment and download the amortization schedule.',
     intro: 'Extra each month, extra each year, or a one-time payment. Combine them and see what your plan could save in interest and time.',
     notes: [{ heading: 'Start with today’s balance', body: 'Use the unpaid principal balance from your statement, with the remaining term or your monthly principal-and-interest payment.' }, { heading: 'Send extra to principal', body: 'Ask your servicer to apply extra money to principal. Check for prepayment penalties in your loan terms.' }, { heading: 'Keep cash for life', body: 'Consider your emergency savings and other debt before committing cash to your mortgage.' }],
-    guide: '/guides/recast-vs-extra-payments/', guideTitle: 'How a lump sum changes your options',
+    guide: '/mortgage/recast/#recast-examples', guideTitle: 'How a lump sum changes your options',
     faqs: [{ q: 'How do I model one or two extra mortgage payments a year?', a: 'Use the yearly presets to fill the annual amount with one or two of your current monthly principal-and-interest payments. Set the first yearly payment month. That amount repeats every 12 months and adds to any monthly or one-time extras. The presets capture the payment amount when clicked.' }, { q: 'Can I use the monthly payment from my mortgage statement?', a: 'Open Use my statement payment and enter principal and interest only, excluding escrow and extra payments. This drives the current-loan schedule, and you can leave the remaining term blank. The separate cash-budget comparison still needs the contractual remaining term for its recast option.' }, { q: 'Will extra payments lower my required monthly payment?', a: 'Extra principal payments generally shorten the repayment period while the required payment stays the same. A lender-approved recast may lower the required payment.' }, { q: 'When is the one-time payment applied?', a: 'Month 1 is your next scheduled payment. The calculator adds the lump sum to the regular payment in the month you choose, after that month’s interest is calculated.' }, { q: 'What if I make a payment larger than the balance?', a: 'The calculator caps the final payment at the remaining principal plus that month’s interest. The actual payoff quote from your servicer may include daily interest or other charges.' }],
   },
   'refinance-break-even': {
@@ -34,18 +38,27 @@ const tools = {
 };
 const tool = tools[Astro.params.tool as keyof typeof tools];
 ---
-<Layout title={tool.title} description={tool.description}>
+<Layout title={tool.mode === 'recast' ? 'Mortgage recast calculator: payments, fees & examples' : tool.title} description={tool.description} updatedAt={tool.mode === 'recast' ? recastUpdatedOn : undefined} citations={tool.mode === 'recast' ? recastSources.map(source => source.url) : undefined}>
   <div class="tool-page container">
     <div class="breadcrumb"><a href={appPath('/')}>Home</a><span aria-hidden="true">/</span><span>{tool.title}</span></div>
-    <div class="tool-page-intro"><div><p class="tool-name">{tool.title}</p><h1>{tool.heading.split('\n').map((line, index) => <>{index > 0 && <br />}{line}</>)}</h1></div><p>{tool.intro}<a class="calculator-comparison-link" href="#calculator-comparison">Compare calculator features</a></p></div>
-    <Planner mode={tool.mode} />
-    <section class="tool-notes">{tool.notes.map(note => <div><h2>{note.heading}</h2><p>{note.body}</p></div>)}</section>
-    <div class="guide-banner"><div><span>Understand your options</span><h2>{tool.guideTitle}</h2></div><a class="button button--dark" href={appPath(tool.guide)}>Read the guide <span class="arrow" aria-hidden="true">↗</span></a></div>
+    <div class:list={['tool-page-intro', { 'tool-page-intro--recast': tool.mode === 'recast' }]}><div>{tool.mode !== 'recast' && <p class="tool-name">{tool.title}</p>}<h1>{tool.heading.split('\n').map((line, index) => <>{index > 0 && <br />}{line}</>)}</h1></div><p>{tool.intro}<a class="calculator-comparison-link" href="#calculator-comparison">Compare calculator features</a></p></div>
+    {tool.mode === 'recast' && <RecastOverview />}
+    <div id={tool.mode === 'recast' ? 'recast-calculator' : undefined}><Planner mode={tool.mode} /></div>
+    {tool.mode === 'recast' ? <RecastGuide /> : <>
+      <section class="tool-notes">{tool.notes.map(note => <div><h2>{note.heading}</h2><p>{note.body}</p></div>)}</section>
+      <div class="guide-banner"><div><span>Understand your options</span><h2>{tool.guideTitle}</h2></div><a class="button button--dark" href={appPath(tool.guide)}>Read the guide <span class="arrow" aria-hidden="true">↗</span></a></div>
+    </>}
     <CalculatorComparison mode={tool.mode} />
-    <section class="faq-section"><h2>A few things to know.</h2><div>{tool.faqs.map(faq => <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}</p></details>)}</div></section>
+    <section id={tool.mode === 'recast' ? 'recast-faq' : undefined} class="faq-section"><h2>{tool.mode === 'recast' ? 'Mortgage recast questions' : 'A few things to know.'}</h2><div>{tool.faqs.map(faq => {
+      const source = 'source' in faq ? recastSources.find(item => item.id === faq.source) : undefined;
+      return <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}{source && <> <a class="faq-source" href={source.url} target="_blank" rel="noopener noreferrer">Read the {source.name} source</a>.</>}</p></details>;
+    })}</div></section>
+    {tool.mode === 'recast' && <RecastSources />}
   </div>
 </Layout>
 
 <style>
   .calculator-comparison-link { display: block; width: fit-content; margin-top: 12px; color: var(--blue); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+  .faq-source { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .tool-page-intro--recast { align-items: center; }
 </style>

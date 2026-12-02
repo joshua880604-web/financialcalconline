@@ -216,7 +216,7 @@ button { border: 0; }
 .footer-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 35px; }
 .footer-top .brand { font-size: 20px; }
 .footer-top p { color: #7a8899; margin-top: 8px; font-size: 11px; }
-.footer-links { display: flex; gap: 30px; font-size: 11px; color: #5d6d80; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px 25px; font-size: 11px; color: #5d6d80; }
 .footer-links a:hover { color: var(--blue); }
 .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-block: 20px; border-top: 1px solid #dbe2eb; font-size: 9px; color: #8090a1; }
 .footer-bottom p { max-width: 460px; }

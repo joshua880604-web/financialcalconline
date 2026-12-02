@@ -1,0 +1,26 @@
+---
+import { appPath } from '../lib/paths';
+import Article from '../layouts/Article.astro';
+---
+<Article title="Editorial and corrections policy" description="How Financial Calc publishes mortgage content, checks calculation models and sources, labels examples, and handles corrections." category="Publishing standards" updatedAt="2026-12-02">
+  <h2>Who is responsible</h2>
+  <p>Financial Calc publishes and maintains this site’s mortgage calculators and educational content under its brand name. Our <a href={appPath('/about/')}>About page</a> identifies the publishing brand, public project, privacy practices, and contact route. An organizational byline identifies publishing responsibility; it does not represent a personal financial credential.</p>
+  <h2>How content is prepared</h2>
+  <p>We use software assistance, including AI-assisted drafting and development, to help build the site. Financial Calc is responsible for the published content and model behavior. Policy claims should be grounded in identifiable sources, examples should be reproducible, and limitations should be stated where they affect a decision.</p>
+  <p>The <a href={appPath('/mortgage/recast/')}>recast theme page</a> combines the tool with its input instructions, result explanations, examples, eligibility context, and sources. Related pages focus on different decisions, such as extra-payment timing or refinance break-even.</p>
+  <h2>What calculation verification means</h2>
+  <p>Our <a href={appPath('/methodology/')}>methodology</a> documents the payment formula, fee treatment, payment timing, and assumptions. The <a href="https://github.com/joshua880604-web/financialcalconline/blob/main/tests/mortgage.test.ts" target="_blank" rel="noopener noreferrer">automated tests</a> check model behavior, including amortization accounting and equal-budget comparisons. The public <a href="https://github.com/joshua880604-web/financialcalconline/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">build history</a> records those checks when changes are pushed.</p>
+  <p>Model verification is distinct from a qualified professional’s review of educational content or advice about a borrower’s loan. A professional-review attribution should identify the actual reviewer, relevant qualifications, reviewed material, and review date. Automated checks are described as calculation checks.</p>
+  <h2>Sources and changing loan policies</h2>
+  <p>For policy statements, we prefer government consumer guidance, investor servicing guides, and servicers’ official terms. A servicer’s minimum payment, fee, waiting period, or eligibility rule is attributed to that program. It is not treated as a universal rule for all mortgages.</p>
+  <p>Source links and check dates on the recast page show what was consulted. An updated date reflects a substantive content or model change; it does not advance automatically each day. Confirm applicable loan terms with your servicer because policies and quotes can change between reviews.</p>
+  <h2>Examples and comparisons</h2>
+  <p>Worked examples are labeled hypothetical. Their numbers come from the same calculation model as the tool, and their assumptions identify the principal payment, fees, rate, term, and holding period. Example rates and fees are not current market quotes or customer results.</p>
+  <p>Competitor comparisons describe observable inputs and outputs on the linked public pages and state the review date. The current comparison tables contain no sponsored placements or affiliate tracking links. Any sponsored or affiliate placement should be disclosed alongside the relevant content.</p>
+  <h2 id="corrections">Contact and correction requests</h2>
+  <p><a href="https://github.com/joshua880604-web/financialcalconline/issues/new?template=correction.yml" target="_blank" rel="noopener noreferrer">Open a correction report on GitHub</a> for a calculation, factual, accessibility, or privacy concern. Reports require a GitHub account and are public. Use hypothetical values, with no account numbers, personal addresses, screenshots of private statements, or loan documents.</p>
+  <p>For a calculation report, include the page URL, reproducible input values, the result shown, and what you expected. For a policy correction, include the statement in question and a primary-source link when available. For an accessibility issue, include the device or browser and the step that failed.</p>
+  <p>Correction review involves reproducing the issue and checking the model or cited source. Accepted fixes are recorded in the <a href="https://github.com/joshua880604-web/financialcalconline/commits/main/" target="_blank" rel="noopener noreferrer">public change history</a>. Substantive changes update the affected page’s date. Reports do not provide private mortgage advice or a guaranteed response time.</p>
+  <h2>Scope of the estimates</h2>
+  <p>Tools are intended for planning around fully amortizing US fixed-rate mortgages. Estimates do not establish eligibility, guarantee a lender quote, or replace a written recast agreement, refinance Loan Estimate, or payoff statement. Refer to the calculation assumptions and your servicer’s loan-specific terms before making a commitment.</p>
+</Article>

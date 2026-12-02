@@ -7,10 +7,12 @@ interface Props {
   category?: string;
   pageType?: 'WebPage' | 'AboutPage';
   publishedAt?: string;
+  updatedAt?: string;
 }
-const { title, description, category = 'Mortgage guide', pageType, publishedAt } = Astro.props;
+const { title, description, category = 'Mortgage guide', pageType, publishedAt, updatedAt } = Astro.props;
 const publishedDate = publishedAt && new Date(`${publishedAt}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const updatedDate = updatedAt && new Date(`${updatedAt}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
-<Layout title={title} description={description} pageType={pageType} publishedAt={publishedAt}>
-  <article class="article container"><div class="breadcrumb"><a href={appPath('/')}>Home</a><span aria-hidden="true">/</span><span>{title}</span></div><header class="article-header"><p class="tool-name">{category}</p><h1>{title}</h1><p>{description}</p>{publishedAt && <div class="article-byline"><span>Published by <a href={appPath('/about/')}>Financial Calc</a></span><time datetime={publishedAt}>{publishedDate}</time></div>}</header><div class="article-body"><slot /></div></article>
+<Layout title={title} description={description} pageType={pageType} publishedAt={publishedAt} updatedAt={updatedAt}>
+  <article class="article container"><div class="breadcrumb"><a href={appPath('/')}>Home</a><span aria-hidden="true">/</span><span>{title}</span></div><header class="article-header"><p class="tool-name">{category}</p><h1>{title}</h1><p>{description}</p>{(publishedAt || updatedAt) && <div class="article-byline"><span>Published by <a href={appPath('/about/')}>Financial Calc</a></span>{publishedAt && <span>Published <time datetime={publishedAt}>{publishedDate}</time></span>}{updatedAt && <span>Updated <time datetime={updatedAt}>{updatedDate}</time></span>}</div>}</header><div class="article-body"><slot /></div></article>
 </Layout>

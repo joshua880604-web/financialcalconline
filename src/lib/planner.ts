@@ -1,6 +1,8 @@
 import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, positionAt, refinanceSavings } from './mortgage';
 import type { CashBudgetScenario, Loan, Schedule } from './mortgage';
 import { duration, money, payoffDate } from './format';
+import { recastExampleInputs } from '../data/recast-examples';
+import type { RecastExampleId } from '../data/recast-examples';
 
 interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
@@ -274,12 +276,41 @@ function mountPlanner(root: HTMLElement) {
       root.querySelector('.results')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
     }
   });
-  form.addEventListener('input', () => { set('example', 'Your numbers'); render(); });
+  form.addEventListener('input', () => {
+    set('example', 'Your numbers');
+    const loaded = root.querySelector<HTMLElement>('[data-example-status]');
+    if (loaded) loaded.hidden = true;
+    render();
+  });
   root.querySelector('[data-reset]')?.addEventListener('click', () => {
     form.reset(); budgetForm?.reset(); statementDetails.open = false;
     if (budgetDetails) budgetDetails.open = false;
+    const loaded = root.querySelector<HTMLElement>('[data-example-status]');
+    if (loaded) loaded.hidden = true;
     set('example', 'Example numbers'); render();
   });
+  if (mode === 'recast' && !compact) {
+    document.querySelectorAll<HTMLButtonElement>('[data-recast-example]').forEach(button => button.addEventListener('click', () => {
+      const inputs = recastExampleInputs[button.dataset.recastExample as RecastExampleId];
+      if (!inputs) return;
+      form.reset(); budgetForm?.reset();
+      for (const [name, savedValue] of Object.entries(inputs)) {
+        const input = field(name);
+        if (input && (typeof savedValue === 'number' || savedValue === null)) input.value = savedValue === null ? '' : String(savedValue);
+      }
+      statementDetails.open = false;
+      if (budgetDetails) budgetDetails.open = inputs.budgetOpen;
+      render();
+      set('example', 'Worked example');
+      set('example-status', `${button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
+      const loaded = root.querySelector<HTMLElement>('[data-example-status]');
+      if (loaded) loaded.hidden = false;
+      const destination = inputs.budgetOpen && budgetDetails ? budgetDetails : root;
+      destination.tabIndex = -1;
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    }));
+  }
   root.querySelectorAll<HTMLButtonElement>('[data-annual-payments]').forEach(button => button.addEventListener('click', () => {
     try {
       field('annual')!.value = (amortize(currentLoan()).monthlyPayment * Number(button.dataset.annualPayments)).toFixed(2);

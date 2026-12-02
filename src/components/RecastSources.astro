@@ -1,0 +1,27 @@
+---
+import { appPath } from '../lib/paths';
+import { recastSources, recastUpdatedOn } from '../data/recast-content';
+const updatedDate = new Date(`${recastUpdatedOn}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<section id="recast-sources" aria-labelledby="recast-sources-heading" class="recast-sources">
+  <h2 id="recast-sources-heading">Sources, checks, and editorial responsibility</h2>
+  <p>Published and maintained by <a href={appPath('/about/')}>Financial Calc</a>. The policy sources below were checked on <time datetime={recastUpdatedOn}>{updatedDate}</time>. Servicer terms can change; verify the terms that apply to your loan.</p>
+  <ol class="source-list">{recastSources.map(source => <li id={`recast-source-${source.id}`}><h3><a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}: {source.title}</a></h3><p>{source.scope}</p></li>)}</ol>
+  <div class="verification-note"><h3>How these examples can be checked</h3><p>The example tables are generated from the same documented model as the calculator. You can load their inputs, inspect the monthly schedule, and download the results. Automated checks cover the payment formula, balance accounting, extras, fee treatment, and holding-period comparisons.</p><p><a href="https://github.com/joshua880604-web/financialcalconline/blob/main/src/lib/mortgage.ts" target="_blank" rel="noopener noreferrer">Calculation code</a><a href="https://github.com/joshua880604-web/financialcalconline/blob/main/tests/mortgage.test.ts" target="_blank" rel="noopener noreferrer">Test cases</a><a href="https://github.com/joshua880604-web/financialcalconline/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer">Build and test results</a></p><p>These are model checks, not a loan approval or individualized financial advice. See our <a href={appPath('/editorial-policy/')}>editorial and corrections policy</a> or <a href={appPath('/editorial-policy/#corrections')}>report an issue</a>.</p></div>
+</section>
+
+<style>
+  .recast-sources { padding-top: 55px; }
+  h2 { font-size: 28px; letter-spacing: -.8px; }
+  h3 { font-size: 14px; line-height: 1.6; }
+  p { font-size: 13px; line-height: 1.85; color: var(--muted); max-width: 870px; margin-top: 12px; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .source-list { padding-left: 21px; max-width: 920px; margin: 26px 0; }
+  li { padding-left: 6px; margin-top: 23px; }
+  li::marker { color: var(--muted); font-size: 12px; }
+  li p { margin-top: 6px; font-size: 12px; }
+  .verification-note { border-top: 1px solid var(--line); padding-top: 24px; }
+  .verification-note h3 { font-size: 17px; }
+  .verification-note p:nth-of-type(2) { display: flex; flex-wrap: wrap; gap: 8px 23px; }
+  @media (max-width: 600px) { .recast-sources { padding-top: 38px; } h2 { font-size: 25px; } }
+</style>

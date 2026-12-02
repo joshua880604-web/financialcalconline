@@ -1,0 +1,198 @@
+---
+import { appPath } from '../lib/paths';
+import { amortize, compareCashBudget } from '../lib/mortgage';
+import { money, duration } from '../lib/format';
+import { recastExampleInputs } from '../data/recast-examples';
+import { recastSources } from '../data/recast-content';
+
+const inputs = recastExampleInputs['lower-payment'];
+const loan = { balance: inputs.balance, annualRate: inputs.rate, months: inputs.years * 12 };
+const current = amortize(loan);
+const recast = amortize({ ...loan, balance: inputs.balance - inputs.lump });
+const keep = amortize({ ...loan, balance: inputs.balance - inputs.lump, payment: current.monthlyPayment });
+const topUp = recastExampleInputs['keep-paying'].recastExtra;
+const afterRecast = amortize({ ...loan, balance: inputs.balance - inputs.lump, extraMonthly: topUp });
+const budgetOptions = compareCashBudget({
+  loan, cashBudget: inputs.cashBudget, holdingMonths: inputs.budgetYears * 12,
+  recastFee: inputs.fees, refinanceRate: inputs.budgetRate, refinanceMonths: inputs.budgetTerm * 12, refinanceFee: inputs.budgetFees,
+});
+const budgetLabels = { current: 'Keep current loan', principal: 'Pay principal, keep payment', recast: 'Recast', refinance: 'Refinance' };
+const source = (id: string) => recastSources.find(item => item.id === id)!;
+---
+<div class="recast-guide">
+  <section id="recast-inputs" aria-labelledby="recast-inputs-heading" class="topic-section">
+    <div class="section-heading"><h2 id="recast-inputs-heading">How to use the mortgage recast calculator</h2><p>Start with a recent statement and the remaining term in your loan agreement.</p></div>
+    <div class="instruction-layout">
+      <ol class="instruction-steps">
+        <li><h3>Enter the loan you have today</h3><p>Use the unpaid principal balance and contractual interest rate. Enter the time left on the loan, rather than its original term. For 23 years and 6 months remaining, enter 23.5 years.</p><p>The optional statement payment should contain principal and interest only. Your contractual remaining term is still needed to calculate a recast.</p></li>
+        <li><h3>Separate your principal payment from the fee</h3><p>The one-time principal payment reduces the balance immediately in this model. The recast fee is additional cash paid separately. The prefilled {money(inputs.fees)} fee is an example assumption; replace it with your servicer’s quote.</p></li>
+        <li><h3>Choose what you will pay afterward</h3><p>Leave the post-recast extra at zero to see the new minimum principal-and-interest payment. Add a monthly extra to project a faster payoff while keeping that lower contractual minimum.</p></li>
+        <li><h3>Compare the paths and inspect the schedule</h3><p>Compare the current loan, a principal payment with the old monthly payment kept, and a recast. Open the monthly schedule or download it. For a refinance comparison using the same amount of cash, open the separate cash-budget section.</p></li>
+      </ol>
+      <aside class="statement-reference" aria-labelledby="statement-reference-heading">
+        <h3 id="statement-reference-heading">Which number belongs here?</h3>
+        <dl>
+          <div><dt>Remaining balance</dt><dd>Unpaid principal before the planned lump sum.</dd></div>
+          <div><dt>Interest rate</dt><dd>Your loan’s interest rate. APR also includes other costs.</dd></div>
+          <div><dt>Remaining term</dt><dd>Months until contractual maturity, divided by 12.</dd></div>
+          <div><dt>Statement payment</dt><dd>Principal and interest, excluding escrow, mortgage insurance, and extras.</dd></div>
+        </dl>
+        <p>See the CFPB’s explanations of <a href={source('cfpb-payment').url} target="_blank" rel="noopener noreferrer">payment components</a> and <a href={source('cfpb-rate').url} target="_blank" rel="noopener noreferrer">interest rate versus APR</a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="recast-results" aria-labelledby="recast-results-heading" class="topic-section">
+    <div class="section-heading"><h2 id="recast-results-heading">What your recast results mean</h2><p>Read the monthly requirement, future interest, and payoff date together.</p></div>
+    <dl class="result-definitions">
+      <div><dt>Your required payment after recast</dt><dd>The recalculated principal and interest on the lower balance at the same rate and remaining term. Planned extras are shown separately. Taxes, insurance, mortgage insurance, HOA charges, and escrow changes are excluded.</dd></div>
+      <div><dt>Net interest savings after fee</dt><dd>Current loan’s future interest minus the recast plan’s future interest minus the entered recast fee. This is a full-payoff projection. For a decision about the next three or five years, also use the holding-period comparison.</dd></div>
+      <div><dt>Pay lump sum, keep payment</dt><dd>The same principal reduction, followed by the current principal-and-interest payment. It has no recast fee in this model. A larger amount of each payment goes toward principal, typically shortening the payoff time.</dd></div>
+      <div><dt>Remaining interest in the table</dt><dd>Loan interest from today until the modeled payoff, before fees. Upfront principal and fees are separate. The schedule CSV begins with the balance after the lump sum; the cash-budget CSV separately lists upfront principal and fees.</dd></div>
+    </dl>
+    <div class="formula-note"><h3>How the new payment is calculated</h3><p>New balance = current balance − principal payment.</p><p>Monthly P&amp;I = B × r ÷ [1 − (1 + r)<sup>−n</sup>], where B is the new balance, r is the annual rate divided by 12, and n is the remaining number of monthly payments. At 0% interest, use B ÷ n.</p><a href={appPath('/methodology/')}>Read the rounding rules and full assumptions</a></div>
+  </section>
+
+  <section id="recast-examples" aria-labelledby="recast-examples-heading" class="topic-section worked-examples">
+    <div class="section-heading"><h2 id="recast-examples-heading">Three recast examples you can reproduce</h2><p>These are hypothetical calculations, not customer outcomes or lender quotes. Each action loads the stated inputs into the calculator above.</p></div>
+    <article class="worked-example" id="recast-example-lower-payment">
+      <div class="example-heading"><h3>Lower the required payment or finish sooner?</h3><button class="button button--outline" type="button" data-recast-example="lower-payment" data-recast-example-label="Lower-payment example">Load this example</button></div>
+      <p>Assume a {money(inputs.balance)} balance at {inputs.rate}%, with {inputs.years} years left. Pay {money(inputs.lump)} toward principal now. A recast adds an assumed {money(inputs.fees)} fee, paid separately.</p>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Lower payment versus earlier payoff example" tabindex="0"><table><caption class="sr-only">Hypothetical recast and principal-payment results</caption><thead><tr><th scope="col">Plan</th><th scope="col">Upfront cash</th><th scope="col">Monthly P&amp;I</th><th scope="col">Future interest</th><th scope="col">Paid off in</th></tr></thead><tbody>
+        <tr><th scope="row">Keep current loan</th><td>{money(0)}</td><td>{money(current.monthlyPayment, 2)}</td><td>{money(current.interest, 2)}</td><td>{duration(current.rows.length)}</td></tr>
+        <tr><th scope="row">Pay principal, keep payment</th><td>{money(inputs.lump)}</td><td>{money(keep.monthlyPayment, 2)}</td><td>{money(keep.interest, 2)}</td><td>{duration(keep.rows.length)}</td></tr>
+        <tr><th scope="row">Recast</th><td>{money(inputs.lump + inputs.fees)}</td><td>{money(recast.monthlyPayment, 2)}</td><td>{money(recast.interest, 2)}</td><td>{duration(recast.rows.length)}</td></tr>
+      </tbody></table></div>
+      <p class="example-takeaway">Recasting lowers required P&amp;I by {money(current.monthlyPayment - recast.monthlyPayment, 2)} per month. Keeping the old payment after the principal reduction finishes {duration(current.rows.length - keep.rows.length)} sooner and saves {money(recast.interest - keep.interest, 2)} more future interest than making only the recast minimum. The main recast result deducts the {money(inputs.fees)} fee from its interest savings.</p>
+    </article>
+
+    <article class="worked-example" id="recast-example-keep-paying">
+      <div class="example-heading"><h3>Recast, then keep paying the old amount</h3><button class="button button--outline" type="button" data-recast-example="keep-paying" data-recast-example-label="Recast plus extra example">Load this example</button></div>
+      <p>Use the same balance, rate, term, and {money(inputs.lump)} principal payment. After recasting, voluntarily add {money(topUp, 2)} each month to the new required P&amp;I.</p>
+      <dl class="example-metrics"><div><dt>Required P&amp;I</dt><dd>{money(afterRecast.monthlyPayment, 2)}<small>per month after recast</small></dd></div><div><dt>Planned payment</dt><dd>{money(afterRecast.monthlyPayment + topUp, 2)}<small>includes {money(topUp, 2)} extra</small></dd></div><div><dt>Projected payoff</dt><dd>{duration(afterRecast.rows.length)}<small>{money(afterRecast.interest, 2)} future interest</small></dd></div></dl>
+      <p class="example-takeaway">The modeled payment stream and future interest match paying down principal and keeping the old payment. Recasting provides a lower contractual minimum if you later reduce the voluntary extra, and adds the {money(inputs.fees)} fee in this example. Reducing that extra later would change this payoff projection.</p>
+    </article>
+
+    <article class="worked-example" id="recast-example-same-budget">
+      <div class="example-heading"><h3>Use the same cash budget to compare refinancing</h3><button class="button button--outline" type="button" data-recast-example="same-budget" data-recast-example-label="Same-cash-budget example">Load this example</button></div>
+      <p>Keep the {money(inputs.balance)} loan at {inputs.rate}%, with {inputs.years} years remaining. Now make {money(inputs.cashBudget)} the entire upfront cash budget, including fees. Compare all options after {inputs.budgetYears} years. Assume a hypothetical refinance offer of {inputs.budgetRate}% over {inputs.budgetTerm} years, with {money(inputs.budgetFees)} closing costs.</p>
+      <p>Recast applies {money(inputs.cashBudget - inputs.fees)} to principal and {money(inputs.fees)} to its fee. Refinance applies {money(inputs.cashBudget - inputs.budgetFees)} to principal and {money(inputs.budgetFees)} to closing costs. The principal-only option puts the full budget toward principal.</p>
+      <p class="scroll-note">Scroll across the table to compare every figure.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Same cash budget worked example" tabindex="0"><table><caption class="sr-only">Hypothetical options at the end of five years using the same fifty-thousand-dollar upfront cash budget</caption><thead><tr><th scope="col">Plan</th><th scope="col">Cash used now</th><th scope="col">Monthly P&amp;I</th><th scope="col">Balance in 5 years</th><th scope="col">Net savings in 5 years</th></tr></thead><tbody>
+        {budgetOptions.map(option => <tr><th scope="row">{budgetLabels[option.id]}</th><td>{money(option.upfrontCash, 2)}</td><td>{money(option.regularPayment, 2)}</td><td>{money(option.remainingBalance, 2)}</td><td>{money(option.savings, 2)}</td></tr>)}
+      </tbody></table></div>
+      <p class="example-takeaway">Net savings compare upfront cash + payments made + remaining principal against keeping the current loan. The reference keeps the {money(inputs.cashBudget)} as cash earning 0%. In this assumed offer, refinancing has the largest modeled five-year savings; a different quote or holding period can change that result.</p>
+      <p class="example-note">The recast payment differs from the first example because its {money(inputs.fees)} fee is inside the budget here. All figures use nominal dollars and exclude tax deductions, investment returns, and future changes in loan terms. Monthly payments stop at payoff.</p>
+    </article>
+  </section>
+
+  <section id="recast-decision" aria-labelledby="recast-decision-heading" class="topic-section">
+    <div class="section-heading"><h2 id="recast-decision-heading">When does recasting make sense?</h2><p>Choose the comparison that matches the problem you want to solve.</p></div>
+    <div class="decision-options">
+      <div><h3>You want a lower required payment</h3><p>Compare the new minimum with your current P&amp;I, and check how much cash remains for emergencies and other obligations after the principal payment and fee. A recast keeps the existing rate, which can matter when current refinance offers are less favorable.</p></div>
+      <div><h3>You want to minimize interest or finish sooner</h3><p>Compare keeping the old payment after a principal reduction with adding extra after a recast. If the future payments are identical, the model produces the same loan interest; the recast fee remains an additional cost. Use the <a href={appPath('/mortgage/extra-payments/')}>extra-payment calculator</a> to explore monthly, yearly, and delayed payments.</p></div>
+      <div><h3>You are also considering a new rate</h3><p>Use the same upfront cash budget and the same holding period. Read both the payments and the remaining balance at that date. The <a href={appPath('/mortgage/refinance-break-even/')}>refinance break-even calculator</a> examines an actual offer with either upfront or financed closing costs.</p></div>
+    </div>
+  </section>
+
+  <section id="recast-eligibility" aria-labelledby="recast-eligibility-heading" class="topic-section">
+    <div class="section-heading"><h2 id="recast-eligibility-heading">Eligibility, fees, and questions for your servicer</h2><p>A payment estimate does not establish whether your loan can be recast.</p></div>
+    <p><a href={source('fannie').url} target="_blank" rel="noopener noreferrer">Fannie Mae’s servicing guide</a> describes handling principal curtailments and a requested re-amortization. It governs applicable Fannie Mae loans. Your servicer must confirm the rules for your own investor and loan.</p>
+    <p>As one specific example, <a href={source('chase').url} target="_blank" rel="noopener noreferrer">Chase’s published recast program</a> requires a loan in good standing, excludes FHA, VA, and USDA loans, and states that it has no minimum lump-sum requirement. Its credit-check and appraisal statements also apply to that program. These details are not universal requirements or an endorsement of Chase.</p>
+    <div class="servicer-checklist"><h3>Before you send a principal payment, ask</h3><ul>
+      <li>Is this loan eligible, and is there a seasoning or waiting period?</li>
+      <li>What principal reduction and cash fee are required? Are there repeat-recast limits?</li>
+      <li>How should the money be designated and sent so it is applied to principal?</li>
+      <li>What documents are needed, and when does the new payment take effect?</li>
+      <li>Will escrow, mortgage insurance, or other charges change separately?</li>
+      <li>Can I keep paying extra afterward, and are there any prepayment restrictions?</li>
+    </ul><p>Keep making the payment required by your servicer until it confirms the new amount and effective date.</p></div>
+  </section>
+</div>
+
+<style>
+  .recast-guide { padding-top: 12px; }
+  .topic-section { padding-top: 48px; margin-top: 8px; }
+  .section-heading { margin-bottom: 25px; }
+  h2 { font-size: 29px; letter-spacing: -.8px; max-width: 840px; }
+  .section-heading > p { margin-top: 12px; }
+  p, dd, li { font-size: 14px; color: var(--muted); line-height: 1.85; }
+  p { max-width: 850px; }
+  p + p { margin-top: 13px; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  h3 { font-size: 18px; letter-spacing: -.35px; }
+  .instruction-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 65px; align-items: start; }
+  .instruction-steps { padding-left: 22px; margin: 0; }
+  .instruction-steps li { padding-left: 8px; margin-bottom: 25px; }
+  .instruction-steps li::marker { color: var(--blue); font-weight: 500; }
+  .instruction-steps h3 { color: var(--ink); margin-bottom: 10px; }
+  .instruction-steps li:last-child { margin-bottom: 0; }
+  .statement-reference { background: #f6f8fc; padding: 25px; border-radius: 7px; }
+  .statement-reference h3 { font-size: 16px; }
+  dl { margin: 0; }
+  .statement-reference dl { margin-top: 20px; }
+  .statement-reference dl > div { margin-top: 18px; }
+  dt { font-size: 13px; font-weight: 500; color: var(--ink); }
+  dd { margin: 6px 0 0; }
+  .statement-reference dd, .statement-reference p { font-size: 12px; }
+  .statement-reference p { margin-top: 23px; }
+  .result-definitions { max-width: 970px; }
+  .result-definitions > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-block: 20px; border-top: 1px solid var(--line); }
+  .result-definitions dt { font-size: 14px; }
+  .result-definitions dd { margin: 0; }
+  .formula-note { border-left: 3px solid var(--blue); background: #f6f8fc; padding: 23px 26px; margin-top: 20px; max-width: 970px; }
+  .formula-note h3 { margin-bottom: 12px; font-size: 16px; }
+  .formula-note p, .formula-note a { font-size: 13px; }
+  .formula-note a { display: inline-block; margin-top: 13px; }
+  .worked-example { padding: 29px 0 31px; border-top: 1px solid var(--line); }
+  .worked-example:last-child { padding-bottom: 0; }
+  .example-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 17px; }
+  .example-heading h3 { font-size: 22px; }
+  .example-heading .button { text-decoration: none; font-size: 12px; min-height: 41px; flex-shrink: 0; padding: 9px 14px; }
+  .example-table { margin-block: 23px 19px; border: 1px solid var(--line); border-radius: 6px; }
+  table { min-width: 780px; table-layout: fixed; }
+  thead th:first-child { width: 26%; }
+  .example-table thead th { font-size: 11px; }
+  .example-table tbody tr:last-child { background: #f1f4fc; }
+  .example-table tbody tr:last-child th, .example-table tbody tr:last-child td { border-bottom: 0; }
+  .example-takeaway { color: var(--ink); }
+  .example-note { font-size: 12px; }
+  .example-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; padding-block: 24px; margin-block: 23px 19px; background: #f6f8fc; border-radius: 6px; padding-inline: 25px; }
+  .example-metrics dd { font-size: 23px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+  .example-metrics small { display: block; font-size: 11px; color: var(--muted); margin-top: 5px; letter-spacing: 0; }
+  .scroll-note { display: none; margin-top: 17px; font-size: 11px; }
+  .decision-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px; }
+  .decision-options h3 { margin-bottom: 12px; }
+  .decision-options p { font-size: 13px; }
+  .servicer-checklist { max-width: 900px; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 24px; }
+  .servicer-checklist h3 { margin-bottom: 16px; }
+  .servicer-checklist ul { margin: 0 0 17px; padding-left: 19px; }
+  .servicer-checklist li { margin-top: 7px; padding-left: 3px; }
+  @media (max-width: 1000px) {
+    .instruction-layout { grid-template-columns: minmax(0, 1fr) 270px; gap: 35px; }
+    .scroll-note { display: block; }
+    .example-table th:first-child { position: sticky; left: 0; width: 120px; max-width: 120px; min-width: 120px; white-space: normal; background: white; box-shadow: 1px 0 var(--line); }
+    .example-table thead th:first-child { background: #f8fafc; }
+    .example-table tbody tr:last-child th:first-child { background: #f1f4fc; }
+  }
+  @media (max-width: 760px) {
+    .instruction-layout { grid-template-columns: 1fr; gap: 25px; }
+    .result-definitions > div { grid-template-columns: 1fr; gap: 9px; }
+    .decision-options { grid-template-columns: 1fr; gap: 25px; }
+    .example-metrics { gap: 20px; padding: 21px; }
+    .example-metrics dd { font-size: 19px; }
+  }
+  @media (max-width: 600px) {
+    h2 { font-size: 25px; }
+    .topic-section { padding-top: 36px; }
+    .section-heading { margin-bottom: 22px; }
+    p, dd, li { font-size: 13px; }
+    .example-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+    .example-heading h3 { font-size: 21px; }
+    .example-metrics { grid-template-columns: 1fr; gap: 17px; }
+    .example-metrics > div + div { border-top: 1px solid var(--line); padding-top: 14px; }
+    .example-metrics dd { font-size: 24px; }
+    .formula-note { padding: 20px; }
+  }
+</style>

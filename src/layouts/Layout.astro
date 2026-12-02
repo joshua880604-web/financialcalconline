@@ -6,8 +6,10 @@ interface Props {
   description: string;
   pageType?: 'WebPage' | 'AboutPage';
   publishedAt?: string;
+  updatedAt?: string;
+  citations?: string[];
 }
-const { title, description, pageType = 'WebPage', publishedAt } = Astro.props;
+const { title, description, pageType = 'WebPage', publishedAt, updatedAt, citations } = Astro.props;
 const path = Astro.url.pathname;
 const canonicalUrl = new URL(path, Astro.site).href;
 const homeUrl = new URL(appPath('/'), Astro.site).href;
@@ -27,6 +29,9 @@ const structuredNodes: Record<string, unknown>[] = [
     '@type': pageType, '@id': `${canonicalUrl}#webpage`,
     name: title, description, url: canonicalUrl, inLanguage: 'en-US',
     isPartOf: { '@id': `${homeUrl}#website` },
+    ...((publishedAt || updatedAt) && { author: { '@id': `${homeUrl}#publisher` } }),
+    ...(updatedAt && { dateModified: updatedAt }),
+    ...(citations?.length && { citation: citations }),
     ...(!isHome && { breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` } }),
     ...(publishedAt && { mainEntity: { '@id': `${canonicalUrl}#article` } }),
   },
@@ -44,6 +49,7 @@ if (publishedAt) {
   structuredNodes.push({
     '@type': 'Article', '@id': `${canonicalUrl}#article`,
     headline: title, description, datePublished: publishedAt, inLanguage: 'en-US',
+    ...(updatedAt && { dateModified: updatedAt }),
     mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
     author: { '@id': `${homeUrl}#publisher` },
     publisher: { '@id': `${homeUrl}#publisher` },
@@ -72,6 +78,7 @@ const navigation = [
     <meta property="og:site_name" content="Financial Calc" />
     <meta property="og:locale" content="en_US" />
     {publishedAt && <meta property="article:published_time" content={publishedAt} />}
+    {publishedAt && updatedAt && <meta property="article:modified_time" content={updatedAt} />}
     <script type="application/ld+json" set:html={structuredData} />
     <link rel="icon" href={appPath('/favicon.svg')} type="image/svg+xml" />
   </head>
@@ -92,7 +99,7 @@ const navigation = [
     <footer class="site-footer">
       <div class="footer-top container">
         <div><a href={appPath('/')} class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Financial<span class="brand-light">Calc</span></a><p>A clearer view of your mortgage.</p></div>
-        <div class="footer-links"><a href={appPath('/methodology/')}>Our calculations</a><a href={appPath('/about/')}>About & privacy</a><a href={appPath('/guides/recast-vs-extra-payments/')}>Mortgage guides</a></div>
+        <div class="footer-links"><a href={appPath('/methodology/')}>Our calculations</a><a href={appPath('/about/')}>About & privacy</a><a href={appPath('/mortgage/recast/#recast-examples')}>Worked examples</a><a href={appPath('/editorial-policy/')}>Editorial & corrections</a></div>
       </div>
       <div class="footer-bottom container"><span>© {new Date().getFullYear()} Financial Calc</span><p>Estimates for US fixed-rate mortgages. Confirm loan terms with your servicer.</p><span>financialcalconline.com</span></div>
     </footer>

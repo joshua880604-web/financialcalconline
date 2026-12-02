@@ -1,0 +1,24 @@
+---
+import { appPath } from '../lib/paths';
+import { recastUpdatedOn } from '../data/recast-content';
+const updatedDate = new Date(`${recastUpdatedOn}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const sections = [
+  ['recast-calculator', 'Calculator'], ['recast-inputs', 'How to use it'],
+  ['recast-results', 'Read your results'], ['recast-examples', 'Three examples'],
+  ['recast-eligibility', 'Eligibility & fees'], ['calculator-comparison', 'Compare tools'],
+  ['recast-faq', 'FAQs'], ['recast-sources', 'Sources & checks'],
+];
+---
+<div class="recast-overview">
+  <div class="recast-byline"><span>Published by <a href={appPath('/about/')}>Financial Calc</a></span><span>Updated <time datetime={recastUpdatedOn}>{updatedDate}</time></span><a href="#recast-sources">Sources and calculation checks</a></div>
+  <nav aria-label="On this recast page">{sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</nav>
+</div>
+
+<style>
+  .recast-overview { margin: -8px 0 27px; }
+  .recast-byline { display: flex; flex-wrap: wrap; gap: 7px 22px; font-size: 11px; color: var(--muted); margin-top: 17px; }
+  .recast-byline a { text-decoration: underline; text-underline-offset: 3px; }
+  nav { display: flex; gap: 9px 23px; flex-wrap: wrap; padding-block: 18px; margin-top: 19px; border-block: 1px solid var(--line); font-size: 12px; color: var(--blue); }
+  nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 600px) { nav { gap: 11px 19px; } }
+</style>

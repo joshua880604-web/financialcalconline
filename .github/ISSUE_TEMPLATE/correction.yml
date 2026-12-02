@@ -1,0 +1,34 @@
+name: Calculation, content, or accessibility correction
+description: Report a reproducible problem with Financial Calc.
+title: "[Correction] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Use hypothetical values. Omit account numbers, addresses, private statements, and loan documents.
+        This channel is for site corrections and does not provide personal mortgage advice.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: Which Financial Calc page is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps or statement to check
+      description: Include fictional input values and the result shown, or quote the content in question.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result or correction
+      description: Explain the expected behavior. Include a primary-source link if it helps verify a policy statement.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or device, if relevant
