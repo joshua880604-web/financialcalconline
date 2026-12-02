@@ -66,7 +66,7 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
       },
       {
         feature: 'Repayment detail',
-        values: ['Monthly schedule and CSV download', 'On-page amortization table', 'Optional schedule table'],
+        values: ['Monthly schedule, CSV, and a minimum monthly-extra calculation for a target payoff period', 'On-page amortization table', 'Optional schedule table'],
       },
     ],
   },

@@ -81,6 +81,37 @@ export function amortize(loan: Loan): Schedule {
   return { initialBalance: loan.balance, monthlyPayment: scheduledPayment, rows, interest: totalInterest, paid };
 }
 
+export interface PayoffGoal {
+  extraMonthly: number;
+  schedule: Schedule;
+}
+
+// Find the smallest whole-cent monthly extra that meets the target, retaining
+// the loan's yearly and one-time extras and the same monthly rounding rules.
+export function minimumExtraMonthly(loan: Omit<Loan, 'extraMonthly'>, targetMonths: number, maxExtraMonthly = 1000000): PayoffGoal {
+  if (!Number.isInteger(targetMonths) || targetMonths < 1 || targetMonths > 600) {
+    throw new Error('Choose a payoff target between 1 and 600 whole months.');
+  }
+  if (!Number.isFinite(maxExtraMonthly) || maxExtraMonthly < 0 || !Number.isSafeInteger(Math.floor(maxExtraMonthly * 100))) {
+    throw new Error('Use a finite, nonnegative monthly-extra limit.');
+  }
+  const withoutMonthlyExtra = amortize({ ...loan, extraMonthly: 0 });
+  if (withoutMonthlyExtra.rows.length <= targetMonths) return { extraMonthly: 0, schedule: withoutMonthlyExtra };
+
+  const scheduleFor = (extraCents: number) => amortize({ ...loan, extraMonthly: extraCents / 100 });
+  let lower = 0;
+  let upper = Math.min(Math.ceil(loan.balance * 100), Math.floor(maxExtraMonthly * 100));
+  if (scheduleFor(upper).rows.length > targetMonths) {
+    throw new Error('This target needs more than the supported monthly extra. Choose a longer period or adjust your one-time or yearly payments.');
+  }
+  while (lower < upper) {
+    const middle = Math.floor((lower + upper) / 2);
+    if (scheduleFor(middle).rows.length <= targetMonths) upper = middle;
+    else lower = middle + 1;
+  }
+  return { extraMonthly: lower / 100, schedule: scheduleFor(lower) };
+}
+
 export function positionAt(schedule: Schedule, month: number): { paid: number; balance: number } {
   if (month <= 0) return { paid: 0, balance: schedule.initialBalance };
   const row = schedule.rows[Math.min(month, schedule.rows.length) - 1];

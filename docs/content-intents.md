@@ -29,3 +29,7 @@ The CFPB prepayment-penalty, points/lender-credit, and Loan Estimate pages were 
 Extra-payment examples own recurring amounts, equal planned annual budgets with different execution months, and delayed one-time payments. They do not present a recast as an automatic result of an extra payment. Refinance examples own term extension, cash versus financed costs, and holding-period outcomes. The 6% and 5.5% rates and $6,000 fees are hypothetical assumptions, not market quotes.
 
 Input fixtures in `src/data/mortgage-examples.ts` drive the example actions. Tables and numerical FAQ examples use `src/lib/worked-examples.ts`, which calls the same amortization engine as the calculators. Calculations support educational comparison, with no investment returns, tax deductions, or external professional-review claim.
+
+## Payoff-target refinement, 2026-12-02
+
+The existing extra-payment page now answers target-payoff questions without a new indexable URL. The uploaded target-payoff keyword workbook includes “how much extra to pay off mortgage in 10 years.” The helper previews a minimum whole-cent monthly extra while retaining annual and one-time inputs; applying it is an explicit action. Payoff targets and preferences stay in session storage. The target helper, numerical FAQ example, normal plan, and CSV use the same amortization rules. Tests verify target attainment and the one-cent-lower boundary.

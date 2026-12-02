@@ -1,0 +1,49 @@
+---
+import { appPath } from '../lib/paths';
+---
+<details id="extra-payoff-target" class="payoff-goal" data-payoff-goal>
+  <summary>Find extra for a payoff target<span aria-hidden="true">+</span></summary>
+  <div class="goal-body">
+    <p class="goal-intro">Choose when you want to finish paying this loan. Find the minimum modeled monthly extra using your current loan, yearly payments, and one-time payment above.</p>
+    <form data-goal-form novalidate>
+      <fieldset><legend>Target repayment period</legend><div class="goal-fields">
+        <label class="field">Years<div class="input-wrap"><input name="goalYears" type="number" min="0" max="50" step="1" value="10" required inputmode="numeric" /><span>years</span></div></label>
+        <label class="field">Additional months<div class="input-wrap"><input name="goalMonths" type="number" min="0" max="11" step="1" value="0" required inputmode="numeric" /><span>months</span></div></label>
+      </div></fieldset>
+      <div class="goal-actions"><button class="button button--dark" type="submit">Calculate monthly extra</button><div class="goal-presets" aria-label="Payoff target presets"><span>Try</span>{[5, 10, 15, 20].map(years => <button type="button" data-goal-years={years}>{years} years</button>)}</div></div>
+      <p class="form-error" data-goal-error role="alert" hidden></p>
+    </form>
+    <div class="goal-output" data-goal-output hidden aria-live="polite" aria-atomic="true">
+      <p class="goal-context" data-goal-context></p>
+      <dl class="goal-metrics"><div><dt>Minimum monthly extra</dt><dd data-goal-extra></dd></div><div><dt>Regular P&amp;I + monthly extra</dt><dd data-goal-payment></dd></div><div><dt>Projected payoff</dt><dd data-goal-payoff></dd></div></dl>
+      <p class="goal-notes" data-goal-notes></p>
+      <button class="button button--primary goal-apply" type="button" data-goal-apply disabled>Use this monthly extra</button>
+    </div>
+    <p class="goal-assumptions">The calculated amount replaces the monthly extra in your plan when you click Use this monthly extra. Yearly and one-time extras stay in place. Payments scheduled after the target cannot fund an earlier payoff. Estimates use monthly interest and cent rounding; escrow, fees, and investment returns are excluded. <a href={appPath('/methodology/#payoff-target')}>How the target is calculated</a>.</p>
+  </div>
+</details>
+
+<style>
+  .payoff-goal { margin-top: 25px; border: 1px solid #dce4ef; border-radius: 7px; background: #fafbfd; }
+  summary { padding: 20px; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .goal-body { padding: 0 20px 22px; }
+  .goal-intro { max-width: 790px; font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 21px; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font-size: 12px; font-weight: 500; color: var(--ink); padding: 0; margin-bottom: 14px; }
+  .goal-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; max-width: 460px; }
+  .goal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px 22px; margin-top: 20px; }
+  .goal-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 11px; color: var(--muted); }
+  .goal-presets button { background: white; border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; color: var(--blue); font-size: 11px; }
+  .goal-presets button:hover { background: #eef2fc; }
+  .goal-output { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .goal-context { color: var(--ink); font-size: 13px; line-height: 1.8; }
+  .goal-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px; margin: 20px 0 17px; }
+  dt { font-size: 11px; color: var(--muted); }
+  dd { margin: 7px 0 0; color: var(--ink); font-size: 23px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .goal-notes, .goal-assumptions { font-size: 11px; color: var(--muted); line-height: 1.8; max-width: 850px; }
+  .goal-apply { margin-top: 18px; font-size: 12px; }
+  .goal-assumptions { margin-top: 18px; }
+  .goal-assumptions a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) { .goal-metrics { grid-template-columns: 1fr; gap: 17px; } .goal-metrics > div + div { border-top: 1px solid var(--line); padding-top: 14px; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .goal-body { padding: 0 14px 18px; } dd { font-size: 25px; } }
+</style>

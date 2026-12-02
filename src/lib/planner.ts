@@ -1,5 +1,5 @@
-import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, positionAt, refinanceSavings } from './mortgage';
-import type { CashBudgetScenario, Loan, Schedule } from './mortgage';
+import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, minimumExtraMonthly, positionAt, refinanceSavings } from './mortgage';
+import type { CashBudgetScenario, Loan, PayoffGoal, Schedule } from './mortgage';
 import { duration, money, payoffDate } from './format';
 import { mortgageExampleInputs } from '../data/mortgage-examples';
 
@@ -86,6 +86,9 @@ function mountPlanner(root: HTMLElement) {
   const form = root.querySelector<HTMLFormElement>('form.loan-form')!;
   const budgetForm = root.querySelector<HTMLFormElement>('[data-budget-form]');
   const budgetDetails = root.querySelector<HTMLDetailsElement>('[data-budget-comparison]');
+  const goalForm = root.querySelector<HTMLFormElement>('[data-goal-form]');
+  const goalDetails = root.querySelector<HTMLDetailsElement>('[data-payoff-goal]');
+  const goalRequested = window.location.hash === '#extra-payoff-target';
   const statementDetails = root.querySelector<HTMLDetailsElement>('[data-statement]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-chart]')!;
   const mode = root.dataset.mode!;
@@ -93,8 +96,9 @@ function mountPlanner(root: HTMLElement) {
   let scenarios: Scenario[] = [];
   let series: ChartSeries[] = [];
   let budgetScenarios: CashBudgetScenario[] = [];
+  let goal: PayoffGoal | null = null;
 
-  const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
+  const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name) || goalForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
   const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
   const set = (name: string, text: string) => { const element = root.querySelector(`[data-${name}]`); if (element) element.textContent = text; };
   type SavedInputs = Record<string, number | boolean | null>;
@@ -113,18 +117,20 @@ function mountPlanner(root: HTMLElement) {
     }
     statementDetails.open = !!field('payment')?.value;
     if (budgetDetails) budgetDetails.open = saved.budgetOpen === true;
+    if (goalDetails) goalDetails.open = saved.goalOpen === true || goalRequested;
     if (Object.keys(saved).length) set('example', 'Your numbers');
   } catch { /* The calculator also works when browser storage is unavailable. */ }
 
   function saveInputs() {
     const shared = savedInputs('financial-calc:loan');
     const specific = savedInputs(`financial-calc:${mode}`);
-    for (const input of [...Array.from(form.elements), ...Array.from(budgetForm?.elements || [])]) {
+    for (const input of [...Array.from(form.elements), ...Array.from(budgetForm?.elements || []), ...Array.from(goalForm?.elements || [])]) {
       if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement) || !input.name) continue;
       const inputValue = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value.trim() ? Number(input.value) : null;
       (commonFields.includes(input.name) ? shared : specific)[input.name] = inputValue;
     }
     if (budgetDetails) specific.budgetOpen = budgetDetails.open;
+    if (goalDetails) specific.goalOpen = goalDetails.open;
     try {
       sessionStorage.setItem('financial-calc:loan', JSON.stringify(shared));
       sessionStorage.setItem(`financial-calc:${mode}`, JSON.stringify(specific));
@@ -168,6 +174,38 @@ function mountPlanner(root: HTMLElement) {
       output.hidden = true;
       download.disabled = true;
       budgetScenarios = [];
+    }
+    saveInputs();
+  }
+
+  function renderGoal() {
+    if (!goalForm || !goalDetails?.open) return;
+    const error = root.querySelector<HTMLElement>('[data-goal-error]')!;
+    const output = root.querySelector<HTMLElement>('[data-goal-output]')!;
+    const apply = root.querySelector<HTMLButtonElement>('[data-goal-apply]')!;
+    try {
+      if (root.classList.contains('planner--invalid') || !form.checkValidity()) throw new Error('Update the current mortgage and payment inputs above before finding a payoff target.');
+      if (!goalForm.checkValidity()) throw new Error('Enter whole years from 0 to 50 and additional months from 0 to 11. Choose at least one month and no more than 50 years in total.');
+      const target = value('goalYears') * 12 + value('goalMonths');
+      goal = minimumExtraMonthly({ ...currentLoan(), extraYearly: value('annual'), annualStartMonth: value('annualMonth', 12), lumpSum: value('lump'), lumpMonth: value('lumpMonth', 1) }, target, Number((field('extra') as HTMLInputElement).max));
+      set('goal-extra', `${money(goal.extraMonthly, 2)}/mo`);
+      set('goal-payment', `${money(goal.schedule.monthlyPayment + goal.extraMonthly, 2)}/mo`);
+      set('goal-payoff', duration(goal.schedule.rows.length));
+      set('goal-context', goal.extraMonthly === 0 ? `No monthly extra is needed to meet the ${duration(target)} target with the current loan and entered extras. The contractual P&I payment stays in place.` : `To finish within ${duration(target)}, this model needs at least ${money(goal.extraMonthly, 2)} extra each month, above your current P&I.`);
+      const extras = [
+        value('annual') ? `${money(value('annual'), 2)} yearly from month ${value('annualMonth', 12)}${value('annualMonth', 12) > goal.schedule.rows.length ? ' (after payoff; not used)' : ''}` : '',
+        value('lump') ? `${money(value('lump'), 2)} once in month ${value('lumpMonth', 1)}${value('lumpMonth', 1) > goal.schedule.rows.length ? ' (after payoff; not used)' : ''}` : '',
+      ].filter(Boolean);
+      set('goal-notes', `${money(goal.schedule.interest, 2)} future loan interest. ${extras.length ? `Retains ${extras.join(' and ')} on the entered schedule.` : 'No yearly or one-time extras are included.'} The final payment can be smaller.`);
+      output.hidden = false;
+      error.hidden = true;
+      apply.disabled = false;
+    } catch (caught) {
+      goal = null;
+      error.textContent = caught instanceof Error ? caught.message : 'Check the payoff target and try again.';
+      error.hidden = false;
+      output.hidden = true;
+      apply.disabled = true;
     }
     saveInputs();
   }
@@ -258,12 +296,14 @@ function mountPlanner(root: HTMLElement) {
       if (download) download.disabled = false;
       saveInputs();
       renderBudget();
+      renderGoal();
     } catch (caught) {
       error.textContent = caught instanceof Error ? caught.message : 'Check your loan details and try again.';
       error.hidden = false;
       root.classList.add('planner--invalid');
       if (download) download.disabled = true;
       renderBudget();
+      renderGoal();
     }
   }
 
@@ -285,8 +325,9 @@ function mountPlanner(root: HTMLElement) {
     render();
   });
   root.querySelector('[data-reset]')?.addEventListener('click', () => {
-    form.reset(); budgetForm?.reset(); statementDetails.open = false;
+    form.reset(); budgetForm?.reset(); goalForm?.reset(); statementDetails.open = false;
     if (budgetDetails) budgetDetails.open = false;
+    if (goalDetails) goalDetails.open = false;
     const loaded = root.querySelector<HTMLElement>('[data-example-status]');
     if (loaded) loaded.hidden = true;
     set('example', 'Example numbers'); render();
@@ -296,7 +337,7 @@ function mountPlanner(root: HTMLElement) {
       const exampleId = button.dataset.plannerExample || button.dataset.recastExample;
       const inputs = exampleId && mortgageExampleInputs[mode]?.[exampleId];
       if (!inputs) return;
-      form.reset(); budgetForm?.reset();
+      form.reset(); budgetForm?.reset(); goalForm?.reset();
       for (const [name, savedValue] of Object.entries(inputs)) {
         const input = field(name);
         if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = savedValue === true;
@@ -304,6 +345,7 @@ function mountPlanner(root: HTMLElement) {
       }
       statementDetails.open = false;
       if (budgetDetails) budgetDetails.open = inputs.budgetOpen === true;
+      if (goalDetails) goalDetails.open = false;
       render();
       set('example', 'Worked example');
       set('example-status', `${button.dataset.exampleLabel || button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
@@ -330,6 +372,28 @@ function mountPlanner(root: HTMLElement) {
     field('budgetYears')!.value = button.dataset.budgetYears!;
     renderBudget();
   }));
+  goalDetails?.addEventListener('toggle', () => { renderGoal(); saveInputs(); });
+  goalForm?.addEventListener('submit', event => { event.preventDefault(); renderGoal(); });
+  goalForm?.addEventListener('input', () => renderGoal());
+  root.querySelectorAll<HTMLButtonElement>('[data-goal-years]').forEach(button => button.addEventListener('click', () => {
+    field('goalYears')!.value = button.dataset.goalYears!;
+    field('goalMonths')!.value = '0';
+    renderGoal();
+  }));
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#extra-payoff-target"]').forEach(link => link.addEventListener('click', () => {
+    if (goalDetails) { goalDetails.open = true; renderGoal(); }
+  }));
+  root.querySelector('[data-goal-apply]')?.addEventListener('click', () => {
+    renderGoal();
+    if (!goal) return;
+    field('extra')!.value = goal.extraMonthly.toFixed(2);
+    markUserNumbers();
+    render();
+    const result = root.querySelector<HTMLElement>('.results')!;
+    result.tabIndex = -1;
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
   root.querySelector('[data-budget-download]')?.addEventListener('click', () => {
     if (!budgetScenarios.length) return;
     const lines = ['Scenario,Holding months,Cash budget,Upfront principal,Upfront fees,Upfront cash,Regular monthly PI,Payments made,Remaining balance,Total cost,Net savings vs current'];
@@ -347,7 +411,10 @@ function mountPlanner(root: HTMLElement) {
     downloadCsv(`financial-calc-${mode}-schedule.csv`, lines);
   });
   new ResizeObserver(() => drawChart(canvas, series)).observe(canvas.parentElement!);
-  document.fonts.ready.then(() => drawChart(canvas, series));
+  document.fonts.ready.then(() => {
+    drawChart(canvas, series);
+    if (goalRequested && window.location.hash === '#extra-payoff-target') goalDetails?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
   render();
 }
 

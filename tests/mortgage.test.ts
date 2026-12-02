@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amortize, monthlyPayment, positionAt, refinanceSavings, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget } from '../src/lib/mortgage.ts';
+import { amortize, monthlyPayment, positionAt, refinanceSavings, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, minimumExtraMonthly } from '../src/lib/mortgage.ts';
 
 test('standard fixed-rate payment matches the independent annuity formula', () => {
   const rate = 0.065 / 12;
@@ -208,4 +208,81 @@ test('budget inputs reject insufficient cash, full payoffs, and invalid horizons
   assert.throws(() => compareCashBudget({ ...budgetInput, recastFee: -100 }), /nonnegative/);
   assert.throws(() => compareCashBudget({ ...budgetInput, recastFee: -0.001 }), /nonnegative/);
   assert.throws(() => compareCashBudget({ ...budgetInput, cashBudget: NaN }), /nonnegative/);
+});
+
+test('target payoff finds the minimum cent that repays by the target month', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  const goal = minimumExtraMonthly(loan, 120);
+  assert.ok(goal.extraMonthly > 0);
+  assert.equal(goal.schedule.rows.length, 120);
+  assert.ok(amortize({ ...loan, extraMonthly: goal.extraMonthly - 0.01 }).rows.length > 120);
+});
+
+test('target payoff retains monthly statement payments and supports a month-specific target', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 600, payment: 2500 };
+  const goal = minimumExtraMonthly(loan, 126);
+  assert.equal(goal.schedule.monthlyPayment, 2500);
+  assert.equal(goal.schedule.rows.length, 126);
+  assert.ok(amortize({ ...loan, extraMonthly: goal.extraMonthly - 0.01 }).rows.length > 126);
+});
+
+test('target payoff retains recurring annual and delayed one-time payments', () => {
+  const plain = { balance: 350000, annualRate: 6.5, months: 300 };
+  const loan = { ...plain, extraYearly: 5000, annualStartMonth: 12, lumpSum: 10000, lumpMonth: 6 };
+  const goal = minimumExtraMonthly(loan, 120);
+  assert.ok(goal.extraMonthly < minimumExtraMonthly(plain, 120).extraMonthly);
+  assert.equal(goal.schedule.rows.length, 120);
+  assert.ok(amortize({ ...loan, extraMonthly: goal.extraMonthly - 0.01 }).rows.length > 120);
+  assert.equal(goal.schedule.rows[5].payment, Math.round((goal.schedule.monthlyPayment + goal.extraMonthly + 10000) * 100) / 100);
+});
+
+test('extras scheduled after a payoff target do not fund an earlier goal', () => {
+  const plain = { balance: 350000, annualRate: 6.5, months: 300 };
+  const later = { ...plain, extraYearly: 50000, annualStartMonth: 121, lumpSum: 100000, lumpMonth: 121 };
+  assert.equal(minimumExtraMonthly(later, 120).extraMonthly, minimumExtraMonthly(plain, 120).extraMonthly);
+});
+
+test('zero monthly extra is returned if existing yearly and one-time plans already meet the goal', () => {
+  const loan = { balance: 100000, annualRate: 6, months: 120, lumpSum: 50000, lumpMonth: 1 };
+  const goal = minimumExtraMonthly(loan, 120);
+  assert.equal(goal.extraMonthly, 0);
+  assert.deepEqual(goal.schedule, amortize(loan));
+  assert.ok(goal.schedule.rows.length < 120);
+});
+
+test('a target at or after the current payoff does not lower the contractual payment', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  for (const target of [300, 360, 600]) {
+    const goal = minimumExtraMonthly(loan, target);
+    assert.equal(goal.extraMonthly, 0);
+    assert.equal(goal.schedule.monthlyPayment, monthlyPayment(350000, 6.5, 300));
+  }
+});
+
+test('zero-interest and one-month goals preserve accounting and cap the final payment', () => {
+  const loan = { balance: 1000, annualRate: 0, months: 12 };
+  const goal = minimumExtraMonthly(loan, 3);
+  assert.equal(goal.extraMonthly, 250.01);
+  assert.equal(goal.schedule.rows.length, 3);
+  assert.equal(goal.schedule.paid, 1000);
+  const one = minimumExtraMonthly({ balance: 100000, annualRate: 6, months: 120 }, 1);
+  assert.equal(one.schedule.rows.length, 1);
+  assert.equal(one.schedule.paid, 100500);
+});
+
+test('target payoff rejects invalid targets and reports an insufficient extra-payment limit', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  for (const target of [0, 601, 1.5, NaN, Infinity]) assert.throws(() => minimumExtraMonthly(loan, target), /payoff target/);
+  for (const limit of [-1, NaN, Infinity]) assert.throws(() => minimumExtraMonthly(loan, 120, limit), /monthly-extra limit/);
+  assert.throws(() => minimumExtraMonthly(loan, 120, 100), /Choose a longer period/);
+  assert.equal(minimumExtraMonthly(loan, 300, 0).extraMonthly, 0);
+});
+
+test('target payoff supports small balances and the maximum input balance', () => {
+  for (const loan of [{ balance: 1, annualRate: 0, months: 600 }, { balance: 50000000, annualRate: 25, months: 600 }]) {
+    const goal = minimumExtraMonthly(loan, 60);
+    assert.ok(goal.schedule.rows.length <= 60);
+    assert.equal(goal.schedule.rows.at(-1)?.balance, 0);
+    if (goal.extraMonthly > 0) assert.ok(amortize({ ...loan, extraMonthly: goal.extraMonthly - 0.01 }).rows.length > 60);
+  }
 });

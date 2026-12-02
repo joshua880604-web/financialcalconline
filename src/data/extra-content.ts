@@ -1,7 +1,9 @@
 import { extraExampleInputs } from './mortgage-examples';
 import { extraWorkedExample } from '../lib/worked-examples';
 import { money } from '../lib/format';
+import { minimumExtraMonthly } from '../lib/mortgage';
 const monthly200 = extraWorkedExample(extraExampleInputs['monthly-200']);
+const tenYearGoal = minimumExtraMonthly({ balance: 350000, annualRate: 6.5, months: 300 }, 120);
 export const extraUpdatedOn = '2026-12-02';
 
 export const extraSources = [
@@ -28,6 +30,10 @@ export const extraSources = [
 ];
 
 export const extraFaqs = [
+  {
+    q: 'How much extra do I need to pay off my mortgage in 10 years?',
+    a: `Open Find extra for a payoff target and choose 10 years. It calculates the minimum modeled monthly extra, retaining your yearly and one-time payment inputs. For the hypothetical $350,000 balance at 6.5% with 25 years left and no other extras, the result is ${money(tenYearGoal.extraMonthly, 2)} extra per month above ${money(tenYearGoal.schedule.monthlyPayment, 2)} scheduled P&I. Review the preview, then click Use this monthly extra to replace your current monthly-extra amount.`,
+  },
   {
     q: 'What happens if I pay $200 extra on my mortgage each month?',
     a: `It depends on your balance, rate, and current payment. In our hypothetical $350,000 loan at 6.5% with 25 years remaining, $200 extra each month reduces the modeled payoff from ${monthly200.current.rows.length} to ${monthly200.plan.rows.length} months and saves ${money(monthly200.interestSaved, 2)} in future interest. Load the monthly-$200 example to inspect the full schedule.`,
