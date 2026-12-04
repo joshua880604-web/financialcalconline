@@ -1,5 +1,6 @@
 ---
 import { appPath } from '../lib/paths';
+import BackToTop from '../components/BackToTop.astro';
 import '../styles/global.css';
 interface Props {
   title: string;
@@ -103,6 +104,7 @@ const navigation = [
       </div>
       <div class="footer-bottom container"><span>© {new Date().getFullYear()} Financial Calc</span><p>Estimates for US fixed-rate mortgages. Confirm loan terms with your servicer.</p><span>financialcalconline.com</span></div>
     </footer>
+    <BackToTop />
     <script>
       const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
       menu?.addEventListener('click', () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true')));
