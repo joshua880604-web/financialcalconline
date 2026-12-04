@@ -105,6 +105,10 @@ function mountPlanner(root: HTMLElement) {
   const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name) || goalForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
   const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
   const set = (name: string, text: string) => { const element = root.querySelector(`[data-${name}]`); if (element) element.textContent = text; };
+  const setTone = (name: string, tone: 'positive' | 'neutral' | 'caution') => {
+    const element = root.querySelector<HTMLElement>(`[data-${name}]`);
+    if (element) element.dataset.tone = tone;
+  };
   type SavedInputs = Record<string, number | boolean | null>;
   interface PreviousInputs {
     fields: Record<string, string | boolean>;
@@ -294,21 +298,36 @@ function mountPlanner(root: HTMLElement) {
         set('main-label', 'Your required payment after recast');
         set('main-value', money(alternative.monthlyPayment, 2));
         set('main-unit', '/mo');
-        const difference = basePayment - alternative.monthlyPayment;
-        set('context', recastExtra ? `${money(alternative.monthlyPayment + recastExtra, 2)}/mo planned, including ${money(recastExtra, 2)} extra` : `${money(Math.abs(difference), 2)} ${difference >= 0 ? 'less' : 'more'} each month`);
-        set('secondary-label', 'Net interest savings after fee');
-        set('secondary-value', money(current.interest - alternative.interest - fees));
+        const difference = Math.round((basePayment - alternative.monthlyPayment) * 100) / 100;
+        const netInterestSavings = Math.round((current.interest - alternative.interest - fees) * 100) / 100;
+        set('context', recastExtra ? `${money(alternative.monthlyPayment + recastExtra, 2)}/mo planned, including ${money(recastExtra, 2)} extra` : difference === 0 ? 'Same required monthly P&I' : `${money(Math.abs(difference), 2)} ${difference > 0 ? 'less' : 'more'} each month`);
+        setTone('context', recastExtra || difference === 0 ? 'neutral' : difference > 0 ? 'positive' : 'caution');
+        set('secondary-label', netInterestSavings < 0 ? 'Additional interest and fee cost' : 'Net interest savings after fee');
+        set('secondary-value', money(Math.abs(netInterestSavings), netInterestSavings !== 0 && Math.abs(netInterestSavings) < 1 ? 2 : 0));
+        setTone('secondary-value', netInterestSavings < 0 ? 'caution' : netInterestSavings > 0 ? 'positive' : 'neutral');
+        const paymentMeaning = difference < 0 ? `The recalculated minimum is ${money(Math.abs(difference), 2)} higher than the current P&I. Check your statement payment and remaining contractual term.` : difference === 0 ? 'The required P&I is unchanged at these inputs.' : `The required P&I is ${money(difference, 2)} lower each month; escrow and insurance can change separately.`;
+        set('result-reading', `${paymentMeaning} Upfront cash is ${money(lump + fees, 2)}, including the principal payment and fee. ${recastExtra ? 'The planned extra affects interest and payoff time while the required minimum stays separate.' : 'The interest metric compares future loan interest and the fee through payoff; the principal payment reduces debt.'}`);
         set('tertiary-label', 'Current monthly payment');
         set('tertiary-value', money(basePayment, 2));
         set('series-label', 'With recast');
-        set('chart-caption', compact ? 'Same rate. Same term. A smaller monthly commitment.' : `${money(lump)} paid toward principal now, plus a ${money(fees)} recast fee. ${recastExtra ? `Your required payment uses the original term. Paying ${money(recastExtra, 2)} extra each month projects payoff in ${duration(alternative.rows.length)}.` : 'The new required payment uses your remaining contractual term.'}`);
+        set('chart-caption', compact ? 'Same rate. The new required payment uses the remaining contractual term.' : `${money(lump)} paid toward principal now, plus a ${money(fees)} recast fee. ${recastExtra ? `Your required payment uses the original term. Paying ${money(recastExtra, 2)} extra each month projects payoff in ${duration(alternative.rows.length)}.` : 'The new required payment uses your remaining contractual term.'}`);
       } else if (mode === 'extra') {
         alternative = amortize({ ...loan, extraMonthly: value('extra'), extraYearly: value('annual'), annualStartMonth: value('annualMonth', 12), lumpSum: value('lump'), lumpMonth: value('lumpMonth', 1) });
         scenarios = [{ label: 'Keep current loan', schedule: current }, { label: 'Your extra-payment plan', schedule: alternative, extraMonthly: value('extra') }];
         set('main-label', 'Interest you could save');
         set('main-value', money(current.interest - alternative.interest));
         set('main-unit', '');
-        set('context', `Mortgage-free ${duration(current.rows.length - alternative.rows.length)} sooner`);
+        const monthsSaved = current.rows.length - alternative.rows.length;
+        const interestSaved = Math.round((current.interest - alternative.interest) * 100) / 100;
+        set('context', monthsSaved > 0 ? `Mortgage-free ${duration(monthsSaved)} sooner` : monthsSaved === 0 ? 'Same modeled payoff month' : `Paid off ${duration(-monthsSaved)} later`);
+        setTone('context', monthsSaved > 0 ? 'positive' : monthsSaved === 0 ? 'neutral' : 'caution');
+        setTone('secondary-value', 'neutral');
+        const ignoredExtras: string[] = [];
+        if (value('annual') > 0 && value('annualMonth', 12) > alternative.rows.length) ignoredExtras.push(`The yearly extra starts in month ${value('annualMonth', 12)}, after payoff, so it is not applied.`);
+        if (value('lump') > 0 && value('lumpMonth', 1) > alternative.rows.length) ignoredExtras.push(`The one-time extra is in month ${value('lumpMonth', 1)}, after payoff, so it is not applied.`);
+        const payoffMeaning = monthsSaved > 0 ? `This plan finishes ${duration(monthsSaved)} earlier.` : monthsSaved < 0 ? `This plan finishes ${duration(-monthsSaved)} later.` : 'This plan finishes in the same modeled payment month as the current loan.';
+        const interestMeaning = interestSaved === 0 ? 'Total modeled loan interest is unchanged.' : `Future loan interest is ${money(Math.abs(interestSaved), 2)} ${interestSaved > 0 ? 'lower' : 'higher'}.`;
+        set('result-reading', `${payoffMeaning} ${interestMeaning} ${ignoredExtras.join(' ')}`.trim());
         set('secondary-label', 'Your projected last payment');
         set('secondary-value', payoffDate(alternative.rows.length));
         set('tertiary-label', 'Regular payment with extra');
@@ -323,14 +342,18 @@ function mountPlanner(root: HTMLElement) {
         const hold = Math.round(value('holdYears', 5) * 12);
         const savings = refinanceSavings(current, alternative, upfront, hold);
         const breakEven = breakEvenMonth(current, alternative, upfront);
-        const monthlyDifference = basePayment - alternative.monthlyPayment;
+        const monthlyDifference = Math.round((basePayment - alternative.monthlyPayment) * 100) / 100;
         scenarios = [{ label: 'Keep current loan', schedule: current }, { label: 'Refinance your loan', schedule: alternative }];
         set('main-label', 'Your refinanced monthly payment');
         set('main-value', money(alternative.monthlyPayment, 2));
         set('main-unit', '/mo');
-        set('context', `${money(Math.abs(monthlyDifference), 2)} ${monthlyDifference >= 0 ? 'less' : 'more'} each month`);
-        set('secondary-label', `Net savings after ${hold / 12} years`);
-        set('secondary-value', money(savings));
+        set('context', monthlyDifference === 0 ? 'Same monthly P&I' : `${money(Math.abs(monthlyDifference), 2)} ${monthlyDifference > 0 ? 'less' : 'more'} each month`);
+        setTone('context', monthlyDifference > 0 ? 'positive' : monthlyDifference === 0 ? 'neutral' : 'caution');
+        set('secondary-label', `${savings < 0 ? 'Additional cost' : 'Net savings'} after ${duration(hold)}`);
+        set('secondary-value', money(Math.abs(savings), savings !== 0 && Math.abs(savings) < 1 ? 2 : 0));
+        setTone('secondary-value', savings < 0 ? 'caution' : savings > 0 ? 'positive' : 'neutral');
+        const costMeaning = savings === 0 ? `The modeled costs are equal after ${duration(hold)}.` : `The new loan has ${money(Math.abs(savings), 2)} ${savings > 0 ? 'lower' : 'higher'} modeled cost after ${duration(hold)}.`;
+        set('result-reading', `${costMeaning} This includes fees, payments made, and the principal still owed at that date.${financeFees ? ' Financed fees are counted in the new loan, including their interest.' : ''}`);
         set('tertiary-label', 'Cost break-even');
         set('tertiary-value', breakEven === null ? 'No break-even' : breakEven === 0 ? 'Immediately' : duration(breakEven));
         set('series-label', 'With refinance');
@@ -341,7 +364,7 @@ function mountPlanner(root: HTMLElement) {
           const replacement = positionAt(alternative, hold);
           const cashBreakEven = cashFlowBreakEvenMonth(current, alternative, upfront);
           const cashExplanation = cashBreakEven === null ? 'is not reached through cumulative payment savings.' : cashBreakEven === 0 ? `starts immediately because there are no upfront fees and the new payment is no higher.${financeFees ? ' Financed costs and their interest are included in the cost comparison above.' : ''}` : `first occurs after ${duration(cashBreakEven)}, when cumulative payment savings cover upfront fees. Payments stop at payoff. Cost break-even also accounts for the difference in remaining principal.`;
-          horizon.innerHTML = `<h3>At the end of ${hold / 12} years</h3><div><span>Current loan balance<strong>${money(original.balance)}</strong></span><span>New loan balance<strong>${money(replacement.balance)}</strong></span><span>Net ${savings >= 0 ? 'savings' : 'additional cost'}<strong>${money(Math.abs(savings))}</strong></span></div><p>Cash-flow break-even ${cashExplanation}</p>`;
+          horizon.innerHTML = `<h3>At the end of ${duration(hold)}</h3><div><span>Current loan balance<strong>${money(original.balance)}</strong></span><span>New loan balance<strong>${money(replacement.balance)}</strong></span><span>Net ${savings >= 0 ? 'savings' : 'additional cost'}<strong>${money(Math.abs(savings))}</strong></span></div><p>Cash-flow break-even ${cashExplanation}</p>`;
         }
       }
       series = [{ label: 'Current loan', schedule: current, color: colors[0] }, { label: 'Your plan', schedule: alternative, color: colors[1] }];
@@ -352,6 +375,8 @@ function mountPlanner(root: HTMLElement) {
       pendingSchedule = alternative;
       error.hidden = true;
       root.classList.remove('planner--invalid');
+      const guidance = root.querySelector<HTMLElement>('[data-result-guidance]');
+      if (guidance) guidance.hidden = false;
       renderSchedule();
       if (download) download.disabled = false;
       saveInputs();
@@ -361,6 +386,8 @@ function mountPlanner(root: HTMLElement) {
       error.textContent = caught instanceof Error ? caught.message : 'Check your loan details and try again.';
       error.hidden = false;
       root.classList.add('planner--invalid');
+      const guidance = root.querySelector<HTMLElement>('[data-result-guidance]');
+      if (guidance) guidance.hidden = true;
       pendingSchedule = null;
       renderSchedule();
       if (download) download.disabled = true;
