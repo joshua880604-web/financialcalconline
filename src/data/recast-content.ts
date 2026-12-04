@@ -1,28 +1,10 @@
+import { mortgageSources } from './mortgage-sources';
 export const recastUpdatedOn = '2026-12-04';
 
 export const recastSources = [
-  {
-    id: 'fannie', name: 'Fannie Mae',
-    title: 'Processing Additional Principal Payments, C-1.2-01',
-    url: 'https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments',
-    scope: 'Servicing guidance for loans governed by this Fannie Mae guide. Covers principal curtailments and the process for re-amortization; it does not establish eligibility for every mortgage.',
-  },
-  {
-    id: 'chase', name: 'Chase', title: 'Recast your mortgage loan',
-    url: 'https://www.chase.com/personal/mortgage/recast',
-    scope: 'An example of one servicer’s published program. Covers its eligibility exclusions, minimum principal payment, credit check, and ability to pay extra after recasting. These terms are specific to Chase and can change.',
-  },
-  {
-    id: 'cfpb-payment', name: 'Consumer Financial Protection Bureau',
-    title: 'Principal and interest payment versus total monthly payment',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/',
-    scope: 'Explains why principal and interest differ from the total monthly bill, including mortgage insurance and escrow-related costs.',
-  },
-  {
-    id: 'cfpb-rate', name: 'Consumer Financial Protection Bureau', title: 'Mortgage interest rate versus APR',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/',
-    scope: 'Explains why the contractual interest rate, rather than an APR that includes other costs, belongs in the payment calculation.',
-  },
+  mortgageSources.fannie, mortgageSources.chase,
+  { ...mortgageSources.payment, id: 'cfpb-payment' },
+  { ...mortgageSources.rate, id: 'cfpb-rate' },
 ];
 
 export const recastFaqs = [

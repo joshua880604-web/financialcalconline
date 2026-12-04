@@ -1,3 +1,4 @@
+import { mortgageSources } from './mortgage-sources';
 import { refinanceExampleInputs } from './mortgage-examples';
 import { refinanceWorkedExample } from '../lib/worked-examples';
 import { money } from '../lib/format';
@@ -7,26 +8,7 @@ const longer = refinanceWorkedExample(refinanceExampleInputs['longer-term']);
 export const refinanceUpdatedOn = '2026-12-04';
 
 export const refinanceSources = [
-  {
-    id: 'estimate', name: 'Consumer Financial Protection Bureau', title: 'Loan Estimate Explainer',
-    url: 'https://www.consumerfinance.gov/owning-a-home/loan-estimate/',
-    scope: 'Identifies loan amount, interest rate, term, principal-and-interest payment, origination costs, points, lender credits, and cash-to-close information. A Loan Estimate is an input source, not a guarantee of eligibility or final terms.',
-  },
-  {
-    id: 'points', name: 'Consumer Financial Protection Bureau', title: 'How should I use lender credits and points?',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/how-should-i-use-lender-credits-and-points-also-called-discount-points-en-136/',
-    scope: 'Explains the trade-off between upfront points, lender credits, and interest rates, and why offers should be compared over different expected holding periods.',
-  },
-  {
-    id: 'rate', name: 'Consumer Financial Protection Bureau', title: 'Mortgage interest rate versus APR',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/',
-    scope: 'Distinguishes the interest rate used in amortization from APR, which incorporates additional borrowing costs. Costs are entered separately in this calculator.',
-  },
-  {
-    id: 'penalty', name: 'Consumer Financial Protection Bureau', title: 'What is a prepayment penalty?',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-prepayment-penalty-en-1957/',
-    scope: 'Explains a possible fee for paying off an existing mortgage early, including through refinancing. This model excludes prepayment penalties and daily-interest payoff adjustments.',
-  },
+  mortgageSources.estimate, mortgageSources.points, mortgageSources.rate, mortgageSources.penalty,
 ];
 
 export const refinanceFaqs = [

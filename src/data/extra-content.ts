@@ -1,3 +1,4 @@
+import { mortgageSources } from './mortgage-sources';
 import { extraExampleInputs } from './mortgage-examples';
 import { extraWorkedExample } from '../lib/worked-examples';
 import { money } from '../lib/format';
@@ -8,26 +9,7 @@ const tenYearGoal = minimumExtraMonthly({ balance: 350000, annualRate: 6.5, mont
 export const extraUpdatedOn = '2026-12-04';
 
 export const extraSources = [
-  {
-    id: 'fannie', name: 'Fannie Mae', title: 'Processing Additional Principal Payments, C-1.2-01',
-    url: 'https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments',
-    scope: 'Explains principal curtailments for loans governed by this guide. Its instructions distinguish current loans from delinquent loans; they are not a universal servicing policy for all mortgages.',
-  },
-  {
-    id: 'penalty', name: 'Consumer Financial Protection Bureau', title: 'What is a prepayment penalty?',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-a-prepayment-penalty-en-1957/',
-    scope: 'Explains that some loans have early-payoff penalties, including possible charges for a large principal reduction. Small extra-principal payments do not normally trigger one, but the loan’s terms must be checked.',
-  },
-  {
-    id: 'payment', name: 'Consumer Financial Protection Bureau', title: 'Principal and interest payment versus total monthly payment',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/on-a-mortgage-whats-the-difference-between-my-principal-and-interest-payment-and-my-total-monthly-payment-en-1941/',
-    scope: 'Supports separating principal and interest from mortgage insurance and escrow-related costs when entering a statement payment.',
-  },
-  {
-    id: 'rate', name: 'Consumer Financial Protection Bureau', title: 'Mortgage interest rate versus APR',
-    url: 'https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-a-mortgage-interest-rate-and-an-apr-en-135/',
-    scope: 'Explains why the contractual rate, rather than an APR that includes other costs, is used to calculate monthly loan interest.',
-  },
+  mortgageSources.fannie, mortgageSources.penalty, mortgageSources.payment, mortgageSources.rate,
 ];
 
 export const extraFaqs = [

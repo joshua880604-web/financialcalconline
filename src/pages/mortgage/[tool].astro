@@ -68,7 +68,7 @@ if (tool.mode === 'extra') {
       const source = 'source' in faq ? tool.sources.find(item => item.id === faq.source) : undefined;
       return <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}{source && <> <a class="faq-source" href={source.url} target="_blank" rel="noopener noreferrer">Read the {source.name} source</a>.</>}</p>{'related' in faq && faq.related && <a class="faq-next" href={faq.related.href}>{faq.related.label}<span aria-hidden="true"> →</span></a>}</details>;
     })}</div></section>
-    {tool.mode === 'recast' ? <RecastSources /> : <TopicSources prefix={tool.mode} updatedOn={tool.updatedOn} sources={tool.sources} />}
+    {tool.mode === 'recast' ? <RecastSources /> : <TopicSources prefix={tool.mode} sources={tool.sources} />}
   </div>
 </Layout>
 
