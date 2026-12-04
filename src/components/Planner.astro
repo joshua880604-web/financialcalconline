@@ -23,7 +23,11 @@ const initial = {
   <div class="planner-layout">
     <form class="loan-form" novalidate>
       <div class="form-heading"><h2>{compact ? 'Start with your numbers' : 'Your current mortgage'}</h2><button type="button" class="text-button" data-reset>Reset</button></div>
-      {!compact && <p class="loaded-example" data-example-status role="status" hidden></p>}
+      {!compact && <div class="example-session" data-example-session hidden>
+        <p class="loaded-example" data-example-status role="status" hidden></p>
+        <button type="button" class="text-button" data-restore-inputs hidden>Restore previous inputs</button>
+        <p class="field-help" data-restore-help hidden>Restore the inputs from before your first worked example in this tab, including your comparison settings.</p>
+      </div>}
       <div class="field-grid">
         <label class="field field--full">Remaining loan balance<div class="input-wrap"><span>$</span><input name="balance" type="number" min="1" max="50000000" step="0.01" value="350000" required inputmode="decimal" /></div></label>
         <label class="field">Interest rate<div class="input-wrap"><input name="rate" type="number" min="0" max="25" step="any" value="6.5" required inputmode="decimal" /><span>%</span></div></label>
@@ -95,6 +99,10 @@ const initial = {
   .annual-presets button { border: 1px solid #dce3ef; background: white; color: var(--blue); border-radius: 4px; padding: 7px 8px; font-size: 10px; }
   .annual-presets button:hover { background: #eef2fc; }
   .field-grid { align-items: end; }
-  .loaded-example { font-size: 11px; color: var(--blue); line-height: 1.7; background: #f0f3fc; padding: 10px 12px; border-radius: 4px; margin-bottom: 20px; }
+  .example-session { margin-bottom: 20px; border: 1px solid #dce3ef; border-radius: 4px; padding: 11px 12px; background: #f6f8fc; }
+  .loaded-example { font-size: 11px; color: var(--blue); line-height: 1.7; }
+  .example-session .text-button { display: block; text-align: left; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
+  .example-session .text-button[hidden] { display: none; }
+  .example-session .field-help { margin-top: 8px; }
   .planner--compact .statement-details { grid-column: 1 / -1; }
 </style>

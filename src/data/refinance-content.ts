@@ -32,22 +32,27 @@ export const refinanceSources = [
 export const refinanceFaqs = [
   {
     q: 'How much do mortgage rates need to drop to make refinancing worthwhile?',
+    related: { href: '#refinance-rate-drop', label: 'Compare the rate and fee scenarios' },
     a: `There is no single threshold for every loan. Include the balance, new term, transaction costs, and how long you will keep it. In our hypothetical $350,000 loan at 6.5% with 25 years left, a new 25-year loan at 6% with $6,000 in upfront fees has ${money(Math.abs(holding3.savings), 2)} more nominal cost after three years, but ${money(holding5.savings, 2)} savings after five years. Use actual written offers and compare their costs on the same holding date.`,
   },
   {
     q: 'How do I calculate mortgage refinance break-even?',
+    related: { href: '#refinance-break-even-steps', label: 'Follow the break-even calculation step by step' },
     a: 'Cash-flow break-even finds when cumulative payment savings cover upfront fees. Cost break-even also compares the remaining debt. The calculator follows both loans month by month, including their payoff dates. Check the net savings at your own holding period as well as the first break-even month.',
   },
   {
     q: 'Is refinancing worth it if I plan to move in three years?',
+    related: { href: '#refinance-example-holding', label: 'Compare three-, five-, and ten-year holding periods' },
     a: `Use three years as the holding period and include the actual rate, new term, and transaction costs. The hypothetical 6% offer in our holding-period example has a ${money(Math.abs(holding3.savings), 2)} additional nominal cost after three years and ${money(holding5.savings, 2)} savings after five years. Different quotes can produce different outcomes.`,
   },
   {
     q: 'Does a lower monthly payment mean refinancing saves money?',
+    related: { href: '#refinance-example-term', label: 'Inspect the longer-term loan example' },
     a: `A longer new term can lower the payment while leaving much more debt outstanding. Our 10-years-left versus new-30-year example lowers monthly P&I but adds ${money(Math.abs(longer.savings), 2)} to the modeled five-year cost. Compare payments, upfront fees, and remaining balance on the same date.`,
   },
   {
     q: 'What happens when I roll closing costs into the new loan?',
+    related: { href: '#refinance-example-fees', label: 'Compare upfront and financed closing costs' },
     a: 'The entered fees increase the new starting balance and accrue interest. They are counted through the new loan’s payments and remaining principal, rather than charged again as upfront cash. Zero upfront fees can mean immediate cash-flow break-even while cost break-even still takes time or never occurs.',
   },
   {

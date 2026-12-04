@@ -66,7 +66,7 @@ if (tool.mode === 'extra') {
     <CalculatorComparison mode={tool.mode} />
     <section id={`${tool.mode}-faq`} class="faq-section"><h2>{tool.mode === 'recast' ? 'Mortgage recast questions' : tool.mode === 'extra' ? 'Extra-payment questions' : 'Refinance break-even questions'}</h2><div>{tool.faqs.map(faq => {
       const source = 'source' in faq ? tool.sources.find(item => item.id === faq.source) : undefined;
-      return <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}{source && <> <a class="faq-source" href={source.url} target="_blank" rel="noopener noreferrer">Read the {source.name} source</a>.</>}</p></details>;
+      return <details><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}{source && <> <a class="faq-source" href={source.url} target="_blank" rel="noopener noreferrer">Read the {source.name} source</a>.</>}</p>{'related' in faq && faq.related && <a class="faq-next" href={faq.related.href}>{faq.related.label}<span aria-hidden="true"> →</span></a>}</details>;
     })}</div></section>
     {tool.mode === 'recast' ? <RecastSources /> : <TopicSources prefix={tool.mode} updatedOn={tool.updatedOn} sources={tool.sources} />}
   </div>
@@ -75,6 +75,7 @@ if (tool.mode === 'extra') {
 <style>
   .calculator-comparison-link { display: block; width: fit-content; margin-top: 12px; color: var(--blue); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
   .faq-source { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .faq-next { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
   .topic-page-intro { align-items: center; }
   @media (max-width: 600px) { .topic-page-intro { align-items: flex-start; } }
 </style>

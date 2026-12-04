@@ -33,18 +33,22 @@ export const extraSources = [
 export const extraFaqs = [
   {
     q: 'How much does one extra mortgage payment per year save?',
+    related: { href: '#extra-one-payment-year', label: 'Load and compare the yearly-payment examples' },
     a: `The amount saved depends on your loan and when the extra is applied. For our hypothetical $350,000 balance at 6.5% with 25 years left, paying an extra ${money(oneYearlyPayment.current.monthlyPayment, 2)} in month 12 and every 12 months afterward shortens payoff by ${oneYearlyPayment.monthsSaved} months and saves ${money(oneYearlyPayment.interestSaved, 2)} in future interest. The example uses principal and interest only, with no monthly or one-time extras. Load it to inspect the schedule or change the first payment month.`,
   },
   {
     q: 'How do I read an amortization schedule with extra payments?',
+    related: { href: '#extra-amortization', label: 'Follow the worked amortization table' },
     a: 'Each row shows a payment month. Payment includes scheduled principal and interest plus any extras due that month. Interest is the charge for that month, principal is the payment minus interest, and balance is the principal still owed after the payment. The final payment is capped at the amount needed to finish the loan. The worked schedule example explains months 1, 12, and the final month; load that example to compare it with the full table and CSV.',
   },
   {
     q: 'How much extra do I need to pay off my mortgage in 10 years?',
+    related: { href: '#extra-payoff-target', label: 'Calculate the extra for your payoff target' },
     a: `Open Find extra for a payoff target and choose 10 years. It calculates the minimum modeled monthly extra, retaining your yearly and one-time payment inputs. For the hypothetical $350,000 balance at 6.5% with 25 years left and no other extras, the result is ${money(tenYearGoal.extraMonthly, 2)} extra per month above ${money(tenYearGoal.schedule.monthlyPayment, 2)} scheduled P&I. Review the preview, then click Use this monthly extra to replace your current monthly-extra amount.`,
   },
   {
     q: 'What happens if I pay $200 extra on my mortgage each month?',
+    related: { href: '#extra-example-monthly', label: 'Compare the monthly-extra examples' },
     a: `It depends on your balance, rate, and current payment. In our hypothetical $350,000 loan at 6.5% with 25 years remaining, $200 extra each month reduces the modeled payoff from ${monthly200.current.rows.length} to ${monthly200.plan.rows.length} months and saves ${money(monthly200.interestSaved, 2)} in future interest. Load the monthly-$200 example to inspect the full schedule.`,
   },
   {
@@ -53,6 +57,7 @@ export const extraFaqs = [
   },
   {
     q: 'Is it better to pay extra monthly or once a year?',
+    related: { href: '#extra-example-yearly', label: 'Compare monthly and yearly payment timing' },
     a: 'Compare the same annual extra amount and the actual timing. In the monthly-interest model, $200 paid each month reduces principal earlier than $2,400 paid at the end of each year, so it saves more interest. A yearly payment at the beginning of the year is a different timing comparison. Cash availability, other debt, and investment returns are outside this calculation.',
   },
   {

@@ -61,7 +61,7 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
   </section>
 
   <section id="recast-examples" aria-labelledby="recast-examples-heading" class="topic-section worked-examples">
-    <div class="section-heading"><h2 id="recast-examples-heading">Three recast examples you can reproduce</h2><p>These are hypothetical calculations, not customer outcomes or lender quotes. Each action loads the stated inputs into the calculator above.</p></div>
+    <div class="section-heading"><h2 id="recast-examples-heading">Three recast examples you can reproduce</h2><p>These are hypothetical calculations, not customer outcomes or lender quotes. Each action loads the stated inputs into the calculator above. Use Restore previous inputs in the calculator to return to your earlier plan.</p></div>
     <article class="worked-example" id="recast-example-lower-payment">
       <div class="example-heading"><h3>Lower the required payment or finish sooner?</h3><button class="button button--outline" type="button" data-recast-example="lower-payment" data-recast-example-label="Lower-payment example">Load this example</button></div>
       <p>Assume a {money(inputs.balance)} balance at {inputs.rate}%, with {inputs.years} years left. Pay {money(inputs.lump)} toward principal now. A recast adds an assumed {money(inputs.fees)} fee, paid separately.</p>

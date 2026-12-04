@@ -28,15 +28,18 @@ export const recastSources = [
 export const recastFaqs = [
   {
     q: 'Is recasting a mortgage worth it?',
+    related: { href: '#recast-worth-it', label: 'Work through the recast decision checklist' },
     a: 'Assess whether a lower required principal-and-interest payment meets your goal after the fee and principal payment. Compare keeping the old payment after the same principal reduction, and consider how much cash remains for other needs. If future balances, rates, payment amounts, and timing match, modeled interest matches too; the recast adds a lower contractual minimum and its fee. The calculator does not value your cash reserves or returns on other uses of the money.',
   },
   {
     q: 'Can I use this as a mortgage reamortization calculator?',
+    related: { href: '#recast-meaning', label: 'Read the recast and re-amortization explanation' },
     a: 'Yes, for the recast modeled here: a principal reduction followed by recalculating principal and interest at the existing rate over the remaining contractual term. Re-amortization is a broader term and can also describe other changes to a repayment schedule. This calculator does not model loan modifications, deferred balances, or changing rates. Your servicer must confirm whether your loan is eligible for this type of recast.',
     source: 'fannie',
   },
   {
     q: 'What is the difference between a mortgage recast and a principal-only payment?',
+    related: { href: '#recast-decision', label: 'Compare recasting with a principal-only payment' },
     a: 'A principal-only payment reduces the balance. Keeping the scheduled principal-and-interest payment then usually means paying off sooner. A recast adds a servicer-approved recalculation of the required payment using the lower balance, existing rate, and remaining contractual term. Compare the same principal reduction in the worked example. If the balance, rate, and future payment amounts and timing are identical, modeled loan interest is the same; any recast fee is an additional cost.',
     source: 'fannie',
   },
@@ -47,6 +50,7 @@ export const recastFaqs = [
   },
   {
     q: 'How much does it cost to recast a mortgage?',
+    related: { href: '#recast-eligibility', label: 'Review the questions to ask your servicer' },
     a: 'Use the fee quoted for your loan. The $300 prefilled in this calculator is a hypothetical assumption, not a market average or a quoted charge. In the main recast plan the fee is paid in addition to your principal payment. In the separate cash-budget comparison, the fee comes out of the budget.',
   },
   {

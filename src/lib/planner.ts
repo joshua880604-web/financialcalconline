@@ -106,6 +106,16 @@ function mountPlanner(root: HTMLElement) {
   const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
   const set = (name: string, text: string) => { const element = root.querySelector(`[data-${name}]`); if (element) element.textContent = text; };
   type SavedInputs = Record<string, number | boolean | null>;
+  interface PreviousInputs {
+    fields: Record<string, string | boolean>;
+    statementOpen: boolean;
+    budgetOpen: boolean;
+    goalOpen: boolean;
+  }
+  const previousInputsKey = `financial-calc:before-example:${mode}`;
+  let previousInputs: PreviousInputs | null = null;
+  const inputElements = () => [...Array.from(form.elements), ...Array.from(budgetForm?.elements || []), ...Array.from(goalForm?.elements || [])]
+    .filter((input): input is HTMLInputElement | HTMLSelectElement => (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) && !!input.name);
   function savedInputs(key: string): SavedInputs {
     try { return JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch { return {}; }
   }
@@ -122,8 +132,42 @@ function mountPlanner(root: HTMLElement) {
     statementDetails.open = !!field('payment')?.value;
     if (budgetDetails) budgetDetails.open = saved.budgetOpen === true;
     if (goalDetails) goalDetails.open = saved.goalOpen === true || goalRequested;
-    if (Object.keys(saved).length) set('example', 'Your numbers');
+    if (Object.keys(saved).length) set('example', 'Saved numbers');
   } catch { /* The calculator also works when browser storage is unavailable. */ }
+
+  if (!compact) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(previousInputsKey) || 'null');
+      if (saved && saved.fields && typeof saved.fields === 'object' && !Array.isArray(saved.fields)
+        && Object.values(saved.fields).every(value => typeof value === 'string' || typeof value === 'boolean')
+        && [saved.statementOpen, saved.budgetOpen, saved.goalOpen].every(value => typeof value === 'boolean')) previousInputs = saved;
+    } catch { /* Recovery still works in memory when storage is unavailable. */ }
+  }
+
+  function updateExamplePanel(message?: string) {
+    const panel = root.querySelector<HTMLElement>('[data-example-session]');
+    const status = root.querySelector<HTMLElement>('[data-example-status]');
+    const restore = root.querySelector<HTMLButtonElement>('[data-restore-inputs]');
+    const help = root.querySelector<HTMLElement>('[data-restore-help]');
+    if (!panel || !status || !restore || !help) return;
+    if (message !== undefined) { status.textContent = message; status.hidden = !message; }
+    restore.hidden = help.hidden = previousInputs === null;
+    panel.hidden = status.hidden && previousInputs === null;
+  }
+
+  function rememberPreviousInputs() {
+    if (previousInputs) return;
+    previousInputs = {
+      fields: Object.fromEntries(inputElements().map(input => [input.name, input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value])),
+      statementOpen: statementDetails.open, budgetOpen: budgetDetails?.open ?? false, goalOpen: goalDetails?.open ?? false,
+    };
+    try { sessionStorage.setItem(previousInputsKey, JSON.stringify(previousInputs)); } catch { /* In-memory recovery remains available. */ }
+  }
+
+  function clearPreviousInputs() {
+    previousInputs = null;
+    try { sessionStorage.removeItem(previousInputsKey); } catch { /* Storage is optional. */ }
+  }
 
   function saveInputs() {
     const shared = savedInputs('financial-calc:loan');
@@ -353,8 +397,7 @@ function mountPlanner(root: HTMLElement) {
   }
   function markUserNumbers() {
     set('example', 'Your numbers');
-    const loaded = root.querySelector<HTMLElement>('[data-example-status]');
-    if (loaded) loaded.hidden = true;
+    updateExamplePanel('');
   }
   form.addEventListener('input', () => {
     markUserNumbers();
@@ -364,15 +407,34 @@ function mountPlanner(root: HTMLElement) {
     form.reset(); budgetForm?.reset(); goalForm?.reset(); statementDetails.open = false;
     if (budgetDetails) budgetDetails.open = false;
     if (goalDetails) goalDetails.open = false;
-    const loaded = root.querySelector<HTMLElement>('[data-example-status]');
-    if (loaded) loaded.hidden = true;
+    if (!compact) clearPreviousInputs();
+    updateExamplePanel('');
     set('example', 'Example numbers'); render();
   });
   if (!compact) {
+    root.querySelector('[data-restore-inputs]')?.addEventListener('click', () => {
+      if (!previousInputs) return;
+      const saved = previousInputs;
+      for (const input of inputElements()) {
+        const stored = Object.prototype.hasOwnProperty.call(saved.fields, input.name) ? saved.fields[input.name] : undefined;
+        if (input instanceof HTMLInputElement && input.type === 'checkbox' && typeof stored === 'boolean') input.checked = stored;
+        else if (typeof stored === 'string') input.value = stored;
+      }
+      statementDetails.open = saved.statementOpen;
+      if (budgetDetails) budgetDetails.open = saved.budgetOpen;
+      if (goalDetails) goalDetails.open = saved.goalOpen;
+      clearPreviousInputs();
+      render();
+      set('example', 'Restored numbers');
+      updateExamplePanel('Previous inputs restored.');
+      form.tabIndex = -1;
+      form.focus({ preventScroll: true });
+    });
     document.querySelectorAll<HTMLButtonElement>('[data-recast-example], [data-planner-example]').forEach(button => button.addEventListener('click', () => {
       const exampleId = button.dataset.plannerExample || button.dataset.recastExample;
       const inputs = exampleId && mortgageExampleInputs[mode]?.[exampleId];
       if (!inputs) return;
+      rememberPreviousInputs();
       form.reset(); budgetForm?.reset(); goalForm?.reset();
       for (const [name, savedValue] of Object.entries(inputs)) {
         const input = field(name);
@@ -384,9 +446,7 @@ function mountPlanner(root: HTMLElement) {
       if (goalDetails) goalDetails.open = false;
       render();
       set('example', 'Worked example');
-      set('example-status', `${button.dataset.exampleLabel || button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
-      const loaded = root.querySelector<HTMLElement>('[data-example-status]');
-      if (loaded) loaded.hidden = false;
+      updateExamplePanel(`${button.dataset.exampleLabel || button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
       const showSchedule = button.hasAttribute('data-example-schedule') && scheduleDetails;
       if (showSchedule) {
         scheduleDetails.open = true;
@@ -457,6 +517,7 @@ function mountPlanner(root: HTMLElement) {
     if (goalRequested && window.location.hash === '#extra-payoff-target') goalDetails?.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   render();
+  updateExamplePanel();
   openRequestedSchedule();
 }
 
