@@ -3,6 +3,7 @@ import { extraWorkedExample } from '../lib/worked-examples';
 import { money } from '../lib/format';
 import { minimumExtraMonthly } from '../lib/mortgage';
 const monthly200 = extraWorkedExample(extraExampleInputs['monthly-200']);
+const oneYearlyPayment = extraWorkedExample(extraExampleInputs['one-yearly-month-12']);
 const tenYearGoal = minimumExtraMonthly({ balance: 350000, annualRate: 6.5, months: 300 }, 120);
 export const extraUpdatedOn = '2026-12-04';
 
@@ -30,6 +31,10 @@ export const extraSources = [
 ];
 
 export const extraFaqs = [
+  {
+    q: 'How much does one extra mortgage payment per year save?',
+    a: `The amount saved depends on your loan and when the extra is applied. For our hypothetical $350,000 balance at 6.5% with 25 years left, paying an extra ${money(oneYearlyPayment.current.monthlyPayment, 2)} in month 12 and every 12 months afterward shortens payoff by ${oneYearlyPayment.monthsSaved} months and saves ${money(oneYearlyPayment.interestSaved, 2)} in future interest. The example uses principal and interest only, with no monthly or one-time extras. Load it to inspect the schedule or change the first payment month.`,
+  },
   {
     q: 'How do I read an amortization schedule with extra payments?',
     a: 'Each row shows a payment month. Payment includes scheduled principal and interest plus any extras due that month. Interest is the charge for that month, principal is the payment minus interest, and balance is the principal still owed after the payment. The final payment is capped at the amount needed to finish the loan. The worked schedule example explains months 1, 12, and the final month; load that example to compare it with the full table and CSV.',

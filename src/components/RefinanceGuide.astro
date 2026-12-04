@@ -4,6 +4,7 @@ import { money, duration } from '../lib/format';
 import { refinanceWorkedExample } from '../lib/worked-examples';
 import { refinanceExampleInputs } from '../data/mortgage-examples';
 import { refinanceSources } from '../data/refinance-content';
+import RefinanceSensitivity from './RefinanceSensitivity.astro';
 import '../styles/topic-guide.css';
 const longInput = refinanceExampleInputs['longer-term'];
 const longer = refinanceWorkedExample(longInput);
@@ -11,6 +12,8 @@ const feeOptions = (['fees-upfront', 'fees-financed'] as const).map(id => ({ id,
 const holdingOptions = (['hold-3', 'hold-5', 'hold-10'] as const).map(id => ({ id, input: refinanceExampleInputs[id], ...refinanceWorkedExample(refinanceExampleInputs[id]) }));
 const feeInput = refinanceExampleInputs['fees-upfront'];
 const holdingInput = refinanceExampleInputs['hold-5'];
+const calculationExample = feeOptions[0];
+const paymentReduction = Math.round((calculationExample.current.monthlyPayment - calculationExample.plan.monthlyPayment) * 100) / 100;
 const breakLabel = (months: number | null) => months === null ? 'Not reached' : months === 0 ? 'Immediately' : duration(months);
 const source = (id: string) => refinanceSources.find(item => item.id === id)!;
 ---
@@ -42,7 +45,21 @@ const source = (id: string) => refinanceSources.find(item => item.id === id)!;
       <div><dt>Remaining principal</dt><dd>The unpaid debt at that future date, which would still need to be repaid if the property were sold. Lower monthly payments can leave more of it outstanding.</dd></div>
     </dl>
     <div class="calculation-explainer"><h3>The holding-period calculation</h3><p>Current-loan total = payments made through month H + remaining principal at H.</p><p>New-loan total = upfront costs + payments made through H + remaining principal at H.</p><p>Net savings = current-loan total − new-loan total. Financed fees are included in the new principal and are not added again as upfront costs. A first crossing is not a promise of savings at every later date; check the date you expect to keep the loan until.</p><a href={appPath('/methodology/')}>Read the complete calculation assumptions</a></div>
+    <article id="refinance-break-even-steps" class="worked-example">
+      <div class="example-heading"><h3>How to calculate refinance break-even, step by step</h3></div>
+      <p>Use a hypothetical {money(feeInput.balance)} balance at {feeInput.rate}%, with {feeInput.years} years remaining. Compare a new {feeInput.newYears}-year loan at {feeInput.newRate}%, with {money(feeInput.fees)} in fees paid upfront. All amounts below are P&amp;I and loan costs only.</p>
+      <ol class="instruction-steps">
+        <li><h3>Identify the fees you will actually pay</h3><p>Use the relevant transaction costs after lender credits. In this example, {money(feeInput.fees)} is paid in cash. <a href="#refinance-costs">Separate those costs from escrow deposits and other cash-to-close items</a>.</p></li>
+        <li><h3>Calculate the monthly payment reduction</h3><p>{money(calculationExample.current.monthlyPayment, 2)} current P&amp;I − {money(calculationExample.plan.monthlyPayment, 2)} new P&amp;I = {money(paymentReduction, 2)} saved per month while both regular payments continue.</p></li>
+        <li><h3>Estimate cash-flow break-even</h3><p>{money(feeInput.fees)} ÷ {money(paymentReduction, 2)} ≈ {(feeInput.fees / paymentReduction).toFixed(2)} months. With whole monthly payments, cumulative savings first cover the fees in month {calculationExample.cashBreakEven}. This shortcut applies to this upfront-fee example while the monthly difference is constant. Financed costs or different payoff dates require following the actual schedules.</p></li>
+        <li><h3>Include the remaining debt and your holding period</h3><p>Cost break-even also counts the outstanding principal, so it first occurs in month {calculationExample.costBreakEven} here. At {feeInput.holdYears} years, the modeled net cost saving is {money(calculationExample.savings, 2)} after fees. Check the date you expect to sell or refinance again, as well as either first break-even month.</p></li>
+      </ol>
+      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="fees-upfront" data-example-label="Step-by-step refinance example">Load this calculation</button></div>
+      <p class="example-note">The two break-even measures answer different questions. Both use nominal dollars; taxes, mortgage-insurance changes, investment returns, and daily-interest adjustments are excluded. <a href={appPath('/methodology/')}>Review the model’s timing and rounding rules</a>.</p>
+    </article>
   </section>
+
+  <RefinanceSensitivity />
 
   <section id="refinance-examples" class="topic-section" aria-labelledby="refinance-examples-heading">
     <div class="section-heading"><h2 id="refinance-examples-heading">Three refinance examples you can reproduce</h2><p>Rates and fees below are hypothetical assumptions, not current market quotes or borrower outcomes. Each action loads the stated variant into the calculator above.</p></div>

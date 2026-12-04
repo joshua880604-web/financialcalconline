@@ -114,6 +114,17 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
     </div>
   </section>
 
+  <section id="recast-worth-it" aria-labelledby="recast-worth-it-heading" class="topic-section">
+    <div class="section-heading"><h2 id="recast-worth-it-heading">Is a mortgage recast worth it for your goal?</h2><p>Use the lower required payment alongside the fee, cash used, and the alternatives available to you.</p></div>
+    <ol class="instruction-steps">
+      <li><h3>Decide whether the lower minimum solves your problem</h3><p>If you need a smaller required payment, compare that reduction with the fee and the cash remaining after the lump sum. The <a href="#recast-example-lower-payment">lower-payment example</a> separates that outcome from finishing the loan sooner.</p></li>
+      <li><h3>Account for the principal payment and liquidity</h3><p>The {money(inputs.lump)} in the example reduces debt and uses cash that could cover other needs. Dividing the recast fee by the monthly payment reduction is a limited cash-flow comparison; it does not show a return on the entire principal payment. This model does not value emergency reserves or investment returns.</p></li>
+      <li><h3>Compare the future payments you will actually make</h3><p>If you plan to keep paying the old amount, compare the same payment stream with and without recasting. The modeled interest is the same when balances, rates, amounts, and timing match. Recasting then provides a lower required minimum if you later reduce voluntary extras, while adding its fee.</p></li>
+      <li><h3>Confirm eligibility and compare all-in costs</h3><p>Get your servicer’s approval rules, fee, and effective payment date. Use the <a href="#recast-example-same-budget">same-cash-budget example</a> when fees must come from the available cash, or test a written refinance offer at the same future date. A recast estimate alone does not establish eligibility or which choice fits your finances.</p></li>
+    </ol>
+    <p>Use the <a href="#recast-eligibility">servicer questions below</a> before sending funds. <a href={source('fannie').url} target="_blank" rel="noopener noreferrer">Fannie Mae’s guide</a> describes the process for applicable loans; your servicer must confirm the terms for yours.</p>
+  </section>
+
   <section id="recast-eligibility" aria-labelledby="recast-eligibility-heading" class="topic-section">
     <div class="section-heading"><h2 id="recast-eligibility-heading">Eligibility, fees, and questions for your servicer</h2><p>A payment estimate does not establish whether your loan can be recast.</p></div>
     <p><a href={source('fannie').url} target="_blank" rel="noopener noreferrer">Fannie Mae’s servicing guide</a> describes handling principal curtailments and a requested re-amortization. It governs applicable Fannie Mae loans. Your servicer must confirm the rules for your own investor and loan.</p>

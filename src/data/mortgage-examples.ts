@@ -1,9 +1,11 @@
 import { recastExampleInputs } from './recast-examples';
+import { monthlyPayment } from '../lib/mortgage';
 
 export type ExampleInputs = Record<string, number | boolean | null>;
 
 const currentLoan = { balance: 350000, rate: 6.5, years: 25, payment: null };
 const extraBase = { ...currentLoan, extra: 0, annual: 0, annualMonth: 12, lump: 0, lumpMonth: 1, budgetOpen: false };
+const onePayment = monthlyPayment(currentLoan.balance, currentLoan.rate, currentLoan.years * 12);
 
 export const extraExampleInputs = {
   'monthly-100': { ...extraBase, extra: 100 },
@@ -11,6 +13,8 @@ export const extraExampleInputs = {
   'monthly-500': { ...extraBase, extra: 500 },
   'spread-2400': { ...extraBase, extra: 200 },
   'annual-2400': { ...extraBase, annual: 2400 },
+  'one-yearly-month-1': { ...extraBase, annual: onePayment, annualMonth: 1 },
+  'one-yearly-month-12': { ...extraBase, annual: onePayment, annualMonth: 12 },
   'lump-now': { ...extraBase, lump: 10000, lumpMonth: 1 },
   'lump-later': { ...extraBase, lump: 10000, lumpMonth: 12 },
 } satisfies Record<string, ExampleInputs>;
@@ -24,6 +28,9 @@ export const refinanceExampleInputs = {
   'hold-3': { ...refinanceBase, newRate: 6, holdYears: 3 },
   'hold-5': { ...refinanceBase, newRate: 6, holdYears: 5 },
   'hold-10': { ...refinanceBase, newRate: 6, holdYears: 10 },
+  'rate-quarter': { ...refinanceBase, newRate: 6.25 },
+  'fees-3000': { ...refinanceBase, newRate: 6, fees: 3000, holdYears: 3 },
+  'fees-9000': { ...refinanceBase, newRate: 6, fees: 9000, holdYears: 3 },
 } satisfies Record<string, ExampleInputs>;
 
 export const mortgageExampleInputs: Record<string, Record<string, ExampleInputs>> = {

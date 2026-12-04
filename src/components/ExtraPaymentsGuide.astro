@@ -13,6 +13,7 @@ const sampleRows = [scheduleExample.plan.rows[0], scheduleExample.plan.rows[11],
 const firstRow = sampleRows[0];
 const lastRow = sampleRows[2];
 const annualOptions = (['spread-2400', 'annual-2400'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
+const onePaymentOptions = (['one-yearly-month-1', 'one-yearly-month-12'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const lumpOptions = (['lump-now', 'lump-later'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const source = (id: string) => extraSources.find(item => item.id === id)!;
 ---
@@ -68,7 +69,7 @@ const source = (id: string) => extraSources.find(item => item.id === id)!;
   </section>
 
   <section id="extra-examples" class="topic-section" aria-labelledby="extra-examples-heading">
-    <div class="section-heading"><h2 id="extra-examples-heading">Three extra-payment examples you can reproduce</h2><p>These hypothetical cases start with {money(base.balance)} at {base.rate}%, with {base.years} years left and {money(current.monthlyPayment, 2)} scheduled monthly P&amp;I. Load a variant to replace the calculator’s inputs and inspect its schedule.</p></div>
+    <div class="section-heading"><h2 id="extra-examples-heading">Extra-payment examples you can reproduce</h2><p>These hypothetical cases start with {money(base.balance)} at {base.rate}%, with {base.years} years left and {money(current.monthlyPayment, 2)} scheduled monthly P&amp;I. Load a variant to replace the calculator’s inputs and inspect its schedule.</p></div>
     <article id="extra-example-monthly" class="worked-example">
       <div class="example-heading"><h3>Pay $100, $200, or $500 extra each month</h3></div>
       <p>Start the monthly extra with the next payment. No yearly or one-time extras are included in these three variants.</p>
@@ -79,6 +80,17 @@ const source = (id: string) => extraSources.find(item => item.id === id)!;
         {monthlyOptions.map(option => <tr data-example-row={option.id}><th scope="row">{money(option.input.extra)}/month</th><td>{money(option.plan.monthlyPayment + option.input.extra, 2)}</td><td>{money(option.plan.interest, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{money(option.interestSaved, 2)}</td></tr>)}
       </tbody></table></div>
       <p class="example-takeaway">The {money(base.extra)} monthly extra shortens this loan by {duration(monthlyOptions[1].monthsSaved)}. The larger plans save more loan interest, but also commit more cash each month. The calculation does not value emergency reserves or compare returns on other uses of that money.</p>
+    </article>
+
+    <article id="extra-one-payment-year" class="worked-example">
+      <div class="example-heading"><h3>How much does one extra mortgage payment a year save?</h3></div>
+      <p>Here, one extra payment means {money(current.monthlyPayment, 2)} of additional principal each year, equal to one scheduled P&amp;I payment. Taxes, insurance, and escrow are excluded. Keep all regular payments and set the monthly and one-time extras to zero.</p>
+      <p>Compare the first extra in month 1 with the first in month 12. Each repeats every 12 months afterward. Month 1 is the next scheduled payment, after that month’s interest is calculated.</p>
+      <div class="example-actions">{onePaymentOptions.map(option => <button type="button" class="button button--outline" data-planner-example={option.id} data-example-label={`One yearly payment starting in month ${option.input.annualMonth}`}>Load first extra in month {option.input.annualMonth}</button>)}</div>
+      <p class="scroll-note">Scroll across the table to compare the same yearly amount.</p>
+      <div class="table-scroll example-table" role="region" aria-label="One extra mortgage payment per year example" tabindex="0"><table><caption class="sr-only">One additional principal-and-interest payment amount each year, starting in month one versus month twelve</caption><thead><tr><th scope="col">First extra payment</th><th scope="col">Yearly extra</th><th scope="col">Paid off in</th><th scope="col">Time saved</th><th scope="col">Interest saved</th></tr></thead><tbody>{onePaymentOptions.map(option => <tr data-example-row={option.id}><th scope="row">Month {option.input.annualMonth}</th><td>{money(option.input.annual, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{duration(option.monthsSaved)}</td><td>{money(option.interestSaved, 2)}</td></tr>)}</tbody></table></div>
+      <p class="example-takeaway">Starting in month 12 shortens this assumed loan by {duration(onePaymentOptions[1].monthsSaved)} and saves {money(onePaymentOptions[1].interestSaved, 2)} in future loan interest. Starting in month 1 saves another {money(onePaymentOptions[0].interestSaved - onePaymentOptions[1].interestSaved, 2)} because principal is reduced earlier.</p>
+      <p class="example-note">Savings depend on the balance, rate, term, and posting dates. The last payment is capped, and extras stop at payoff. This models a yearly principal payment; an actual biweekly payment service can use different posting rules and fees. Confirm how your servicer applies additional principal before sending funds.</p>
     </article>
 
     <article id="extra-example-yearly" class="worked-example">

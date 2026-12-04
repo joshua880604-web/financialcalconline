@@ -1,0 +1,31 @@
+---
+import { money, duration } from '../lib/format';
+import { refinanceWorkedExample } from '../lib/worked-examples';
+import { refinanceExampleInputs } from '../data/mortgage-examples';
+import { refinanceSources } from '../data/refinance-content';
+
+const rateOptions = (['rate-quarter', 'hold-5', 'fees-upfront'] as const).map(id => ({ id, input: refinanceExampleInputs[id], ...refinanceWorkedExample(refinanceExampleInputs[id]) }));
+const feeOptions = (['fees-3000', 'hold-3', 'fees-9000'] as const).map(id => ({ id, input: refinanceExampleInputs[id], ...refinanceWorkedExample(refinanceExampleInputs[id]) }));
+const base = rateOptions[0].input;
+const breakLabel = (months: number | null) => months === null ? 'Not reached' : months === 0 ? 'Immediately' : duration(months);
+const pointsSource = refinanceSources.find(source => source.id === 'points')!;
+---
+<section id="refinance-rate-drop" class="topic-section" aria-labelledby="refinance-rate-drop-heading">
+  <div class="section-heading"><h2 id="refinance-rate-drop-heading">How much do mortgage rates need to drop to refinance?</h2><p>The rate reduction, fees, repayment term, and time you keep the loan work together.</p></div>
+  <p>Start with {money(base.balance)} at {base.rate}%, with {base.years} years left. Keep the new term at {base.newYears} years and pay {money(base.fees)} in cash fees. These hypothetical offers isolate the rate change and compare the net cost after {base.holdYears} years.</p>
+  <div class="example-actions">{rateOptions.map(option => <button type="button" class="button button--outline" data-planner-example={option.id} data-example-label={`${option.input.newRate}% hypothetical refinance offer`}>Load {option.input.newRate}% offer</button>)}</div>
+  <p class="example-note">Loading an offer replaces the calculator’s inputs. These examples are assumptions, not current rates or lender quotes.</p>
+  <p class="scroll-note">Scroll across the table to compare each rate.</p>
+  <div class="table-scroll example-table" role="region" aria-label="Refinance rate reduction scenarios" tabindex="0"><table><caption class="sr-only">The same 350000-dollar balance, 25-year term, and 6000-dollar upfront costs at three hypothetical interest rates</caption><thead><tr><th scope="col">New rate</th><th scope="col">Drop in percentage points</th><th scope="col">New monthly P&amp;I</th><th scope="col">Cost break-even</th><th scope="col">5-year net savings</th></tr></thead><tbody>{rateOptions.map(option => <tr data-example-row={option.id}><th scope="row">{option.input.newRate}%</th><td>{(option.input.rate - option.input.newRate).toFixed(2)}</td><td>{money(option.plan.monthlyPayment, 2)}</td><td>{breakLabel(option.costBreakEven)}</td><td>{money(option.savings, 2)}</td></tr>)}</tbody></table></div>
+  <p class="example-takeaway">With these assumptions, a 0.25-percentage-point drop has {money(Math.abs(rateOptions[0].savings), 2)} more modeled cost after five years. A 0.50-point drop saves {money(rateOptions[1].savings, 2)}. These are results for this balance, term, fees, and holding period.</p>
+
+  <article id="refinance-fee-sensitivity" class="worked-example">
+    <div class="example-heading"><h3>The same rate reduction, with different fees</h3></div>
+    <p>Now fix the new rate at 6%, keep the {base.newYears}-year term, and compare after three years. Only the cash fee changes. This illustrates why a particular rate reduction does not establish whether an offer works for your timeline.</p>
+    <div class="example-actions">{feeOptions.map(option => <button type="button" class="button button--outline" data-planner-example={option.id} data-example-label={`${money(option.input.fees)} fee sensitivity example`}>Load {money(option.input.fees)} fees</button>)}</div>
+    <p class="scroll-note">Scroll across the table to compare the fee amounts.</p>
+    <div class="table-scroll example-table" role="region" aria-label="Refinance closing cost sensitivity scenarios" tabindex="0"><table><caption class="sr-only">A six-percent 25-year refinance with three cash-fee amounts, compared after three years</caption><thead><tr><th scope="col">Fees paid upfront</th><th scope="col">Cost break-even</th><th scope="col">3-year net savings</th></tr></thead><tbody>{feeOptions.map(option => <tr data-example-row={option.id}><th scope="row">{money(option.input.fees)}</th><td>{breakLabel(option.costBreakEven)}</td><td>{money(option.savings, 2)}</td></tr>)}</tbody></table></div>
+    <p>The {money(feeOptions[0].upfront)} fee leaves {money(feeOptions[0].savings, 2)} of net savings at three years. The {money(feeOptions[1].upfront)} fee produces {money(Math.abs(feeOptions[1].savings), 2)} of additional cost at that same date.</p>
+  </article>
+  <p class="example-note">Positive net savings mean lower modeled cost; negative values mean higher modeled cost, including remaining debt. The examples use nominal dollars and assign no investment return to retained cash. Taxes, insurance, penalties, and future rate changes are excluded. Actual quotes can trade a lower rate for more upfront cost: see the <a href={pointsSource.url} target="_blank" rel="noopener noreferrer">CFPB explanation of points and lender credits</a>.</p>
+</section>

@@ -4,7 +4,7 @@ import { money } from '../lib/format';
 const holding3 = refinanceWorkedExample(refinanceExampleInputs['hold-3']);
 const holding5 = refinanceWorkedExample(refinanceExampleInputs['hold-5']);
 const longer = refinanceWorkedExample(refinanceExampleInputs['longer-term']);
-export const refinanceUpdatedOn = '2026-12-02';
+export const refinanceUpdatedOn = '2026-12-04';
 
 export const refinanceSources = [
   {
@@ -30,6 +30,10 @@ export const refinanceSources = [
 ];
 
 export const refinanceFaqs = [
+  {
+    q: 'How much do mortgage rates need to drop to make refinancing worthwhile?',
+    a: `There is no single threshold for every loan. Include the balance, new term, transaction costs, and how long you will keep it. In our hypothetical $350,000 loan at 6.5% with 25 years left, a new 25-year loan at 6% with $6,000 in upfront fees has ${money(Math.abs(holding3.savings), 2)} more nominal cost after three years, but ${money(holding5.savings, 2)} savings after five years. Use actual written offers and compare their costs on the same holding date.`,
+  },
   {
     q: 'How do I calculate mortgage refinance break-even?',
     a: 'Cash-flow break-even finds when cumulative payment savings cover upfront fees. Cost break-even also compares the remaining debt. The calculator follows both loans month by month, including their payoff dates. Check the net savings at your own holding period as well as the first break-even month.',
