@@ -1,3 +1,3 @@
-// A GA4 measurement ID is public. Leave blank until the site's owner supplies it.
-export const gaMeasurementId = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
+// Owner-supplied public ID; a build-time override can replace it or disable GA4 with an empty string.
+export const gaMeasurementId = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? 'G-F7FKFR01YT').trim();
 export const gaEnabled = /^G-[A-Z0-9]+$/.test(gaMeasurementId);

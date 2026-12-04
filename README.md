@@ -3,7 +3,7 @@ financialcalconline.com
 
 ## Google Analytics 4
 
-Set the public web-stream measurement ID as `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX` in the Cloudflare production **build environment**, then redeploy. Astro embeds it at build time; a runtime-only variable is insufficient. Empty or invalid IDs leave GA4 disabled. Local development, workers.dev and other preview hosts never load the tag, even with a configured ID. Keep the tag in this project as the only installation; do not also install it through a dashboard injector or Tag Manager.
+The owner's public web-stream ID, `G-F7FKFR01YT`, is configured in `src/data/analytics.ts`. Deployment needs no additional Cloudflare variable. To override it, set `PUBLIC_GA_MEASUREMENT_ID` in the production **build environment**, then redeploy. Astro embeds it at build time; a runtime-only variable is insufficient. An explicitly empty or invalid override disables GA4. Local development, workers.dev and other preview hosts never load the tag, even with a configured ID. Keep the tag in this project as the only installation; do not also install it through a dashboard injector or Tag Manager.
 
 In GA4's web stream, turn off enhanced measurement for **form interactions**. These mortgage calculators are not lead forms. Keep Google Signals, user-provided data collection, and advertising personalization off. Use the production site with GA4 Realtime or Tag Assistant to verify collection; ordinary reports may take longer to process. Browsers with Global Privacy Control, Do Not Track, tracking blockers, or tag-blocking network settings will not report these visits normally.
 
