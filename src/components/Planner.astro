@@ -74,7 +74,7 @@ const initial = {
     <div class="table-scroll"><table class="comparison-table"><caption class="sr-only">Your mortgage scenario comparison</caption><thead><tr><th scope="col">Your options</th><th scope="col">Monthly principal & interest</th><th scope="col">Remaining interest</th><th scope="col">Paid off in</th></tr></thead><tbody data-comparison></tbody></table></div>
     {mode === 'refinance' && <div class="horizon-detail" data-horizon></div>}
     {mode === 'extra' && <PayoffGoal />}
-    <details class="schedule-details"><summary>View month-by-month repayment schedule<span aria-hidden="true">+</span></summary><div class="table-scroll schedule-scroll"><table><caption class="sr-only">Alternative plan amortization</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div></details>
+    <details class="schedule-details" id={`${mode}-schedule`}><summary>View month-by-month repayment schedule<span aria-hidden="true">+</span></summary><div class="table-scroll schedule-scroll"><table><caption class="sr-only">Alternative plan amortization</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div></details>
     <BudgetComparison mode={mode} />
     <p class="calculation-note">Principal and interest only. Taxes, insurance, HOA fees, tax deductions, and investment returns are excluded. <a href={appPath('/methodology/')}>See the calculation assumptions</a>.</p>
   </div>}

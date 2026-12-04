@@ -47,7 +47,10 @@ const sections: [string, string][] = [
   [tool.mode === 'extra' ? 'extra-servicer' : 'refinance-costs', tool.mode === 'extra' ? 'Principal & fees' : 'Closing costs'],
   ['calculator-comparison', 'Compare tools'], [`${tool.mode}-faq`, 'FAQs'], [`${tool.mode}-sources`, 'Sources & checks'],
 ];
-if (tool.mode === 'extra') sections.splice(1, 0, ['extra-payoff-target', 'Payoff target']);
+if (tool.mode === 'extra') {
+  sections.splice(1, 0, ['extra-payoff-target', 'Payoff target']);
+  sections.splice(sections.findIndex(([id]) => id === 'extra-examples'), 0, ['extra-amortization', 'Read the amortization table']);
+}
 ---
 <Layout title={tool.seoTitle} description={tool.description} updatedAt={tool.updatedOn} citations={tool.sources.map(source => source.url)}>
   <div class="tool-page container">

@@ -3,9 +3,9 @@ import { appPath } from '../lib/paths';
 import { recastUpdatedOn } from '../data/recast-content';
 const updatedDate = new Date(`${recastUpdatedOn}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const sections = [
-  ['recast-calculator', 'Calculator'], ['recast-inputs', 'How to use it'],
+  ['recast-calculator', 'Calculator'], ['recast-meaning', 'Recast & re-amortization'], ['recast-inputs', 'How to use it'],
   ['recast-results', 'Read your results'], ['recast-examples', 'Three examples'],
-  ['recast-eligibility', 'Eligibility & fees'], ['calculator-comparison', 'Compare tools'],
+  ['recast-decision', 'Recast vs. principal payment'], ['recast-eligibility', 'Eligibility & fees'], ['calculator-comparison', 'Compare tools'],
   ['recast-faq', 'FAQs'], ['recast-sources', 'Sources & checks'],
 ];
 ---

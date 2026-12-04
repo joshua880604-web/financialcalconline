@@ -334,6 +334,23 @@ function mountPlanner(root: HTMLElement) {
     }
   });
   scheduleDetails?.addEventListener('toggle', renderSchedule);
+  function openRequestedSchedule() {
+    if (scheduleDetails && window.location.hash === `#${scheduleDetails.id}`) {
+      scheduleDetails.open = true;
+      renderSchedule();
+    }
+  }
+  window.addEventListener('hashchange', openRequestedSchedule);
+  if (scheduleDetails) {
+    document.querySelectorAll<HTMLAnchorElement>('a[data-open-schedule]').forEach(link => {
+      if (link.hash !== `#${scheduleDetails.id}`) return;
+      link.addEventListener('click', () => {
+        scheduleDetails.open = true;
+        renderSchedule();
+        scheduleDetails.querySelector('summary')?.focus({ preventScroll: true });
+      });
+    });
+  }
   function markUserNumbers() {
     set('example', 'Your numbers');
     const loaded = root.querySelector<HTMLElement>('[data-example-status]');
@@ -370,7 +387,12 @@ function mountPlanner(root: HTMLElement) {
       set('example-status', `${button.dataset.exampleLabel || button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
       const loaded = root.querySelector<HTMLElement>('[data-example-status]');
       if (loaded) loaded.hidden = false;
-      const destination = inputs.budgetOpen === true && budgetDetails ? budgetDetails : root;
+      const showSchedule = button.hasAttribute('data-example-schedule') && scheduleDetails;
+      if (showSchedule) {
+        scheduleDetails.open = true;
+        renderSchedule();
+      }
+      const destination = inputs.budgetOpen === true && budgetDetails ? budgetDetails : showSchedule ? scheduleDetails : root;
       destination.tabIndex = -1;
       destination.focus({ preventScroll: true });
       destination.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
@@ -435,6 +457,7 @@ function mountPlanner(root: HTMLElement) {
     if (goalRequested && window.location.hash === '#extra-payoff-target') goalDetails?.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   render();
+  openRequestedSchedule();
 }
 
 export function mountPlanners() {

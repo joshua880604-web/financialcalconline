@@ -4,7 +4,7 @@ import { money } from '../lib/format';
 import { minimumExtraMonthly } from '../lib/mortgage';
 const monthly200 = extraWorkedExample(extraExampleInputs['monthly-200']);
 const tenYearGoal = minimumExtraMonthly({ balance: 350000, annualRate: 6.5, months: 300 }, 120);
-export const extraUpdatedOn = '2026-12-02';
+export const extraUpdatedOn = '2026-12-04';
 
 export const extraSources = [
   {
@@ -30,6 +30,10 @@ export const extraSources = [
 ];
 
 export const extraFaqs = [
+  {
+    q: 'How do I read an amortization schedule with extra payments?',
+    a: 'Each row shows a payment month. Payment includes scheduled principal and interest plus any extras due that month. Interest is the charge for that month, principal is the payment minus interest, and balance is the principal still owed after the payment. The final payment is capped at the amount needed to finish the loan. The worked schedule example explains months 1, 12, and the final month; load that example to compare it with the full table and CSV.',
+  },
   {
     q: 'How much extra do I need to pay off my mortgage in 10 years?',
     a: `Open Find extra for a payoff target and choose 10 years. It calculates the minimum modeled monthly extra, retaining your yearly and one-time payment inputs. For the hypothetical $350,000 balance at 6.5% with 25 years left and no other extras, the result is ${money(tenYearGoal.extraMonthly, 2)} extra per month above ${money(tenYearGoal.schedule.monthlyPayment, 2)} scheduled P&I. Review the preview, then click Use this monthly extra to replace your current monthly-extra amount.`,

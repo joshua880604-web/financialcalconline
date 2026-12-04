@@ -8,13 +8,17 @@ import '../styles/topic-guide.css';
 const base = extraExampleInputs['monthly-200'];
 const monthlyOptions = (['monthly-100', 'monthly-200', 'monthly-500'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const current = monthlyOptions[0].current;
+const scheduleExample = monthlyOptions[1];
+const sampleRows = [scheduleExample.plan.rows[0], scheduleExample.plan.rows[11], scheduleExample.plan.rows[scheduleExample.plan.rows.length - 1]];
+const firstRow = sampleRows[0];
+const lastRow = sampleRows[2];
 const annualOptions = (['spread-2400', 'annual-2400'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const lumpOptions = (['lump-now', 'lump-later'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const source = (id: string) => extraSources.find(item => item.id === id)!;
 ---
 <div class="topic-guide extra-guide">
   <section id="extra-inputs" class="topic-section" aria-labelledby="extra-inputs-heading">
-    <div class="section-heading"><h2 id="extra-inputs-heading">How to use the extra-payment mortgage calculator</h2><p>Use today’s unpaid balance and a payment plan you can actually fund.</p></div>
+    <div class="section-heading"><h2 id="extra-inputs-heading">How to use the extra-payment mortgage calculator</h2><p>Use today’s unpaid balance and a payment plan you can actually fund. Additional payments and extra principal payments here both mean money that reduces loan principal beyond the scheduled payment; escrow deposits are separate.</p></div>
     <div class="instruction-layout">
       <ol class="instruction-steps">
         <li><h3>Enter the loan’s current numbers</h3><p>Enter the unpaid principal balance, contractual rate, and remaining term. You can instead enter the current principal-and-interest payment from your statement and leave the remaining term blank. Exclude escrow and mortgage insurance from that payment.</p></li>
@@ -43,6 +47,24 @@ const source = (id: string) => extraSources.find(item => item.id === id)!;
     </dl>
     <div class="calculation-explainer"><h3>What happens each month</h3><p>Interest = opening principal balance × annual rate ÷ 12. The regular payment covers that interest; the rest, plus any extras due that month, reduces principal. The next month’s interest is calculated on the lower balance.</p><p>Payments and interest are rounded to cents. The final payment is capped at the remaining balance plus that month’s interest, so a planned large extra is not collected after payoff.</p><a href={appPath('/methodology/')}>Read the timing, rounding, and model limits</a></div>
     <div class="calculation-explainer"><h3>Work backward from a payoff target</h3><p>If you want to finish in 10 years, 15 years, or another period, open <a href="#extra-payoff-target">Find extra for a payoff target</a>. Enter whole years and any additional months. The preview finds the smallest whole-cent monthly extra that repays the loan within that period, using your current loan and the yearly and one-time extras you have entered.</p><p>Review the required extra, regular monthly P&amp;I plus extra, and projected payoff before clicking Use this monthly extra. That action replaces the monthly-extra field, refreshes the comparison, and lets you download the resulting schedule. A payment scheduled after the target is not available to fund an earlier payoff.</p></div>
+  </section>
+
+  <section id="extra-amortization" class="topic-section" aria-labelledby="extra-amortization-heading">
+    <div class="section-heading"><h2 id="extra-amortization-heading">Read an amortization schedule with extra payments</h2><p>Follow the payment into interest, principal, and the balance still owed.</p></div>
+    <p>This fixed hypothetical example uses a {money(base.balance)} balance at {base.rate}%, with {base.years} years left and {money(base.extra)} extra each month. It has no yearly or one-time extras. The rows below stay tied to these assumptions when you change your own plan above.</p>
+    <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="monthly-200" data-example-label="Schedule-reading example" data-example-schedule>Load example &amp; view full schedule</button><a href="#extra-schedule" data-open-schedule>Open your current plan’s schedule</a></div>
+    <p class="example-note">Loading the example replaces the calculator inputs. Opening your current plan’s schedule keeps your inputs.</p>
+    <p class="scroll-note">Scroll across the table to follow each payment.</p>
+    <div class="table-scroll example-table" role="region" aria-label="Extra-payment amortization schedule example" tabindex="0"><table class="schedule-example"><caption class="sr-only">Selected payment months for the hypothetical 200-dollar monthly-extra plan</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment incl. extra</th><th scope="col">Interest</th><th scope="col">Principal repaid</th><th scope="col">Balance after payment</th></tr></thead><tbody>
+      {sampleRows.map(row => <tr data-sample-month={row.month}><th scope="row">{row.month}{row === lastRow ? ' (final)' : ''}</th><td>{money(row.payment, 2)}</td><td>{money(row.interest, 2)}</td><td>{money(row.principal, 2)}</td><td>{money(row.balance, 2)}</td></tr>)}
+    </tbody></table></div>
+    <dl class="result-definitions">
+      <div><dt>Payment includes the extra</dt><dd>Scheduled P&amp;I of {money(scheduleExample.plan.monthlyPayment, 2)} plus {money(base.extra)} extra makes {money(firstRow.payment, 2)} in the first month. In your own plan, yearly and one-time extras also appear in their selected months.</dd></div>
+      <div><dt>Interest and principal split</dt><dd>Month 1 interest is {money(base.balance)} × {base.rate}% ÷ 12 = {money(firstRow.interest, 2)}. Subtracting that from {money(firstRow.payment, 2)} leaves {money(firstRow.principal, 2)} to reduce principal.</dd></div>
+      <div><dt>Balance after the payment</dt><dd>{money(base.balance)} minus {money(firstRow.principal, 2)} leaves {money(firstRow.balance, 2)}. The next month’s interest uses this lower opening balance.</dd></div>
+      <div><dt>The final payment is smaller</dt><dd>In month {lastRow.month}, only {money(lastRow.payment, 2)} is needed to cover the remaining principal and that month’s interest. The model caps the payment and ends at {money(lastRow.balance, 2)}.</dd></div>
+    </dl>
+    <p>Load the example to inspect every month, then use Download schedule above to export it. The CSV includes both the current loan and extra-payment plan; month 0 records the starting balance. For a personalized plan, use your actual balance, rate, and remaining term or statement P&amp;I. <a href={appPath('/methodology/')}>See rounding and timing assumptions</a>.</p>
   </section>
 
   <section id="extra-examples" class="topic-section" aria-labelledby="extra-examples-heading">

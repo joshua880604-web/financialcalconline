@@ -20,6 +20,13 @@ const budgetLabels = { current: 'Keep current loan', principal: 'Pay principal, 
 const source = (id: string) => recastSources.find(item => item.id === id)!;
 ---
 <div class="recast-guide">
+  <section id="recast-meaning" aria-labelledby="recast-meaning-heading" class="topic-section">
+    <div class="section-heading"><h2 id="recast-meaning-heading">Mortgage recast and re-amortization: what do they mean?</h2></div>
+    <p>A mortgage recast recalculates the required principal-and-interest payment after a lump-sum principal reduction, using the existing interest rate and remaining contractual term. The calculator above estimates this type of mortgage re-amortization.</p>
+    <p>Re-amortization is a broader term for recalculating a repayment schedule. This tool models the recast described here; a loan modification, deferred balance, or changing interest rate needs a different calculation. <a href={source('fannie').url} target="_blank" rel="noopener noreferrer">Fannie Mae’s servicing guide</a> describes principal curtailments and a requested re-amortization for loans governed by that guide. Your servicer must confirm eligibility, fees, and the effective payment date.</p>
+    <p>A principal reduction and a new required payment are separate steps. <a href="#recast-decision">Compare recasting with paying principal and keeping the old payment</a>.</p>
+  </section>
+
   <section id="recast-inputs" aria-labelledby="recast-inputs-heading" class="topic-section">
     <div class="section-heading"><h2 id="recast-inputs-heading">How to use the mortgage recast calculator</h2><p>Start with a recent statement and the remaining term in your loan agreement.</p></div>
     <div class="instruction-layout">
@@ -88,7 +95,18 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
   </section>
 
   <section id="recast-decision" aria-labelledby="recast-decision-heading" class="topic-section">
-    <div class="section-heading"><h2 id="recast-decision-heading">When does recasting make sense?</h2><p>Choose the comparison that matches the problem you want to solve.</p></div>
+    <div class="section-heading"><h2 id="recast-decision-heading">Mortgage recast vs. a principal-only payment</h2><p>Compare the same lump sum, then decide how much you need to pay each month afterward.</p></div>
+    <p class="scroll-note">Scroll across the table to compare both approaches.</p>
+    <div class="table-scroll example-table" role="region" aria-label="Recast versus principal-only payment decision table" tabindex="0"><table class="decision-table"><caption class="sr-only">The same principal reduction, with and without a servicer-approved recast</caption><thead><tr><th scope="col">What changes?</th><th scope="col">Pay principal, keep payment</th><th scope="col">Recast, pay the new minimum</th></tr></thead><tbody>
+      <tr><th scope="row">Required monthly P&amp;I</th><td>The existing required payment normally stays the same.</td><td>Recalculated on the lower balance after approval.</td></tr>
+      <tr><th scope="row">Interest rate</th><td>Your existing rate.</td><td>Your existing rate.</td></tr>
+      <tr><th scope="row">Contractual maturity</th><td>Unchanged; keeping the payment can repay the balance earlier.</td><td>Unchanged; the new minimum uses the remaining term.</td></tr>
+      <tr><th scope="row">Future interest</th><td>Keeping the larger payment generally saves more interest than paying only the recast minimum.</td><td>A lower minimum leaves principal outstanding longer than keeping the old payment.</td></tr>
+      <tr><th scope="row">Fees and eligibility</th><td>No recast fee in this model. Check any prepayment restrictions or charges.</td><td>Confirm recast eligibility and the fee with your servicer.</td></tr>
+      <tr><th scope="row">Main use</th><td>Finish sooner while maintaining the monthly commitment.</td><td>Lower the required payment and retain the option to pay extra.</td></tr>
+    </tbody></table></div>
+    <p>If the reduced balance, rate, and future payments are identical in amount and timing, both paths produce the same modeled loan interest. The recast fee remains a separate cost. The <a href="#recast-example-keep-paying">recast-then-keep-paying example</a> shows this distinction.</p>
+    <p>For a fixed total cash budget, deduct the fee before comparing principal reductions. Use the <a href="#recast-example-same-budget">same-cash-budget example</a> when fees must come out of the money available.</p>
     <div class="decision-options">
       <div><h3>You want a lower required payment</h3><p>Compare the new minimum with your current P&amp;I, and check how much cash remains for emergencies and other obligations after the principal payment and fee. A recast keeps the existing rate, which can matter when current refinance offers are less favorable.</p></div>
       <div><h3>You want to minimize interest or finish sooner</h3><p>Compare keeping the old payment after a principal reduction with adding extra after a recast. If the future payments are identical, the model produces the same loan interest; the recast fee remains an additional cost. Use the <a href={appPath('/mortgage/extra-payments/')}>extra-payment calculator</a> to explore monthly, yearly, and delayed payments.</p></div>
@@ -156,13 +174,15 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
   .example-table thead th { font-size: 11px; }
   .example-table tbody tr:last-child { background: #f1f4fc; }
   .example-table tbody tr:last-child th, .example-table tbody tr:last-child td { border-bottom: 0; }
+  .decision-table { min-width: 700px; }
+  .decision-table tbody td, .decision-table tbody th { white-space: normal; vertical-align: top; line-height: 1.7; }
   .example-takeaway { color: var(--ink); }
   .example-note { font-size: 12px; }
   .example-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; padding-block: 24px; margin-block: 23px 19px; background: #f6f8fc; border-radius: 6px; padding-inline: 25px; }
   .example-metrics dd { font-size: 23px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
   .example-metrics small { display: block; font-size: 11px; color: var(--muted); margin-top: 5px; letter-spacing: 0; }
   .scroll-note { display: none; margin-top: 17px; font-size: 11px; }
-  .decision-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px; }
+  .decision-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px; margin-top: 25px; }
   .decision-options h3 { margin-bottom: 12px; }
   .decision-options p { font-size: 13px; }
   .servicer-checklist { max-width: 900px; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 24px; }

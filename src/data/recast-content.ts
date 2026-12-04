@@ -1,4 +1,4 @@
-export const recastUpdatedOn = '2026-12-02';
+export const recastUpdatedOn = '2026-12-04';
 
 export const recastSources = [
   {
@@ -26,6 +26,16 @@ export const recastSources = [
 ];
 
 export const recastFaqs = [
+  {
+    q: 'Can I use this as a mortgage reamortization calculator?',
+    a: 'Yes, for the recast modeled here: a principal reduction followed by recalculating principal and interest at the existing rate over the remaining contractual term. Re-amortization is a broader term and can also describe other changes to a repayment schedule. This calculator does not model loan modifications, deferred balances, or changing rates. Your servicer must confirm whether your loan is eligible for this type of recast.',
+    source: 'fannie',
+  },
+  {
+    q: 'What is the difference between a mortgage recast and a principal-only payment?',
+    a: 'A principal-only payment reduces the balance. Keeping the scheduled principal-and-interest payment then usually means paying off sooner. A recast adds a servicer-approved recalculation of the required payment using the lower balance, existing rate, and remaining contractual term. Compare the same principal reduction in the worked example. If the balance, rate, and future payment amounts and timing are identical, modeled loan interest is the same; any recast fee is an additional cost.',
+    source: 'fannie',
+  },
   {
     q: 'How much money do I need to recast a mortgage?',
     a: 'Ask your servicer for its minimum principal reduction and any fee. Requirements differ. Chase’s published program, for example, lists no minimum lump sum, while noting that a small reduction has little effect on the payment. Our $50,000 example is an assumed principal payment, not an eligibility threshold.',
