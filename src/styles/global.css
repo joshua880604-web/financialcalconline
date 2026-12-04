@@ -26,6 +26,9 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 30px; }
+@media (max-width: 760px) {
+  .tool-page :is([id], .planner, .results, .loan-form, [data-budget-comparison]) { scroll-margin-top: 40px; }
+}
 body { margin: 0; font-size: 15px; line-height: 1.6; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }

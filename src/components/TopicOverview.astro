@@ -1,18 +1,16 @@
 ---
 import { appPath } from '../lib/paths';
+import TopicNavigation from './TopicNavigation.astro';
 interface Props { prefix: string; label: string; updatedOn: string; sections: [string, string][]; }
 const { prefix, label, updatedOn, sections } = Astro.props;
 const date = new Date(`${updatedOn}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 ---
 <div class="topic-overview">
   <div class="topic-byline"><span>Published by <a href={appPath('/about/')}>Financial Calc</a></span><span>Updated <time datetime={updatedOn}>{date}</time></span><a href={`#${prefix}-sources`}>Sources and calculation checks</a></div>
-  <nav aria-label={`On this ${label} page`}>{sections.map(([id, text]) => <a href={`#${id}`}>{text}</a>)}</nav>
 </div>
+<TopicNavigation prefix={prefix} label={`On this ${label} page`} sections={sections} />
 <style>
-  .topic-overview { margin: -8px 0 27px; }
+  .topic-overview { margin-top: -8px; }
   .topic-byline { display: flex; flex-wrap: wrap; gap: 7px 22px; font-size: 11px; color: var(--muted); margin-top: 17px; }
   .topic-byline a { text-decoration: underline; text-underline-offset: 3px; }
-  nav { display: flex; flex-wrap: wrap; gap: 9px 23px; padding-block: 18px; margin-top: 19px; border-block: 1px solid var(--line); font-size: 12px; color: var(--blue); }
-  nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  @media (max-width: 600px) { nav { gap: 11px 19px; } }
 </style>
