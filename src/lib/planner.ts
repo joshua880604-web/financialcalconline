@@ -2,6 +2,7 @@ import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, mi
 import type { CashBudgetScenario, Loan, PayoffGoal, Schedule } from './mortgage';
 import { duration, money, payoffDate } from './format';
 import { mortgageExampleInputs } from '../data/mortgage-examples';
+import { trackCalculatorEvent } from './analytics';
 
 interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
@@ -101,6 +102,18 @@ function mountPlanner(root: HTMLElement) {
   let goal: PayoffGoal | null = null;
   let pendingSchedule: Schedule | null = null;
   let displayedSchedule: Schedule | null = null;
+  let calculatorStarted = false;
+  let calculationEventTimer: number | undefined;
+  const clearCalculationEvent = () => { window.clearTimeout(calculationEventTimer); calculationEventTimer = undefined; };
+  const startCalculator = () => {
+    if (calculatorStarted) return;
+    calculatorStarted = true;
+    trackCalculatorEvent('calculator_start', mode, compact);
+  };
+  const recordCalculation = () => {
+    clearCalculationEvent();
+    if (!root.classList.contains('planner--invalid')) trackCalculatorEvent('calculation_complete', mode, compact);
+  };
 
   const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name) || goalForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
   const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
@@ -398,7 +411,9 @@ function mountPlanner(root: HTMLElement) {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    startCalculator();
     render();
+    recordCalculation();
     if (window.matchMedia('(max-width: 600px)').matches && !root.classList.contains('planner--invalid')) {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       root.querySelector('.results')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
@@ -427,10 +442,14 @@ function mountPlanner(root: HTMLElement) {
     updateExamplePanel('');
   }
   form.addEventListener('input', () => {
+    clearCalculationEvent();
+    startCalculator();
     markUserNumbers();
     render();
+    if (!root.classList.contains('planner--invalid')) calculationEventTimer = window.setTimeout(recordCalculation, 650);
   });
   root.querySelector('[data-reset]')?.addEventListener('click', () => {
+    clearCalculationEvent();
     form.reset(); budgetForm?.reset(); goalForm?.reset(); statementDetails.open = false;
     if (budgetDetails) budgetDetails.open = false;
     if (goalDetails) goalDetails.open = false;
@@ -441,6 +460,7 @@ function mountPlanner(root: HTMLElement) {
   if (!compact) {
     root.querySelector('[data-restore-inputs]')?.addEventListener('click', () => {
       if (!previousInputs) return;
+      clearCalculationEvent();
       const saved = previousInputs;
       for (const input of inputElements()) {
         const stored = Object.prototype.hasOwnProperty.call(saved.fields, input.name) ? saved.fields[input.name] : undefined;
@@ -461,6 +481,7 @@ function mountPlanner(root: HTMLElement) {
       const exampleId = button.dataset.plannerExample || button.dataset.recastExample;
       const inputs = exampleId && mortgageExampleInputs[mode]?.[exampleId];
       if (!inputs) return;
+      clearCalculationEvent();
       rememberPreviousInputs();
       form.reset(); budgetForm?.reset(); goalForm?.reset();
       for (const [name, savedValue] of Object.entries(inputs)) {
@@ -472,6 +493,7 @@ function mountPlanner(root: HTMLElement) {
       if (budgetDetails) budgetDetails.open = inputs.budgetOpen === true;
       if (goalDetails) goalDetails.open = false;
       render();
+      trackCalculatorEvent('example_load', mode, compact);
       set('example', 'Worked example');
       updateExamplePanel(`${button.dataset.exampleLabel || button.dataset.recastExampleLabel} loaded. All inputs are hypothetical.`);
       const showSchedule = button.hasAttribute('data-example-schedule') && scheduleDetails;
@@ -486,11 +508,13 @@ function mountPlanner(root: HTMLElement) {
     }));
   }
   root.querySelectorAll<HTMLButtonElement>('[data-annual-payments]').forEach(button => button.addEventListener('click', () => {
+    startCalculator();
     markUserNumbers();
     try {
       field('annual')!.value = (amortize(currentLoan()).monthlyPayment * Number(button.dataset.annualPayments)).toFixed(2);
     } catch { /* render() shows the current-loan validation error. */ }
     render();
+    recordCalculation();
   }));
   budgetDetails?.addEventListener('toggle', () => { renderBudget(); saveInputs(); });
   budgetForm?.addEventListener('submit', event => { event.preventDefault(); renderBudget(); });
@@ -514,9 +538,12 @@ function mountPlanner(root: HTMLElement) {
   root.querySelector('[data-goal-apply]')?.addEventListener('click', () => {
     renderGoal();
     if (!goal) return;
+    startCalculator();
     field('extra')!.value = goal.extraMonthly.toFixed(2);
     markUserNumbers();
     render();
+    if (!root.classList.contains('planner--invalid')) trackCalculatorEvent('payoff_goal_apply', mode, compact);
+    recordCalculation();
     const result = root.querySelector<HTMLElement>('.results')!;
     result.tabIndex = -1;
     result.focus({ preventScroll: true });
@@ -524,19 +551,23 @@ function mountPlanner(root: HTMLElement) {
   });
   root.querySelector('[data-budget-download]')?.addEventListener('click', () => {
     if (!budgetScenarios.length) return;
+    if (calculationEventTimer !== undefined) recordCalculation();
     const lines = ['Scenario,Holding months,Cash budget,Upfront principal,Upfront fees,Upfront cash,Regular monthly PI,Payments made,Remaining balance,Total cost,Net savings vs current'];
     for (const option of budgetScenarios) {
       lines.push([`"${budgetLabels[option.id]}"`, Math.round(value('budgetYears') * 12), value('cashBudget').toFixed(2), ...[option.upfrontPrincipal, option.upfrontFees, option.upfrontCash, option.regularPayment, option.paymentsMade, option.remainingBalance, option.totalCost, option.savings].map(amount => amount.toFixed(2))].join(','));
     }
     downloadCsv(`financial-calc-${mode}-cash-budget.csv`, lines);
+    trackCalculatorEvent('csv_download', mode, compact, 'cash_budget');
   });
   root.querySelector('[data-download]')?.addEventListener('click', () => {
+    if (calculationEventTimer !== undefined) recordCalculation();
     const lines = ['Scenario,Month,Payment,Principal,Interest,Balance'];
     for (const scenario of scenarios) {
       lines.push(`"${scenario.label}",0,0,0,0,${scenario.schedule.initialBalance.toFixed(2)}`);
       lines.push(...scenario.schedule.rows.map(row => `"${scenario.label}",${row.month},${row.payment.toFixed(2)},${row.principal.toFixed(2)},${row.interest.toFixed(2)},${row.balance.toFixed(2)}`));
     }
     downloadCsv(`financial-calc-${mode}-schedule.csv`, lines);
+    trackCalculatorEvent('csv_download', mode, compact, 'schedule');
   });
   new ResizeObserver(() => drawChart(canvas, series)).observe(canvas.parentElement!);
   document.fonts.ready.then(() => {

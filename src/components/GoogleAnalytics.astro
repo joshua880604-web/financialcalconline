@@ -1,0 +1,28 @@
+---
+import { gaEnabled, gaMeasurementId } from '../data/analytics';
+---
+{gaEnabled && <script is:inline define:vars={{ measurementId: gaMeasurementId }}>
+  (() => {
+    const productionHosts = ['financialcalconline.com', 'www.financialcalconline.com'];
+    if (location.protocol !== 'https:' || !productionHosts.includes(location.hostname)) return;
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    const cleanReferrer = (() => {
+      try { const url = new URL(document.referrer); return url.origin + url.pathname; } catch { return ''; }
+    })();
+    window.gtag('js', new Date());
+    window.gtag('set', 'ads_data_redaction', true);
+    window.gtag('config', measurementId, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname,
+      page_referrer: cleanReferrer,
+    });
+    window.financialCalcAnalyticsReady = true;
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+    document.head.append(tag);
+  })();
+</script>}
