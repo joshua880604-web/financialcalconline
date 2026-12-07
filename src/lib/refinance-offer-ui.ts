@@ -56,7 +56,7 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
       const difference = comparison.savingsAvsB;
       set('offers-summary', difference === 0 ? `Offer A and Offer B have the same modeled total cost after ${period}.` : `After ${period}, Offer ${difference > 0 ? 'A' : 'B'} costs ${money(Math.abs(difference), 2)} less than Offer ${difference > 0 ? 'B' : 'A'}, including remaining principal.`);
       const bestSavings = Math.max(comparison.a.savingsVsCurrent, comparison.b.savingsVsCurrent);
-      set('offers-current', bestSavings === 0 ? 'The less costly new offer matches keeping the current loan at this date.' : bestSavings > 0 ? `The less costly new offer also saves ${money(bestSavings, 2)} versus keeping the current loan at this date.` : `Keeping the current loan costs ${money(-bestSavings, 2)} less than either new offer at this date.`);
+      set('offers-current', bestSavings === 0 ? 'The less costly new offer matches keeping the current loan at this date.' : bestSavings > 0 ? `The less costly new offer also saves ${money(bestSavings, 2)} versus keeping the current loan at this date.` : `Keeping the current loan costs at least ${money(-bestSavings, 2)} less than either new offer at this date.`);
       const positions = [comparison.current, comparison.a, comparison.b];
       const rows: [string, string[], boolean?][] = [
         ['Monthly P&I', positions.map(p => money(p.schedule.monthlyPayment, 2))],
