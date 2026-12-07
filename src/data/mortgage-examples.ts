@@ -1,6 +1,7 @@
 import { recastExampleInputs } from './recast-examples';
 import { monthlyPayment } from '../lib/mortgage';
 import { refinanceFeeWorksheet } from './refinance-fee-example';
+import { refinanceOfferExampleFields } from './refinance-offer-examples';
 
 export type ExampleInputs = Record<string, number | boolean | null>;
 
@@ -23,6 +24,9 @@ export const extraExampleInputs = {
 const refinanceBase = { ...currentLoan, newRate: 5.5, newYears: 25, fees: 6000, financeFees: false, holdYears: 5, budgetOpen: false };
 
 export const refinanceExampleInputs = {
+  'offers-points-3': { ...refinanceBase, ...refinanceOfferExampleFields['offers-points-3'] },
+  'offers-points-5': { ...refinanceBase, ...refinanceOfferExampleFields['offers-points-5'] },
+  'offers-credit-3': { ...refinanceBase, ...refinanceOfferExampleFields['offers-credit-3'] },
   'longer-term': { ...refinanceBase, years: 10, newRate: 6, newYears: 30 },
   'fees-upfront': { ...refinanceBase },
   'fees-financed': { ...refinanceBase, financeFees: true },

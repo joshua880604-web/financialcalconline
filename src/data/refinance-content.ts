@@ -3,9 +3,13 @@ import { refinanceExampleInputs } from './mortgage-examples';
 import { refinanceWorkedExample } from '../lib/worked-examples';
 import { money } from '../lib/format';
 import { refinanceFeeWorksheet } from './refinance-fee-example';
+import { offerExampleLoan, refinanceOfferExamples } from './refinance-offer-examples';
+import { compareRefinanceOffers } from '../lib/refinance-offers';
 const holding3 = refinanceWorkedExample(refinanceExampleInputs['hold-3']);
 const holding5 = refinanceWorkedExample(refinanceExampleInputs['hold-5']);
 const longer = refinanceWorkedExample(refinanceExampleInputs['longer-term']);
+const pointsThree = compareRefinanceOffers(offerExampleLoan, refinanceOfferExamples.points, refinanceOfferExamples.noPoints, 36);
+const pointsFive = compareRefinanceOffers(offerExampleLoan, refinanceOfferExamples.points, refinanceOfferExamples.noPoints, 60);
 export const refinanceUpdatedOn = '2026-12-07';
 
 export const refinanceSources = [
@@ -13,6 +17,24 @@ export const refinanceSources = [
 ];
 
 export const refinanceFaqs = [
+  {
+    q: 'How can I compare two refinance offers?',
+    related: { href: '#refinance-offer-comparison', label: 'Compare two offers on your holding date' },
+    a: 'Use the same current mortgage and holding period, with each offer’s actual rate, new term, transaction charges, applicable lender credit and financing choice. Compare upfront cash, payments made and remaining principal at that date. The table also compares each offer with keeping your current loan. Previewing leaves the main offer unchanged; Apply copies one offer into the main calculation, and Restore previous inputs returns to the saved plan.',
+    source: 'points',
+  },
+  {
+    q: 'Is paying points on a refinance worth it?',
+    related: { href: '#refinance-points-credits', label: 'Compare points, zero-points and credit examples' },
+    a: `Compare the lower quoted rate and added costs with the alternative quote at a realistic holding date. In our hypothetical ${money(offerExampleLoan.balance)}, 25-year example, ${refinanceOfferExamples.points.annualRate}% with ${money(refinanceOfferExamples.points.charges)} cash costs is ${money(-pointsThree.savingsAvsB, 2)} more expensive after three years than ${refinanceOfferExamples.noPoints.annualRate}% with ${money(refinanceOfferExamples.noPoints.charges)} costs, but ${money(pointsFive.savingsAvsB, 2)} less expensive after five years. These are model examples, not current quotes. Remaining principal and the time you keep the loan matter alongside monthly payment savings.`,
+    source: 'points',
+  },
+  {
+    q: 'Does one discount point reduce my interest rate by one percentage point?',
+    related: { href: '#refinance-points-credits', label: 'Distinguish points fees from interest-rate changes' },
+    a: 'One discount point costs 1% of the quoted loan amount. It does not specify a fixed interest-rate reduction. The actual reduction depends on the lender, product and market. Use the actual quoted rate and dollar costs together. Include points once in transaction charges, then subtract the applicable lender credit once.',
+    source: 'points',
+  },
   {
     q: 'How much do mortgage rates need to drop to make refinancing worthwhile?',
     related: { href: '#refinance-rate-drop', label: 'Compare the rate and fee scenarios' },
@@ -52,7 +74,8 @@ export const refinanceFaqs = [
   },
   {
     q: 'Is a no-cost refinance free?',
-    a: 'Read the quote’s rate, fees, and lender-credit terms. CFPB describes how lender credits can reduce upfront costs in exchange for a higher rate. Financing costs instead adds them to the debt. Enter the actual offered rate and applicable costs; a low upfront payment alone does not establish lower total cost.',
+    related: { href: '#refinance-points-credits', label: 'Inspect a lender-credit example' },
+    a: 'Read the quote’s rate, fees, and lender-credit terms. Credits linked to the interest rate can offset applicable closing charges in exchange for a higher rate; some credits have other purposes. Financing costs instead adds them to debt. Zero modeled transaction costs do not mean zero cash to close. Use the actual rate and costs, and do not subtract a credit twice.',
     source: 'points',
   },
   {

@@ -85,7 +85,7 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
       },
       {
         feature: 'Closing-cost inputs',
-        values: ['One combined closing-cost amount', 'Points plus costs and fees', 'Discount points, origination points, and other closing costs'],
+        values: ['Net transaction costs in the main offer; separate charges and lender credit in the A/B comparison', 'Points plus costs and fees', 'Discount points, origination points, and other closing costs'],
       },
       {
         feature: 'Financing closing costs',
@@ -93,7 +93,7 @@ export const calculatorComparisons: Record<'recast' | 'extra' | 'refinance', Cal
       },
       {
         feature: 'Holding-period input',
-        values: ['Choose how long you expect to keep the loan', 'No holding-period field shown in the reviewed form', 'No holding-period field shown in the reviewed form'],
+        values: ['Compare the current loan and two offers at the same chosen holding date', 'No holding-period field shown in the reviewed form', 'No holding-period field shown in the reviewed form'],
       },
       {
         feature: 'Refinance options',

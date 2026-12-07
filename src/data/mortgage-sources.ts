@@ -49,7 +49,7 @@ export const mortgageSources: Record<'fannie' | 'chase' | 'payment' | 'rate' | '
     id: 'points', name: 'Consumer Financial Protection Bureau', title: 'How should I use lender credits and points?',
     url: 'https://www.consumerfinance.gov/ask-cfpb/how-should-i-use-lender-credits-and-points-also-called-discount-points-en-136/',
     scope: 'Explains the trade-off between upfront points, lender credits, and interest rates, including how the time a borrower keeps the loan affects the comparison.',
-    checkedOn: '2026-12-04',
+    checkedOn: '2026-12-07',
   },
   biweekly: {
     id: 'biweekly-payments', name: 'Chase', title: 'Monthly vs biweekly mortgage payments',

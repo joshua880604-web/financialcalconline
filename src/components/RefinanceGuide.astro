@@ -6,6 +6,7 @@ import { refinanceExampleInputs } from '../data/mortgage-examples';
 import { refinanceSources } from '../data/refinance-content';
 import RefinanceSensitivity from './RefinanceSensitivity.astro';
 import RefinanceFeeWorksheet from './RefinanceFeeWorksheet.astro';
+import RefinanceOfferExamples from './RefinanceOfferExamples.astro';
 import '../styles/topic-guide.css';
 const longInput = refinanceExampleInputs['longer-term'];
 const longer = refinanceWorkedExample(longInput);
@@ -61,6 +62,7 @@ const source = (id: string) => refinanceSources.find(item => item.id === id)!;
   </section>
 
   <RefinanceSensitivity />
+  <RefinanceOfferExamples />
 
   <section id="refinance-examples" class="topic-section" aria-labelledby="refinance-examples-heading">
     <div class="section-heading"><h2 id="refinance-examples-heading">Three refinance examples you can reproduce</h2><p>Rates and fees below are hypothetical assumptions, not current market quotes or borrower outcomes. Each action loads the stated variant into the calculator above.</p></div>

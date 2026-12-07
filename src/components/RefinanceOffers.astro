@@ -1,0 +1,87 @@
+---
+import { appPath } from '../lib/paths';
+import { money } from '../lib/format';
+import { refinanceOfferExamples } from '../data/refinance-offer-examples';
+const cards = [{ id: 'a', label: 'Offer A', offer: refinanceOfferExamples.points }, { id: 'b', label: 'Offer B', offer: refinanceOfferExamples.noPoints }] as const;
+---
+<details id="refinance-offer-comparison" class="offer-comparison" data-offer-comparison>
+  <summary>Compare two refinance offers<span aria-hidden="true">+</span></summary>
+  <div class="offers-body">
+    <p class="offers-intro">Use the current mortgage and holding period above. The starting rates and costs are hypothetical examples; replace them with your written quotes. Previewing leaves the main offer in place until you choose Apply.</p>
+    <p class="offers-period">Compare after <strong data-offers-period>5 years</strong>. <a href="#refinance-holding-period">Change the holding period</a>, or try <span class="offers-period-presets">{[3, 5, 10].map(years => <button type="button" data-offers-years={years}>{years} years</button>)}</span></p>
+    <form data-offers-form novalidate>
+      <p class="offers-help" id="offers-cost-help">Charges include discount points once, before credits. Subtract only the lender credit applicable to those charges. Escrow, prepaids and daily-interest adjustments stay outside this comparison. <a href="#refinance-points-credits">See points and credit examples</a>.</p>
+      <div class="offers-cards">{cards.map(({ id, label, offer }) => <fieldset>
+        <legend>{label}</legend>
+        <button class="offers-copy" type="button" data-offer-copy={id}>Copy main offer into {label}</button>
+        <div class="offers-fields">
+          <label class="field">Interest rate<div class="input-wrap"><input name={`offer${id}Rate`} type="number" min="0" max="25" step="any" value={offer.annualRate} required inputmode="decimal" /><span>%</span></div></label>
+          <label class="field">New term<div class="input-wrap"><input name={`offer${id}Years`} type="number" min="1" max="50" step="1" value={offer.months / 12} required /><span>years</span></div></label>
+          <label class="field field--full">Transaction charges before credits<div class="input-wrap"><span>$</span><input name={`offer${id}Charges`} type="number" min="0" max="1000000" step="0.01" value={offer.charges} required inputmode="decimal" aria-describedby="offers-cost-help" /></div></label>
+          <label class="field field--full">Applicable lender credit<div class="input-wrap"><span>$</span><input name={`offer${id}Credit`} type="number" min="0" max="1000000" step="0.01" value={offer.credit} required inputmode="decimal" aria-describedby="offers-cost-help" /></div></label>
+          <label class="offers-checkbox field--full"><input name={`offer${id}Financed`} type="checkbox" /> Add all net transaction costs to this loan</label>
+        </div>
+        <p class="offers-net">Net transaction costs: <output data-offer-net={id}>{money(offer.charges - offer.credit, 2)}</output><small data-offer-treatment={id}>Paid in cash at closing</small></p>
+      </fieldset>)}</div>
+      <button class="button button--dark offers-calculate" type="submit">Compare these offers</button>
+      <p class="offers-help" data-offers-copy-status role="status" hidden></p>
+      <p class="form-error" data-offers-error role="alert" hidden></p>
+    </form>
+    <div class="offers-output" data-offers-output hidden>
+      <p class="offers-summary" data-offers-summary role="status"></p>
+      <p class="offers-current" data-offers-current></p>
+      <p class="offers-scroll-note">Scroll across the table to compare every amount.</p>
+      <div class="table-scroll offers-table" role="region" aria-label="Current mortgage and two refinance offers at the same holding date" tabindex="0"><table><caption class="sr-only">Holding-date costs include upfront transaction fees, loan payments made and remaining principal</caption><thead><tr><th scope="col">Measure</th><th scope="col">Keep current loan</th><th scope="col">Offer A</th><th scope="col">Offer B</th></tr></thead><tbody data-offers-rows></tbody></table></div>
+      <details class="offers-crossings"><summary>When does A first catch up with B?<span aria-hidden="true">+</span></summary><dl><div><dt>First cost break-even, A versus B</dt><dd data-offers-cost-cross></dd></div><div><dt>First cash-flow break-even, A versus B</dt><dd data-offers-cash-cross></dd></div></dl><p class="offers-help">These dates compare A with B. The table’s other break-even dates compare each offer with keeping the current loan. Zero means the starting-cost and first-payment comparison already meets that test. A first crossing does not guarantee savings at every later date; use your holding-date totals.</p></details>
+      <div class="offers-actions"><button type="button" class="button button--primary" data-offer-apply="a" disabled>Apply Offer A</button><button type="button" class="button button--outline" data-offer-apply="b" disabled>Apply Offer B</button><button type="button" class="button button--outline" data-offers-download disabled>Download comparison CSV</button></div>
+      <p class="offers-help">Apply updates the main offer’s rate, new term, net transaction costs and financing choice. Your current mortgage and separate cash-budget settings stay in place. Restore previous inputs returns to the plan saved before your first offer application or worked example. After applying, inspect or download its monthly schedule above.</p>
+    </div>
+    <p class="offers-assumptions">The starting offers are hypothetical examples. Get comparable written quotes with their loan amount, date and locking terms. Totals use nominal dollars and include remaining debt; retained cash earns 0%. Taxes, insurance, cash-out and investment returns are excluded. Each offer models all net fees paid in cash or all financed. Net fees of zero do not mean zero cash to close. <a href={appPath('/methodology/#refinance-offer-comparison')}>Read the comparison rules</a>.</p>
+    <noscript><p class="offers-help">Enable JavaScript for your own comparison, or read the <a href="#refinance-points-credits">worked points and credits examples</a>.</p></noscript>
+  </div>
+</details>
+
+<style>
+  .offer-comparison { margin-top: 25px; border: 1px solid #dce4ef; border-radius: 7px; background: #fafbfd; }
+  summary { padding: 20px; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .offers-body { padding: 0 20px 22px; }
+  .offers-intro, .offers-period, .offers-summary, .offers-current { max-width: 900px; font-size: 13px; line-height: 1.8; color: var(--muted); }
+  .offers-intro { margin-bottom: 18px; }
+  .offers-period { margin-bottom: 20px; }
+  .offers-period strong, .offers-summary { color: var(--ink); }
+  a, .offers-copy { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .offers-period-presets { display: inline-flex; flex-wrap: wrap; gap: 7px; }
+  .offers-period-presets button { background: white; border: 1px solid var(--line); border-radius: 4px; color: var(--blue); padding: 8px; min-height: 44px; font-size: 11px; }
+  .offers-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+  fieldset { border: 1px solid var(--line); border-radius: 5px; padding: 18px; margin: 0; min-width: 0; background: white; }
+  legend { font-size: 16px; font-weight: 500; color: var(--ink); padding: 0 7px; }
+  .offers-copy { display: block; background: none; padding: 0 0 13px; min-height: 44px; text-align: left; font-size: 11px; }
+  .offers-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 13px; }
+  .offers-checkbox { display: flex; align-items: flex-start; gap: 9px; font-size: 11px; line-height: 1.6; color: var(--muted); cursor: pointer; padding-block: 7px; }
+  .offers-checkbox input { margin-top: 3px; accent-color: var(--blue); }
+  .offers-net { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink); }
+  .offers-net output { font-weight: 500; }
+  .offers-net small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .offers-calculate { margin-top: 20px; min-height: 44px; font-size: 12px; }
+  .offers-help, .offers-assumptions { font-size: 11px; line-height: 1.8; color: var(--muted); max-width: 940px; }
+  [data-offers-copy-status] { margin-top: 14px; }
+  .offers-output { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .offers-current { margin-top: 10px; }
+  .offers-table { margin-top: 20px; border: 1px solid var(--line); border-radius: 5px; background: white; }
+  table { min-width: 720px; table-layout: fixed; }
+  thead th:first-child { width: 30%; }
+  :global(.offers-table tr[data-offers-total]) { background: #eef2fc; color: var(--ink); }
+  .offers-crossings { border-bottom: 1px solid var(--line); }
+  .offers-crossings summary { padding: 18px 0; font-size: 12px; color: var(--blue); }
+  .offers-crossings dl { display: flex; flex-wrap: wrap; gap: 18px 40px; margin: 0 0 15px; }
+  .offers-crossings dt { font-size: 11px; color: var(--muted); }
+  .offers-crossings dd { margin: 7px 0 0; font-size: 16px; color: var(--ink); }
+  .offers-crossings p { margin-bottom: 18px; }
+  .offers-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 16px; }
+  .offers-actions .button { font-size: 12px; min-height: 44px; }
+  .offers-assumptions { margin-top: 18px; }
+  .offers-scroll-note { display: none; margin-top: 18px; color: var(--muted); font-size: 11px; }
+  @media (max-width: 1000px) { .offers-scroll-note { display: block; } thead th:first-child { width: 120px; } :global(.offers-table tr > :first-child) { position: sticky; left: 0; width: 120px; min-width: 120px; max-width: 120px; white-space: normal; background: white; box-shadow: 1px 0 var(--line); } :global(.offers-table tr[data-offers-total] > :first-child) { background: #eef2fc; } }
+  @media (max-width: 760px) { .offers-cards { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .offers-body { padding: 0 14px 18px; } fieldset { padding: 13px; } }
+</style>

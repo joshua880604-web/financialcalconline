@@ -35,7 +35,7 @@ const tools = {
   'refinance-break-even': {
     mode: 'refinance' as const, title: 'Mortgage refinance break-even calculator',
     seoTitle: 'Mortgage refinance break-even calculator',
-    description: 'Compare refinance closing costs, financed fees, remaining debt, and your holding period. Includes break-even steps and reproducible rate and fee scenarios.',
+    description: 'Compare refinance break-even and two offers on the same holding date. Explore points, lender credits, financed fees, remaining debt and worked examples.',
     intro: 'Compare the new payment, closing costs, and remaining debt on your own timeline. See whether a refinance pays off before you expect to sell or refinance again.',
     label: 'refinance', updatedOn: refinanceUpdatedOn, faqs: refinanceFaqs, sources: refinanceSources,
   },
@@ -53,9 +53,11 @@ if (tool.mode === 'extra') {
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples') + 1, 0, ['extra-one-payment-year', 'One extra payment a year']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-servicer'), 0, ['extra-biweekly-timing', 'Monthly vs. biweekly']);
 } else if (tool.mode === 'refinance') {
+  sections.splice(1, 0, ['refinance-offer-comparison', 'Compare two offers']);
   sections.splice(sections.findIndex(([id]) => id === 'refinance-examples'), 0,
     ['refinance-break-even-steps', 'Calculate break-even'], ['refinance-rate-drop', 'Rate & fee scenarios']);
   sections.splice(sections.findIndex(([id]) => id === 'refinance-costs') + 1, 0, ['refinance-fee-worksheet', 'Quote-to-input worksheet']);
+  sections.splice(sections.findIndex(([id]) => id === 'refinance-examples'), 0, ['refinance-points-credits', 'Points & lender credits']);
 }
 ---
 <Layout title={tool.seoTitle} description={tool.description} updatedAt={tool.updatedOn} citations={tool.sources.map(source => source.url)}>

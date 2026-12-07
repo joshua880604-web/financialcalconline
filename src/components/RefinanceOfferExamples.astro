@@ -1,0 +1,36 @@
+---
+import { money, duration } from '../lib/format';
+import { compareRefinanceOffers, netTransactionCosts } from '../lib/refinance-offers';
+import { offerExampleLoan as loan, refinanceOfferExamples as offers } from '../data/refinance-offer-examples';
+import { mortgageSources } from '../data/mortgage-sources';
+const comparisons = [36, 60].map(months => compareRefinanceOffers(loan, offers.points, offers.noPoints, months));
+const creditComparison = compareRefinanceOffers(loan, offers.noPoints, offers.credit, 36);
+const rows = [
+  { label: 'A: buy 1 point', offer: offers.points, points: loan.balance / 100 },
+  { label: 'B: zero points', offer: offers.noPoints, points: 0 },
+  { label: 'C: lender credit', offer: offers.credit, points: 0 },
+];
+---
+<section id="refinance-points-credits" class="topic-section points-examples" aria-labelledby="points-credits-heading">
+  <div class="section-heading"><h2 id="points-credits-heading">Do points or lender credits fit your holding period?</h2><p>Compare a lower rate with more upfront cost against a higher rate with less cost, on the same future date.</p></div>
+  <p>One discount point is 1% of the quoted loan amount: {money(loan.balance / 100)} on this {money(loan.balance)} example. It is a fee, separate from a change of one percentage point in the interest rate. The <a href={mortgageSources.points.url} target="_blank" rel="noopener noreferrer">CFPB points and lender credits guide</a> explains that the actual rate reduction varies by lender, loan and market. Use the rate and fees in a written quote as a pair.</p>
+  <p>Assume the current loan has {money(loan.balance)} remaining at {loan.annualRate}%, with {loan.months / 12} years left. All three hypothetical new loans below also have a {loan.months / 12}-year term and the same principal. Net transaction costs are paid in cash. These rates and fees are teaching assumptions, not available market offers or a fixed points-to-rate conversion.</p>
+  <p class="scroll-note">Scroll across to see how points and credits enter each offer.</p>
+  <div class="table-scroll example-table" role="region" aria-label="Hypothetical points and lender credit fee mapping" tabindex="0"><table class="table--six"><caption class="sr-only">Points are already included in transaction charges; credits are subtracted once</caption><thead><tr><th scope="col">Offer</th><th scope="col">Rate</th><th scope="col">Points fee</th><th scope="col">Other charges</th><th scope="col">Lender credit</th><th scope="col">Net cash fee</th></tr></thead><tbody>{rows.map(row => <tr><th scope="row">{row.label}</th><td>{row.offer.annualRate}%</td><td>{money(row.points)}</td><td>{money(row.offer.charges - row.points)}</td><td>{money(row.offer.credit)}</td><td>{money(netTransactionCosts(row.offer.charges, row.offer.credit))}</td></tr>)}</tbody></table></div>
+  <article class="worked-example">
+    <div class="example-heading"><h3>A lower rate can win later, after its higher fee</h3></div>
+    <p>A has {money(offers.points.charges - offers.noPoints.charges)} more cash cost than B. Its P&amp;I is {money(comparisons[0].a.schedule.monthlyPayment, 2)} instead of {money(comparisons[0].b.schedule.monthlyPayment, 2)}. Compare the upfront cost, payments made and remaining principal at your expected date.</p>
+    <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="offers-points-3" data-example-label="Points versus zero-points offers, three years">Load A/B for 3 years</button><button type="button" class="button button--outline" data-planner-example="offers-points-5" data-example-label="Points versus zero-points offers, five years">Load A/B for 5 years</button></div>
+    <p class="scroll-note">Scroll across to compare holding-date costs.</p>
+    <div class="table-scroll example-table" role="region" aria-label="Points versus zero points at three and five years" tabindex="0"><table><caption class="sr-only">Each total is upfront costs plus cumulative payments plus the remaining balance</caption><thead><tr><th scope="col">Holding period</th><th scope="col">A total cost</th><th scope="col">B total cost</th><th scope="col">Lower modeled cost</th></tr></thead><tbody>{comparisons.map(result => <tr data-offer-example-month={result.holdingMonths}><th scope="row">{duration(result.holdingMonths)}</th><td>{money(result.a.totalCost, 2)}</td><td>{money(result.b.totalCost, 2)}</td><td>{result.savingsAvsB > 0 ? 'A' : 'B'} by {money(Math.abs(result.savingsAvsB), 2)}</td></tr>)}</tbody></table></div>
+    <p class="example-takeaway">At three years B has {money(-comparisons[0].savingsAvsB, 2)} lower modeled cost. At five years A has {money(comparisons[1].savingsAvsB, 2)} lower cost. A first catches B on total cost in month {comparisons[0].pairCostBreakEven}; cumulative payment savings alone first cover A’s extra cash fee in month {comparisons[0].pairCashBreakEven}. These compare A with B, separately from either offer versus keeping the original mortgage.</p>
+  </article>
+  <article class="worked-example">
+    <div class="example-heading"><h3>A lender credit can reduce cash fees while increasing the rate</h3></div>
+    <p>Now compare zero-points B at {offers.noPoints.annualRate}% with C at {offers.credit.annualRate}%. C’s assumed {money(offers.credit.credit)} credit offsets its {money(offers.credit.charges)} transaction charges. In the comparison below, B becomes Offer A and C becomes Offer B.</p>
+    <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="offers-credit-3" data-example-label="Zero points versus lender credit, three years">Load zero points vs. credit</button></div>
+    <p class="example-takeaway">After three years, the credit offer has {money(-creditComparison.savingsAvsB, 2)} lower modeled cost in this example. Its {money(creditComparison.b.schedule.monthlyPayment, 2)} P&amp;I is higher than {money(creditComparison.a.schedule.monthlyPayment, 2)} without the credit. Change the holding period to inspect the trade-off.</p>
+    <p class="example-note">Zero net transaction costs do not mean zero cash to close; escrow and prepaids remain separate. Some lender credits are unrelated to rate, so check the actual quote. Do not count points twice when they are already included in charges, or subtract an already-applied credit again.</p>
+  </article>
+  <p class="example-note">When shopping different lenders, request comparable loan amounts, products, locking terms and points/credit levels to understand their pricing. The <a href="#refinance-offer-comparison">two-offer comparison</a> can also evaluate different actual combinations on the same holding date. These nominal-dollar examples exclude tax deductions, investment returns, escrow and insurance. Use <a href="#refinance-fee-worksheet">the fee worksheet</a> to map your own charges.</p>
+</section>

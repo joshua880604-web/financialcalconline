@@ -3,7 +3,7 @@ import { calculatorComparisons } from '../data/calculator-comparisons';
 
 interface Props { mode: keyof typeof calculatorComparisons; }
 const comparison = calculatorComparisons[Astro.props.mode];
-const reviewedOn = '2026-12-02';
+const reviewedOn = Astro.props.mode === 'refinance' ? '2026-12-07' : '2026-12-02';
 const reviewedDate = new Date(`${reviewedOn}T00:00:00Z`).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
 });
@@ -26,7 +26,7 @@ const reviewedDate = new Date(`${reviewedOn}T00:00:00Z`).toLocaleDateString('en-
       </tbody>
     </table>
   </div>
-  <p class="comparison-review">Reviewed <time datetime={reviewedOn}>{reviewedDate}</time>. Entries describe the inputs and outputs on the linked public calculator pages.</p>
+  <p class="comparison-review">Reviewed <time datetime={reviewedOn}>{reviewedDate}</time>. Entries describe the inputs and publicly described outputs on the linked calculator pages.{Astro.props.mode === 'refinance' && ' Competitor calculations were not run or independently validated in this review.'}</p>
 </section>
 
 <style>

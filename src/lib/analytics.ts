@@ -1,5 +1,5 @@
-type CalculatorEvent = 'calculator_start' | 'calculation_complete' | 'example_load' | 'payoff_goal_apply' | 'recast_goal_apply' | 'csv_download';
-type DownloadType = 'schedule' | 'cash_budget';
+type CalculatorEvent = 'calculator_start' | 'calculation_complete' | 'example_load' | 'payoff_goal_apply' | 'recast_goal_apply' | 'refinance_offer_compare' | 'refinance_offer_apply' | 'csv_download';
+type DownloadType = 'schedule' | 'cash_budget' | 'offer_comparison';
 
 declare global {
   interface Window {
