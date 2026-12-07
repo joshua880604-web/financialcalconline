@@ -299,20 +299,37 @@ function mountPlanner(root: HTMLElement) {
     try {
       if (root.classList.contains('planner--invalid') || !form.checkValidity()) throw new Error('Update the current mortgage and payment inputs above before finding a payoff target.');
       if (!goalForm.checkValidity()) throw new Error('Enter whole years from 0 to 50 and additional months from 0 to 11. Choose at least one month and no more than 50 years in total.');
+      const currentPlan = pendingSchedule;
+      if (!currentPlan) throw new Error('Update your current extra-payment plan above before comparing a payoff target.');
       const target = value('goalYears') * 12 + value('goalMonths');
       goal = minimumExtraMonthly({ ...currentLoan(), extraYearly: value('annual'), annualStartMonth: value('annualMonth', 12), lumpSum: value('lump'), lumpMonth: value('lumpMonth', 1) }, target, Number((field('extra') as HTMLInputElement).max));
+      const monthlyChange = Math.round((goal.extraMonthly - value('extra')) * 100) / 100;
+      const payoffChange = currentPlan.rows.length - goal.schedule.rows.length;
+      const interestChange = Math.round((currentPlan.interest - goal.schedule.interest) * 100) / 100;
+      set('goal-current-extra', `${money(value('extra'), 2)}/mo`);
+      set('goal-current-payment', `${money(currentPlan.monthlyPayment + value('extra'), 2)}/mo`);
+      set('goal-current-payoff', duration(currentPlan.rows.length));
+      set('goal-current-interest', money(currentPlan.interest, 2));
       set('goal-extra', `${money(goal.extraMonthly, 2)}/mo`);
       set('goal-payment', `${money(goal.schedule.monthlyPayment + goal.extraMonthly, 2)}/mo`);
       set('goal-payoff', duration(goal.schedule.rows.length));
-      set('goal-context', goal.extraMonthly === 0 ? `No monthly extra is needed to meet the ${duration(target)} target with the current loan and entered extras. The contractual P&I payment stays in place.` : `To finish within ${duration(target)}, this model needs at least ${money(goal.extraMonthly, 2)} extra each month, above your current P&I.`);
+      set('goal-target-interest', money(goal.schedule.interest, 2));
+      set('goal-context', currentPlan.rows.length <= target
+        ? `Your current plan already reaches the ${duration(target)} target. The preview uses the smallest modeled monthly extra: ${money(goal.extraMonthly, 2)}, above your scheduled P&I. A lower extra can mean paying for longer.`
+        : `To finish within ${duration(target)}, this model needs at least ${money(goal.extraMonthly, 2)} extra each month, above your current P&I.`);
+      const budgetMeaning = monthlyChange === 0 ? 'keeps the same planned regular monthly amount' : `${monthlyChange > 0 ? 'adds' : 'removes'} ${money(Math.abs(monthlyChange), 2)} ${monthlyChange > 0 ? 'to' : 'from'} the planned regular monthly amount`;
+      const payoffMeaning = payoffChange === 0 ? 'finishes in the same modeled month' : `finishes ${duration(Math.abs(payoffChange))} ${payoffChange > 0 ? 'earlier' : 'later'}`;
+      const interestMeaning = interestChange === 0 ? 'has the same future loan interest' : `has ${money(Math.abs(interestChange), 2)} ${interestChange > 0 ? 'less' : 'more'} future loan interest`;
+      set('goal-change', `Compared with your current extra-payment plan, the target preview ${budgetMeaning}, ${payoffMeaning}, and ${interestMeaning}.`);
       const extras = [
-        value('annual') ? `${money(value('annual'), 2)} yearly from month ${value('annualMonth', 12)}${value('annualMonth', 12) > goal.schedule.rows.length ? ' (after payoff; not used)' : ''}` : '',
-        value('lump') ? `${money(value('lump'), 2)} once in month ${value('lumpMonth', 1)}${value('lumpMonth', 1) > goal.schedule.rows.length ? ' (after payoff; not used)' : ''}` : '',
+        value('annual') ? `${money(value('annual'), 2)} yearly from month ${value('annualMonth', 12)}${value('annualMonth', 12) > goal.schedule.rows.length ? ' (after the preview payoff; not used in that plan)' : ''}` : '',
+        value('lump') ? `${money(value('lump'), 2)} once in month ${value('lumpMonth', 1)}${value('lumpMonth', 1) > goal.schedule.rows.length ? ' (after the preview payoff; not used in that plan)' : ''}` : '',
       ].filter(Boolean);
-      set('goal-notes', `${money(goal.schedule.interest, 2)} future loan interest. ${extras.length ? `Retains ${extras.join(' and ')} on the entered schedule.` : 'No yearly or one-time extras are included.'} The final payment can be smaller.`);
+      set('goal-notes', `${extras.length ? `Entries kept for both plans: ${extras.join(' and ')}.` : 'No yearly or one-time extras are included.'} Payments stop at each plan’s payoff and the final payment can be smaller. Regular monthly amounts exclude those yearly and one-time additions.`);
       output.hidden = false;
       error.hidden = true;
-      apply.disabled = false;
+      apply.disabled = monthlyChange === 0;
+      apply.textContent = monthlyChange === 0 ? 'Already using this monthly extra' : 'Use this monthly extra';
     } catch (caught) {
       goal = null;
       error.textContent = caught instanceof Error ? caught.message : 'Check the payoff target and try again.';
@@ -612,11 +629,14 @@ function mountPlanner(root: HTMLElement) {
   });
   root.querySelector('[data-goal-apply]')?.addEventListener('click', () => {
     renderGoal();
-    if (!goal) return;
+    if (!goal || goal.extraMonthly === value('extra')) return;
+    clearCalculationEvent();
+    rememberPreviousInputs();
     startCalculator();
     field('extra')!.value = goal.extraMonthly.toFixed(2);
     markUserNumbers();
     render();
+    updateExamplePanel('Payoff target applied. Restore previous inputs returns to your saved plan.');
     if (!root.classList.contains('planner--invalid')) trackCalculatorEvent('payoff_goal_apply', mode, compact);
     recordCalculation();
     const result = root.querySelector<HTMLElement>('.results')!;

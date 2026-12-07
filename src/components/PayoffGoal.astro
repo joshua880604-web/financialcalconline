@@ -4,7 +4,7 @@ import { appPath } from '../lib/paths';
 <details id="extra-payoff-target" class="payoff-goal" data-payoff-goal>
   <summary>Find extra for a payoff target<span aria-hidden="true">+</span></summary>
   <div class="goal-body">
-    <p class="goal-intro">Choose when you want to finish paying this loan. Find the minimum modeled monthly extra using your current loan, yearly payments, and one-time payment above.</p>
+    <p class="goal-intro">Choose when you want to finish paying this loan. Preview the minimum modeled monthly extra and compare it with your current extra-payment plan, using the same yearly and one-time entries above.</p>
     <form data-goal-form novalidate>
       <fieldset><legend>Target repayment period</legend><div class="goal-fields">
         <label class="field">Years<div class="input-wrap"><input name="goalYears" type="number" min="0" max="50" step="1" value="10" required inputmode="numeric" /><span>years</span></div></label>
@@ -13,13 +13,27 @@ import { appPath } from '../lib/paths';
       <div class="goal-actions"><button class="button button--dark" type="submit">Calculate monthly extra</button><div class="goal-presets" aria-label="Payoff target presets"><span>Try</span>{[5, 10, 15, 20].map(years => <button type="button" data-goal-years={years}>{years} years</button>)}</div></div>
       <p class="form-error" data-goal-error role="alert" hidden></p>
     </form>
-    <div class="goal-output" data-goal-output hidden aria-live="polite" aria-atomic="true">
+    <div class="goal-output" data-goal-output hidden aria-live="polite" aria-atomic="false">
       <p class="goal-context" data-goal-context></p>
-      <dl class="goal-metrics"><div><dt>Minimum monthly extra</dt><dd data-goal-extra></dd></div><div><dt>Regular P&amp;I + monthly extra</dt><dd data-goal-payment></dd></div><div><dt>Projected payoff</dt><dd data-goal-payoff></dd></div></dl>
+      <p class="goal-change" data-goal-change></p>
+      <div class="goal-plans">
+        <section aria-labelledby="goal-current-heading"><h3 id="goal-current-heading">Your current plan</h3><dl>
+          <div><dt>Monthly extra</dt><dd data-goal-current-extra></dd></div>
+          <div><dt>Regular P&amp;I + monthly extra</dt><dd data-goal-current-payment></dd></div>
+          <div><dt>Modeled payoff</dt><dd data-goal-current-payoff></dd></div>
+          <div><dt>Future loan interest</dt><dd data-goal-current-interest></dd></div>
+        </dl></section>
+        <section class="goal-target-plan" aria-labelledby="goal-target-heading"><h3 id="goal-target-heading">Target preview</h3><dl>
+          <div><dt>Minimum monthly extra</dt><dd data-goal-extra></dd></div>
+          <div><dt>Regular P&amp;I + monthly extra</dt><dd data-goal-payment></dd></div>
+          <div><dt>Modeled payoff</dt><dd data-goal-payoff></dd></div>
+          <div><dt>Future loan interest</dt><dd data-goal-target-interest></dd></div>
+        </dl></section>
+      </div>
       <p class="goal-notes" data-goal-notes></p>
       <button class="button button--primary goal-apply" type="button" data-goal-apply disabled>Use this monthly extra</button>
     </div>
-    <p class="goal-assumptions">The calculated amount replaces the monthly extra in your plan when you click Use this monthly extra. Yearly and one-time extras stay in place. Payments scheduled after the target cannot fund an earlier payoff. Estimates use monthly interest and cent rounding; escrow, fees, and investment returns are excluded. <a href={appPath('/methodology/#payoff-target')}>How the target is calculated</a>.</p>
+    <p class="goal-assumptions">The preview keeps your plan unchanged. Use this monthly extra replaces the existing monthly extra; it is not added on top. Yearly and one-time entries stay in place, but amounts actually paid can differ because each plan stops at payoff. Restore previous inputs returns to the plan saved before your first target application or worked example. The main interest-saving headline compares your plan with no extras; these cards compare your entered plan with the target. Payments after the target cannot fund an earlier payoff. Estimates use monthly interest and cent rounding; escrow, fees, and investment returns are excluded. <a href={appPath('/methodology/#payoff-target')}>How the target is calculated</a>.</p>
   </div>
 </details>
 
@@ -37,13 +51,19 @@ import { appPath } from '../lib/paths';
   .goal-presets button:hover { background: #eef2fc; }
   .goal-output { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
   .goal-context { color: var(--ink); font-size: 13px; line-height: 1.8; }
-  .goal-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px; margin: 20px 0 17px; }
+  .goal-change { font-size: 12px; color: var(--muted); line-height: 1.8; max-width: 850px; margin-top: 10px; }
+  .goal-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0 17px; }
+  .goal-plans section { min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 20px; background: white; }
+  .goal-plans .goal-target-plan { background: #f1f4fc; }
+  .goal-plans h3 { font-size: 14px; letter-spacing: -.2px; margin-bottom: 18px; }
+  .goal-plans dl { margin: 0; }
+  .goal-plans dl > div + div { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 14px; }
   dt { font-size: 11px; color: var(--muted); }
-  dd { margin: 7px 0 0; color: var(--ink); font-size: 23px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  dd { margin: 7px 0 0; color: var(--ink); font-size: 19px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
   .goal-notes, .goal-assumptions { font-size: 11px; color: var(--muted); line-height: 1.8; max-width: 850px; }
   .goal-apply { margin-top: 18px; font-size: 12px; }
   .goal-assumptions { margin-top: 18px; }
   .goal-assumptions a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-  @media (max-width: 760px) { .goal-metrics { grid-template-columns: 1fr; gap: 17px; } .goal-metrics > div + div { border-top: 1px solid var(--line); padding-top: 14px; } }
-  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .goal-body { padding: 0 14px 18px; } dd { font-size: 25px; } }
+  @media (max-width: 600px) { .goal-plans { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .goal-body { padding: 0 14px 18px; } .goal-plans section { padding: 16px; } dd { font-size: 20px; } }
 </style>

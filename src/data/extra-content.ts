@@ -39,7 +39,12 @@ export const extraFaqs = [
   {
     q: 'How much extra do I need to pay off my mortgage in 10 years?',
     related: { href: '#extra-payoff-target', label: 'Calculate the extra for your payoff target' },
-    a: `Open Find extra for a payoff target and choose 10 years. It calculates the minimum modeled monthly extra, retaining your yearly and one-time payment inputs. For the hypothetical $350,000 balance at 6.5% with 25 years left and no other extras, the result is ${money(tenYearGoal.extraMonthly, 2)} extra per month above ${money(tenYearGoal.schedule.monthlyPayment, 2)} scheduled P&I. Review the preview, then click Use this monthly extra to replace your current monthly-extra amount.`,
+    a: `Open Find extra for a payoff target and choose 10 years. It calculates the minimum modeled monthly extra, retaining your yearly and one-time payment inputs. For the hypothetical $350,000 balance at 6.5% with 25 years left and no other extras, the result is ${money(tenYearGoal.extraMonthly, 2)} extra per month above ${money(tenYearGoal.schedule.monthlyPayment, 2)} scheduled P&I. Compare your entered plan with the target preview to see the change in regular monthly amount, payoff time and future interest. Use this monthly extra replaces the current monthly extra rather than adding to it, and Restore previous inputs returns to the saved plan.`,
+  },
+  {
+    q: 'Why can the target monthly extra be lower than the amount I already pay?',
+    related: { href: '#extra-payoff-target', label: 'Compare your current plan with the target preview' },
+    a: 'The helper finds the smallest modeled monthly extra that reaches the requested period while retaining your yearly and one-time entries. Your current plan might already finish sooner. Reducing the monthly extra can lower the recurring commitment while extending payoff and increasing future interest; the preview shows those changes before you apply. The required P&I stays in place. If the monthly amount already matches, there is nothing to apply.',
   },
   {
     q: 'What happens if I pay $200 extra on my mortgage each month?',
