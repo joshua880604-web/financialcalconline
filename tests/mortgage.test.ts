@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amortize, monthlyPayment, positionAt, refinanceSavings, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, minimumExtraMonthly } from '../src/lib/mortgage.ts';
+import { amortize, monthlyPayment, positionAt, refinanceSavings, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, minimumExtraMonthly, minimumRecastPrincipal } from '../src/lib/mortgage.ts';
 
 test('standard fixed-rate payment matches the independent annuity formula', () => {
   const rate = 0.065 / 12;
@@ -285,4 +285,75 @@ test('target payoff supports small balances and the maximum input balance', () =
     assert.equal(goal.schedule.rows.at(-1)?.balance, 0);
     if (goal.extraMonthly > 0) assert.ok(amortize({ ...loan, extraMonthly: goal.extraMonthly - 0.01 }).rows.length > 60);
   }
+});
+
+test('recast target meets the rounded required payment and one cent less fails', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  for (const target of [2200, 2000, 1800, 0.01]) {
+    const result = minimumRecastPrincipal(loan, target);
+    assert.ok(result.monthlyPayment <= target);
+    assert.equal(result.monthlyPayment, monthlyPayment(loan.balance - result.principalPayment, loan.annualRate, loan.months));
+    assert.ok(monthlyPayment(loan.balance - (result.principalPayment - 0.01), loan.annualRate, loan.months) > target);
+    assert.ok(result.remainingBalance > 0);
+  }
+  // Independently inverted rounded-payment threshold gives the same whole cents.
+  const r = 0.065 / 12;
+  const thresholdBalance = (2000 + 0.005) * (1 - Math.pow(1 + r, -300)) / r;
+  const independentPrincipal = Math.ceil((loan.balance - thresholdBalance) * 100) / 100;
+  assert.equal(minimumRecastPrincipal(loan, 2000).principalPayment, independentPrincipal);
+  assert.equal(independentPrincipal, 53793.88);
+});
+
+test('recast target returns zero when the current modeled required payment meets it', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  for (const target of [2363.23, 2500]) {
+    assert.deepEqual(minimumRecastPrincipal(loan, target), { principalPayment: 0, remainingBalance: 350000, monthlyPayment: 2363.23 });
+  }
+});
+
+test('recast target uses the contractual term even when a statement payment is present', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300, payment: 2700 };
+  assert.deepEqual(minimumRecastPrincipal(loan, 2000), minimumRecastPrincipal({ ...loan, payment: 2400 }, 2000));
+});
+
+test('zero-rate recast targets retain positive debt and rounded-payment accounting', () => {
+  const loan = { balance: 1000, annualRate: 0, months: 100 };
+  const target = minimumRecastPrincipal(loan, 5);
+  assert.equal(target.principalPayment, 499.51);
+  assert.equal(target.monthlyPayment, 5);
+  assert.equal(monthlyPayment(loan.balance - (target.principalPayment - 0.01), 0, 100), 5.01);
+  const schedule = amortize({ ...loan, balance: target.remainingBalance });
+  assert.equal(schedule.rows.at(-1)?.balance, 0);
+  assert.equal(schedule.interest, 0);
+  assert.equal(schedule.paid, 500.49);
+});
+
+test('recast target agrees with exhaustive cent enumeration at small balances', () => {
+  for (const rate of [0, 6.5, 25]) for (const months of [1, 12, 600]) for (const target of [0.01, 0.02, 0.05, 0.5]) {
+    const loan = { balance: 1, annualRate: rate, months };
+    const expected = Array.from({ length: 100 }, (_, cents) => cents).find(principal => monthlyPayment(1 - principal / 100, rate, months) <= target)!;
+    assert.equal(minimumRecastPrincipal(loan, target).principalPayment, expected / 100);
+  }
+});
+
+test('recast target handles maximum input balance, fractional years and nearly full payoff', () => {
+  for (const loan of [{ balance: 50000000, annualRate: 25, months: 600 }, { balance: 287654.32, annualRate: 5.75, months: 234 }, { balance: 1, annualRate: 25, months: 1 }]) {
+    for (const target of [0.01, 1200]) {
+      const result = minimumRecastPrincipal(loan, target);
+      assert.ok(result.monthlyPayment <= target);
+      assert.ok(result.principalPayment < loan.balance && result.remainingBalance > 0);
+      if (result.principalPayment > 0) {
+        const oneCentLess = (Math.round(result.principalPayment * 100) - 1) / 100;
+        assert.ok(monthlyPayment(loan.balance - oneCentLess, loan.annualRate, loan.months) > target);
+      }
+    }
+  }
+});
+
+test('recast target rejects invalid payments, balances, rates and terms', () => {
+  const loan = { balance: 350000, annualRate: 6.5, months: 300 };
+  for (const target of [0, -1, 0.001, 2000.001, NaN, Infinity]) assert.throws(() => minimumRecastPrincipal(loan, target), /target principal-and-interest/);
+  for (const balance of [0, -1, 1.001, NaN, Infinity, 1e15]) assert.throws(() => minimumRecastPrincipal({ ...loan, balance }, 2000));
+  for (const months of [0, 601, 1.5, NaN]) assert.throws(() => minimumRecastPrincipal({ ...loan, months }, 2000));
+  for (const annualRate of [-1, NaN, Infinity]) assert.throws(() => minimumRecastPrincipal({ ...loan, annualRate }, 2000));
 });

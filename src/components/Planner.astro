@@ -4,6 +4,7 @@ import { monthlyPayment, amortize, refinanceSavings, breakEvenMonth } from '../l
 import { money, duration, payoffDate } from '../lib/format';
 import BudgetComparison from './BudgetComparison.astro';
 import PayoffGoal from './PayoffGoal.astro';
+import RecastPaymentGoal from './RecastPaymentGoal.astro';
 interface Props { mode: 'recast' | 'extra' | 'refinance'; compact?: boolean; }
 const { mode, compact = false } = Astro.props;
 const payment = monthlyPayment(350000, 6.5, 300);
@@ -26,7 +27,7 @@ const initial = {
       {!compact && <div class="example-session" data-example-session hidden>
         <p class="loaded-example" data-example-status role="status" hidden></p>
         <button type="button" class="text-button" data-restore-inputs hidden>Restore previous inputs</button>
-        <p class="field-help" data-restore-help hidden>Restore the inputs from before your first worked example in this tab, including your comparison settings.</p>
+        <p class="field-help" data-restore-help hidden>Restore the inputs from before your first {mode === 'recast' ? 'target application or worked example' : 'worked example'} in this tab, including your comparison settings.</p>
       </div>}
       <div class="field-grid">
         <label class="field field--full">Remaining loan balance<div class="input-wrap"><span>$</span><input name="balance" type="number" min="1" max="50000000" step="0.01" value="350000" required inputmode="decimal" /></div></label>
@@ -79,6 +80,7 @@ const initial = {
     <div class="table-scroll"><table class="comparison-table"><caption class="sr-only">Your mortgage scenario comparison</caption><thead><tr><th scope="col">Your options</th><th scope="col">Monthly principal & interest</th><th scope="col">Remaining interest</th><th scope="col">Paid off in</th></tr></thead><tbody data-comparison></tbody></table></div>
     {mode === 'refinance' && <div class="horizon-detail" data-horizon></div>}
     {mode === 'extra' && <PayoffGoal />}
+    {mode === 'recast' && <RecastPaymentGoal />}
     <details class="schedule-details" id={`${mode}-schedule`}><summary>View month-by-month repayment schedule<span aria-hidden="true">+</span></summary><div class="table-scroll schedule-scroll"><table><caption class="sr-only">Alternative plan amortization</caption><thead><tr><th scope="col">Month</th><th scope="col">Payment</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead><tbody data-schedule></tbody></table></div></details>
     <BudgetComparison mode={mode} />
     <p class="calculation-note">Principal and interest only. Taxes, insurance, HOA fees, tax deductions, and investment returns are excluded. <a href={appPath('/methodology/')}>See the calculation assumptions</a>.</p>

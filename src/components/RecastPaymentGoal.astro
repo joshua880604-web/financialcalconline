@@ -1,0 +1,44 @@
+---
+import { appPath } from '../lib/paths';
+---
+<details id="recast-payment-target" class="recast-goal" data-recast-goal>
+  <summary>Find principal for my target payment<span aria-hidden="true">+</span></summary>
+  <div class="target-body">
+    <p class="target-intro">Use your balance, interest rate and remaining contractual term above. Enter the monthly principal and interest you want after a recast; the preview keeps your current plan in place until you choose to apply it.</p>
+    <form data-goal-form novalidate>
+      <label class="field target-field">Target required monthly P&amp;I<div class="input-wrap"><span>$</span><input name="targetPayment" type="number" min="0.01" max="50000000" step="0.01" value="2000" required inputmode="decimal" aria-describedby="recast-target-help" /></div></label>
+      <p id="recast-target-help" class="target-note">Exclude escrow, mortgage insurance and voluntary extra payments.</p>
+      <button class="button button--dark target-calculate" type="submit">Calculate principal needed</button>
+      <p class="form-error" data-recast-goal-error role="alert" hidden></p>
+    </form>
+    <div class="target-output" data-recast-goal-output hidden aria-live="polite" aria-atomic="true">
+      <p class="target-context" data-recast-goal-context></p>
+      <dl class="target-metrics"><div><dt>Principal reduction</dt><dd data-recast-goal-principal></dd></div><div><dt>Modeled required P&amp;I</dt><dd data-recast-goal-payment></dd></div><div><dt>Upfront cash, including fee</dt><dd data-recast-goal-cash></dd></div></dl>
+      <p class="target-note" data-recast-goal-notes></p>
+      <button class="button button--primary target-apply" type="button" data-recast-goal-apply disabled>Use this principal amount</button>
+    </div>
+    <p class="target-assumptions">This searches for the smallest whole-cent principal reduction that puts the modeled required P&amp;I at or below your target. The entered recast fee is separate from principal. A servicer may require a larger minimum or decline a recast. Existing monthly extras are retained when you apply, and affect the planned payment separately. <a href={appPath('/methodology/#recast-payment-target')}>Calculation and rounding rules</a>.</p>
+    <noscript><p class="target-note">Enable JavaScript to calculate your own target, or read the <a href="#recast-target-payment">worked target-payment examples</a>.</p></noscript>
+  </div>
+</details>
+
+<style>
+  .recast-goal { margin-top: 25px; border: 1px solid #dce4ef; border-radius: 7px; background: #fafbfd; }
+  summary { padding: 20px; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .target-body { padding: 0 20px 22px; }
+  .target-intro, .target-context { max-width: 790px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .target-intro { margin-bottom: 21px; }
+  .target-field { max-width: 360px; }
+  .target-note, .target-assumptions { font-size: 11px; color: var(--muted); line-height: 1.8; max-width: 850px; }
+  #recast-target-help { margin-top: 8px; }
+  .target-calculate, .target-apply { margin-top: 18px; font-size: 12px; min-height: 44px; }
+  .target-output { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .target-context { color: var(--ink); }
+  .target-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px; margin: 20px 0 17px; }
+  dt { font-size: 11px; color: var(--muted); }
+  dd { margin: 7px 0 0; color: var(--ink); font-size: 23px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .target-assumptions { margin-top: 18px; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 760px) { .target-metrics { grid-template-columns: 1fr; gap: 17px; } .target-metrics > div + div { border-top: 1px solid var(--line); padding-top: 14px; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .target-body { padding: 0 14px 18px; } dd { font-size: 25px; } }
+</style>

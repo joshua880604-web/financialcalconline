@@ -1,4 +1,4 @@
-type CalculatorEvent = 'calculator_start' | 'calculation_complete' | 'example_load' | 'payoff_goal_apply' | 'csv_download';
+type CalculatorEvent = 'calculator_start' | 'calculation_complete' | 'example_load' | 'payoff_goal_apply' | 'recast_goal_apply' | 'csv_download';
 type DownloadType = 'schedule' | 'cash_budget';
 
 declare global {

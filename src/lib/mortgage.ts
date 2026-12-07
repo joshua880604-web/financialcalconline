@@ -41,6 +41,34 @@ export function monthlyPayment(balance: number, annualRate: number, months: numb
   return Math.max(cents(cents(balance * rate) + 0.01), payment);
 }
 
+export interface RecastPaymentTarget {
+  principalPayment: number;
+  remainingBalance: number;
+  monthlyPayment: number;
+}
+
+// Search whole-cent principal reductions using the same rounded payment as the
+// main recast calculator. Keep a positive balance: a full payoff is not a recast.
+export function minimumRecastPrincipal(loan: Pick<Loan, 'balance' | 'annualRate' | 'months'>, targetPayment: number): RecastPaymentTarget {
+  const currentPayment = monthlyPayment(loan.balance, loan.annualRate, loan.months);
+  if (loan.balance <= 0 || cents(loan.balance) !== loan.balance || !Number.isSafeInteger(Math.round(loan.balance * 100))) {
+    throw new Error('Enter a positive loan balance in whole cents within the supported range.');
+  }
+  if (!Number.isFinite(targetPayment) || targetPayment < 0.01 || cents(targetPayment) !== targetPayment) {
+    throw new Error('Enter a target principal-and-interest payment of at least $0.01, in whole cents.');
+  }
+  if (currentPayment <= targetPayment) return { principalPayment: 0, remainingBalance: loan.balance, monthlyPayment: currentPayment };
+  const paymentFor = (principalCents: number) => monthlyPayment(loan.balance - principalCents / 100, loan.annualRate, loan.months);
+  let lower = 0;
+  let upper = Math.round(loan.balance * 100) - 1;
+  while (lower < upper) {
+    const middle = Math.floor((lower + upper) / 2);
+    if (paymentFor(middle) <= targetPayment) upper = middle;
+    else lower = middle + 1;
+  }
+  return { principalPayment: lower / 100, remainingBalance: cents(loan.balance - lower / 100), monthlyPayment: paymentFor(lower) };
+}
+
 export function amortize(loan: Loan): Schedule {
   const standardPayment = monthlyPayment(loan.balance, loan.annualRate, loan.months);
   const scheduledPayment = loan.payment ?? standardPayment;

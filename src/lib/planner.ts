@@ -1,5 +1,5 @@
-import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, minimumExtraMonthly, positionAt, refinanceSavings } from './mortgage';
-import type { CashBudgetScenario, Loan, PayoffGoal, Schedule } from './mortgage';
+import { amortize, breakEvenMonth, cashFlowBreakEvenMonth, compareCashBudget, minimumExtraMonthly, minimumRecastPrincipal, positionAt, refinanceSavings } from './mortgage';
+import type { CashBudgetScenario, Loan, PayoffGoal, RecastPaymentTarget, Schedule } from './mortgage';
 import { duration, money, payoffDate } from './format';
 import { mortgageExampleInputs } from '../data/mortgage-examples';
 import { trackCalculatorEvent } from './analytics';
@@ -88,8 +88,8 @@ function mountPlanner(root: HTMLElement) {
   const budgetForm = root.querySelector<HTMLFormElement>('[data-budget-form]');
   const budgetDetails = root.querySelector<HTMLDetailsElement>('[data-budget-comparison]');
   const goalForm = root.querySelector<HTMLFormElement>('[data-goal-form]');
-  const goalDetails = root.querySelector<HTMLDetailsElement>('[data-payoff-goal]');
-  const goalRequested = window.location.hash === '#extra-payoff-target';
+  const goalDetails = root.querySelector<HTMLDetailsElement>('[data-payoff-goal], [data-recast-goal]');
+  const goalRequested = !!goalDetails && window.location.hash === `#${goalDetails.id}`;
   const statementDetails = root.querySelector<HTMLDetailsElement>('[data-statement]')!;
   const scheduleDetails = root.querySelector<HTMLDetailsElement>('.schedule-details');
   const scheduleTable = root.querySelector<HTMLElement>('[data-schedule]');
@@ -100,6 +100,7 @@ function mountPlanner(root: HTMLElement) {
   let series: ChartSeries[] = [];
   let budgetScenarios: CashBudgetScenario[] = [];
   let goal: PayoffGoal | null = null;
+  let recastGoal: RecastPaymentTarget | null = null;
   let pendingSchedule: Schedule | null = null;
   let displayedSchedule: Schedule | null = null;
   let calculatorStarted = false;
@@ -243,8 +244,46 @@ function mountPlanner(root: HTMLElement) {
     saveInputs();
   }
 
+  function renderRecastGoal() {
+    const error = root.querySelector<HTMLElement>('[data-recast-goal-error]')!;
+    const output = root.querySelector<HTMLElement>('[data-recast-goal-output]')!;
+    const apply = root.querySelector<HTMLButtonElement>('[data-recast-goal-apply]')!;
+    try {
+      // The existing principal payment is being replaced, so it need not be valid.
+      if (['balance', 'rate', 'years', 'payment', 'fees', 'recastExtra'].some(name => !(field(name) as HTMLInputElement).checkValidity())) {
+        throw new Error('Check your current balance, rate, contractual term, statement payment, fee and monthly extra above.');
+      }
+      if (!goalForm!.checkValidity()) throw new Error('Enter a target monthly P&I between $0.01 and $50,000,000, with no more than two decimal places.');
+      const loan = currentLoan();
+      amortize(loan); // Validate any statement payment without using it as the target.
+      recastGoal = minimumRecastPrincipal(loan, value('targetPayment'));
+      const principal = recastGoal.principalPayment;
+      const fee = principal > 0 ? value('fees') : 0;
+      set('recast-goal-principal', money(principal, 2));
+      set('recast-goal-payment', `${money(recastGoal.monthlyPayment, 2)}/mo`);
+      set('recast-goal-cash', money(principal + fee, 2));
+      set('recast-goal-context', principal > 0
+        ? `Using ${money(loan.balance, 2)} at ${loan.annualRate}% with ${duration(loan.months)} remaining, this principal reduction puts modeled required P&I at or below ${money(value('targetPayment'), 2)} per month.`
+        : `The modeled payment for your current balance, rate and contractual term is already at or below ${money(value('targetPayment'), 2)}. No principal reduction or recast fee is needed to meet this model target; your plan has not changed.`);
+      set('recast-goal-notes', principal > 0
+        ? `${money(recastGoal.remainingBalance, 2)} remaining principal after the reduction. The entered ${money(fee, 2)} fee is paid separately. ${value('recastExtra') ? `Your ${money(value('recastExtra'), 2)} monthly extra stays in place, making the planned payment ${money(recastGoal.monthlyPayment + value('recastExtra'), 2)}.` : 'No voluntary monthly extra is included.'} The fixed worked examples use the inverse formula and can differ slightly because this helper searches rounded payments.`
+        : 'This compares P&I recalculated from the remaining contractual term. If your statement payment differs, confirm the actual required amount with your servicer. An unchanged model target does not approve a change to your bill.');
+      output.hidden = false;
+      error.hidden = true;
+      apply.disabled = principal === 0;
+    } catch (caught) {
+      recastGoal = null;
+      error.textContent = caught instanceof Error ? caught.message : 'Check the payment target and try again.';
+      error.hidden = false;
+      output.hidden = true;
+      apply.disabled = true;
+    }
+    saveInputs();
+  }
+
   function renderGoal() {
     if (!goalForm || !goalDetails?.open) return;
+    if (mode === 'recast') { renderRecastGoal(); return; }
     const error = root.querySelector<HTMLElement>('[data-goal-error]')!;
     const output = root.querySelector<HTMLElement>('[data-goal-output]')!;
     const apply = root.querySelector<HTMLButtonElement>('[data-goal-apply]')!;
@@ -532,9 +571,30 @@ function mountPlanner(root: HTMLElement) {
     field('goalMonths')!.value = '0';
     renderGoal();
   }));
-  document.querySelectorAll<HTMLAnchorElement>('a[href="#extra-payoff-target"]').forEach(link => link.addEventListener('click', () => {
-    if (goalDetails) { goalDetails.open = true; renderGoal(); }
+  function openRequestedGoal() {
+    if (goalDetails && window.location.hash === `#${goalDetails.id}`) { goalDetails.open = true; renderGoal(); }
+  }
+  window.addEventListener('hashchange', openRequestedGoal);
+  if (goalDetails) document.querySelectorAll<HTMLAnchorElement>(`a[href="#${goalDetails.id}"]`).forEach(link => link.addEventListener('click', () => {
+    goalDetails.open = true; renderGoal();
   }));
+  root.querySelector('[data-recast-goal-apply]')?.addEventListener('click', () => {
+    renderGoal();
+    if (!recastGoal || recastGoal.principalPayment === 0) return;
+    clearCalculationEvent();
+    rememberPreviousInputs();
+    startCalculator();
+    field('lump')!.value = recastGoal.principalPayment.toFixed(2);
+    markUserNumbers();
+    render();
+    updateExamplePanel('Target principal applied. Restore previous inputs returns to your saved plan.');
+    if (!root.classList.contains('planner--invalid')) trackCalculatorEvent('recast_goal_apply', mode, compact);
+    recordCalculation();
+    const result = root.querySelector<HTMLElement>('.results')!;
+    result.tabIndex = -1;
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
   root.querySelector('[data-goal-apply]')?.addEventListener('click', () => {
     renderGoal();
     if (!goal) return;
@@ -572,7 +632,7 @@ function mountPlanner(root: HTMLElement) {
   new ResizeObserver(() => drawChart(canvas, series)).observe(canvas.parentElement!);
   document.fonts.ready.then(() => {
     drawChart(canvas, series);
-    if (goalRequested && window.location.hash === '#extra-payoff-target') goalDetails?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (goalRequested && goalDetails && window.location.hash === `#${goalDetails.id}`) goalDetails.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   render();
   updateExamplePanel();
