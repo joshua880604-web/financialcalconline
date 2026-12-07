@@ -1,4 +1,4 @@
-import { compareRefinanceOffers, netTransactionCosts } from './refinance-offers';
+import { compareRefinanceOffers, netTransactionCosts, refinanceOfferTimeline } from './refinance-offers';
 import type { OfferComparison, RefinanceOffer } from './refinance-offers';
 import type { Loan } from './mortgage';
 import { duration, money } from './format';
@@ -21,6 +21,8 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
   const output = root.querySelector<HTMLElement>('[data-offers-output]')!;
   const error = root.querySelector<HTMLElement>('[data-offers-error]')!;
   const copyStatus = root.querySelector<HTMLElement>('[data-offers-copy-status]')!;
+  const timeline = root.querySelector<HTMLDetailsElement>('[data-offers-timeline]')!;
+  const timelineRows = root.querySelector<HTMLElement>('[data-offers-timeline-rows]')!;
   const actions = root.querySelectorAll<HTMLButtonElement>('[data-offer-apply], [data-offers-download]');
   let comparison: OfferComparison | null = null;
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
@@ -71,6 +73,13 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
         ['Cash-flow break-even vs current', positions.map(p => p.id === 'current' ? '—' : breakLabel(p.cashBreakEven))],
       ];
       root.querySelector('[data-offers-rows]')!.innerHTML = rows.map(([label, values, total]) => `<tr${total ? ' data-offers-total' : ''}><th scope="row">${label}</th>${values.map(value => `<td>${value}</td>`).join('')}</tr>`).join('');
+      const optionNames = { current: 'Current loan', a: 'Offer A', b: 'Offer B' };
+      timelineRows.innerHTML = refinanceOfferTimeline(comparison).map(point => {
+        const selected = point.months === comparison!.holdingMonths;
+        const periodLabel = duration(point.months);
+        const lowestLabel = `${point.lowestCostIds.length > 1 ? 'Tie: ' : ''}${point.lowestCostIds.map(id => optionNames[id]).join(' + ')}`;
+        return `<tr data-offers-timeline-month="${point.months}" data-selected="${selected}"><th scope="row" tabindex="-1">${periodLabel}${selected ? '<small>Selected holding period</small>' : ''}</th>${point.costs.map(option => `<td>${money(option.totalCost, 2)}</td>`).join('')}<td>${lowestLabel}</td><td><button type="button" data-offers-horizon="${point.months}"${selected ? ' disabled' : ''}>${selected ? 'Selected' : `Use ${periodLabel}`}</button></td></tr>`;
+      }).join('');
       set('offers-cost-cross', breakLabel(comparison.pairCostBreakEven)); set('offers-cash-cross', breakLabel(comparison.pairCashBreakEven));
       error.hidden = true; output.hidden = false; actions.forEach(button => { button.disabled = false; });
     } catch (caught) { fail(caught); }
@@ -81,6 +90,15 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
   form.addEventListener('input', () => { copyStatus.hidden = true; render(); });
   form.addEventListener('submit', event => { event.preventDefault(); render(); recordCompare(); });
   root.querySelectorAll<HTMLButtonElement>('[data-offers-years]').forEach(button => button.addEventListener('click', () => { hooks.changeHoldingYears(Number(button.dataset.offersYears)); render(); recordCompare(); }));
+  timelineRows.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-offers-horizon]') : null;
+    if (!button || !comparison || button.disabled) return;
+    const months = Number(button.dataset.offersHorizon);
+    hooks.changeHoldingYears(months / 12); render(); recordCompare();
+    const destination = timelineRows.querySelector<HTMLElement>(`[data-offers-timeline-month="${months}"] th`);
+    destination?.focus({ preventScroll: true });
+    destination?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-offer-copy]').forEach(button => button.addEventListener('click', () => {
     try {
       const id = button.dataset.offerCopy as 'a' | 'b'; const offer = hooks.mainOffer();
@@ -106,9 +124,10 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
     const link = document.createElement('a'); link.href = url; link.download = 'financial-calc-refinance-offer-comparison.csv'; link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     trackCalculatorEvent('csv_download', 'refinance', false, 'offer_comparison');
   });
-  const openRequested = () => { if (window.location.hash === `#${details.id}`) { details.open = true; render(); } };
-  document.querySelectorAll<HTMLAnchorElement>(`a[href="#${details.id}"]`).forEach(link => link.addEventListener('click', () => { details.open = true; render(); }));
+  const requestedPanel = () => window.location.hash === `#${timeline.id}` ? timeline : window.location.hash === `#${details.id}` ? details : null;
+  const openRequested = () => { const panel = requestedPanel(); if (panel) { details.open = true; panel.open = true; render(); } };
+  document.querySelectorAll<HTMLAnchorElement>(`a[href="#${details.id}"], a[href="#${timeline.id}"]`).forEach(link => link.addEventListener('click', () => { details.open = true; if (link.hash === `#${timeline.id}`) timeline.open = true; render(); }));
   window.addEventListener('hashchange', openRequested);
-  if (window.location.hash === `#${details.id}`) document.fonts.ready.then(() => { openRequested(); details.scrollIntoView({ block: 'start', behavior: 'instant' }); });
+  if (requestedPanel()) document.fonts.ready.then(() => { openRequested(); requestedPanel()?.scrollIntoView({ block: 'start', behavior: 'instant' }); });
   return { render };
 }

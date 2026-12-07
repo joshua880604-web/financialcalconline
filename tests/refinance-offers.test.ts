@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareRefinanceOffers, netTransactionCosts } from '../src/lib/refinance-offers.ts';
+import { compareRefinanceOffers, netTransactionCosts, refinanceOfferTimeline } from '../src/lib/refinance-offers.ts';
 import { amortize, positionAt } from '../src/lib/mortgage.ts';
 
 const loan = { balance: 350000, annualRate: 6.5, months: 300 };
@@ -114,4 +114,66 @@ test('invalid costs, fee choices, holding dates and loan inputs fail explicitly'
   assert.throws(() => compareRefinanceOffers(loan, { ...a, annualRate: -1 }, b, 60));
   assert.throws(() => compareRefinanceOffers(loan, { ...a, months: 601 }, b, 60));
   assert.throws(() => compareRefinanceOffers({ ...loan, payment: 1 }, a, b, 60), /reduce the balance/);
+});
+
+test('holding-period snapshots retain custom dates and show the current loan and changing offer costs', () => {
+  const comparison = compareRefinanceOffers(loan, a, b, 87);
+  const timeline = refinanceOfferTimeline(comparison);
+  assert.deepEqual(timeline.map(row => row.months), [12, 36, 60, 87, 120]);
+  assert.deepEqual(timeline[0].lowestCostIds, ['current']);
+  assert.deepEqual(timeline[1].costs.map(cost => cost.totalCost), [416552.57, 413090.96, 412201.25]);
+  assert.deepEqual(timeline[1].lowestCostIds, ['b']);
+  assert.deepEqual(timeline[2].costs.map(cost => cost.totalCost), [458761.02, 448408.70, 449232.08]);
+  assert.deepEqual(timeline[2].lowestCostIds, ['a']);
+  assert.deepEqual(timeline[3].costs.map(cost => cost.totalCost), [comparison.current.totalCost, comparison.a.totalCost, comparison.b.totalCost]);
+  const checkpoints = [120, 36, 12, 36, 87];
+  assert.deepEqual(refinanceOfferTimeline(comparison, checkpoints).map(row => row.months), [12, 36, 87, 120]);
+  assert.deepEqual(checkpoints, [120, 36, 12, 36, 87]);
+});
+
+test('timeline fees are counted once for financed and cash-paid quotes, before and after payoff', () => {
+  const zero = { balance: 100000, annualRate: 0, months: 120 };
+  const quote = { annualRate: 0, months: 240, charges: 3000, credit: 1000, financeFees: false };
+  const timeline = refinanceOfferTimeline(compareRefinanceOffers(zero, quote, { ...quote, months: 360, financeFees: true }, 600));
+  for (const row of timeline) {
+    assert.deepEqual(row.costs.map(cost => cost.totalCost), [100000, 102000, 102000]);
+    assert.deepEqual(row.lowestCostIds, ['current']);
+  }
+});
+
+test('zero-cost zero-rate loans with different payoff dates tie at every exit date', () => {
+  const quote = { annualRate: 0, months: 120, charges: 0, credit: 0, financeFees: false };
+  const timeline = refinanceOfferTimeline(compareRefinanceOffers({ balance: 1000, annualRate: 0, months: 12 }, quote, { ...quote, months: 360 }, 1), [1, 12, 360, 600]);
+  assert.ok(timeline.every(row => row.costs.every(cost => cost.totalCost === 1000)));
+  assert.ok(timeline.every(row => row.lowestCostIds.join(',') === 'current,a,b'));
+});
+
+test('a first break-even can be followed by a later reversal with different new terms', () => {
+  const long = { annualRate: 3, months: 360, charges: 0, credit: 0, financeFees: false };
+  const short = { ...long, annualRate: 5, months: 120 };
+  const comparison = compareRefinanceOffers({ balance: 100000, annualRate: 6, months: 360 }, long, short, 12);
+  assert.equal(comparison.pairCostBreakEven, 0);
+  const timeline = refinanceOfferTimeline(comparison, [12, 120, 360, 600]);
+  assert.ok(timeline[0].costs[1].totalCost < timeline[0].costs[2].totalCost);
+  assert.ok(timeline.at(-1)!.costs[1].totalCost > timeline.at(-1)!.costs[2].totalCost);
+  assert.deepEqual(timeline.at(-1)!.lowestCostIds, ['b']);
+});
+
+test('timeline matches selected-date costs for statement payments and every fee-financing combination', () => {
+  const current = { balance: 298765.43, annualRate: 6.75, months: 600, payment: 2050 };
+  for (const financeA of [false, true]) for (const financeB of [false, true]) {
+    const aa = { ...a, months: 240, financeFees: financeA };
+    const bb = { ...b, months: 180, financeFees: financeB };
+    const original = compareRefinanceOffers(current, aa, bb, 87);
+    for (const point of refinanceOfferTimeline(original, [1, 87, 300, 600])) {
+      const independentDate = compareRefinanceOffers(current, aa, bb, point.months);
+      assert.deepEqual(point.costs.map(cost => cost.totalCost), [independentDate.current.totalCost, independentDate.a.totalCost, independentDate.b.totalCost]);
+    }
+  }
+});
+
+test('timeline rejects invalid checkpoints and keeps a selected-only custom period', () => {
+  const comparison = compareRefinanceOffers(loan, a, b, 87);
+  for (const month of [0, 601, 1.5, NaN, Infinity]) assert.throws(() => refinanceOfferTimeline(comparison, [month]), /checkpoints/);
+  assert.deepEqual(refinanceOfferTimeline(comparison, []).map(row => row.months), [87]);
 });

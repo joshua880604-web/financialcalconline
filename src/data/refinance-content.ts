@@ -20,7 +20,7 @@ export const refinanceFaqs = [
   {
     q: 'How can I compare two refinance offers?',
     related: { href: '#refinance-offer-comparison', label: 'Compare two offers on your holding date' },
-    a: 'Use the same current mortgage and holding period, with each offer’s actual rate, new term, transaction charges, applicable lender credit and financing choice. Compare upfront cash, payments made and remaining principal at that date. The table also compares each offer with keeping your current loan. Previewing leaves the main offer unchanged; Apply copies one offer into the main calculation, and Restore previous inputs returns to the saved plan.',
+    a: 'Use the same current mortgage and holding period, with each offer’s actual rate, new term, transaction charges, applicable lender credit and financing choice. Compare upfront cash, payments made and remaining principal at that date. If your exit date is uncertain, Compare holding periods shows the same quotes and current loan after 1, 3, 5 and 10 years plus your chosen period. Use a row to inspect and export that date. Apply copies one offer into the main calculation, and Restore previous inputs returns to the saved plan.',
     source: 'points',
   },
   {
@@ -47,7 +47,7 @@ export const refinanceFaqs = [
   },
   {
     q: 'Is refinancing worth it if I plan to move in three years?',
-    related: { href: '#refinance-example-holding', label: 'Compare three-, five-, and ten-year holding periods' },
+    related: { href: '#refinance-offer-timeline', label: 'Compare your own quotes at several holding dates' },
     a: `Use three years as the holding period and include the actual rate, new term, and transaction costs. The hypothetical 6% offer in our holding-period example has a ${money(Math.abs(holding3.savings), 2)} additional nominal cost after three years and ${money(holding5.savings, 2)} savings after five years. Different quotes can produce different outcomes.`,
   },
   {

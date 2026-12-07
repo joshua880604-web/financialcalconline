@@ -63,3 +63,20 @@ export function compareRefinanceOffers(loan: Loan, offerA: RefinanceOffer, offer
 }
 
 export type OfferComparison = ReturnType<typeof compareRefinanceOffers>;
+
+// Reuse the exact schedules and fee treatment from the selected-date comparison.
+// The selected date is retained alongside fixed checkpoints, including custom months.
+export function refinanceOfferTimeline(comparison: OfferComparison, checkpoints: number[] = [12, 36, 60, 120]) {
+  const periods = [...new Set([...checkpoints, comparison.holdingMonths])].sort((a, b) => a - b);
+  if (periods.some(month => !Number.isInteger(month) || month < 1 || month > 600)) {
+    throw new Error('Choose timeline checkpoints of 1 to 600 whole months.');
+  }
+  return periods.map(months => {
+    const costs = [comparison.current, comparison.a, comparison.b].map(option => {
+      const position = positionAt(option.schedule, months);
+      return { id: option.id, totalCost: cents(option.upfrontFees + position.paid + position.balance) };
+    });
+    const lowest = Math.min(...costs.map(option => option.totalCost));
+    return { months, costs, lowestCostIds: costs.filter(option => option.totalCost === lowest).map(option => option.id) };
+  });
+}

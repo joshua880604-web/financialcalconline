@@ -32,6 +32,13 @@ const cards = [{ id: 'a', label: 'Offer A', offer: refinanceOfferExamples.points
       <p class="offers-current" data-offers-current></p>
       <p class="offers-scroll-note">Scroll across the table to compare every amount.</p>
       <div class="table-scroll offers-table" role="region" aria-label="Current mortgage and two refinance offers at the same holding date" tabindex="0"><table><caption class="sr-only">Holding-date costs include upfront transaction fees, loan payments made and remaining principal</caption><thead><tr><th scope="col">Measure</th><th scope="col">Keep current loan</th><th scope="col">Offer A</th><th scope="col">Offer B</th></tr></thead><tbody data-offers-rows></tbody></table></div>
+      <details id="refinance-offer-timeline" class="offers-timeline" data-offers-timeline>
+        <summary>What if I keep the loan for a different period?<span aria-hidden="true">+</span></summary>
+        <p class="offers-help">Compare the same quotes after 1, 3, 5 and 10 years, plus your selected period. Each row includes upfront transaction costs, payments made and principal still owed. Keeping the current loan is included, so the lower-cost new quote is also checked against doing nothing.</p>
+        <p class="offers-scroll-note">Scroll across to compare the three costs and the lowest-cost option.</p>
+        <div class="table-scroll timeline-table" role="region" aria-label="Refinance costs at different holding periods" tabindex="0"><table><caption class="sr-only">Nominal cost at each holding date: upfront fees plus payments made plus remaining debt</caption><thead><tr><th scope="col">Keep loan for</th><th scope="col">Current loan</th><th scope="col">Offer A</th><th scope="col">Offer B</th><th scope="col">Lowest modeled cost</th><th scope="col">Inspect this date</th></tr></thead><tbody data-offers-timeline-rows></tbody></table></div>
+        <p class="offers-help">Use a period to update the main holding-date results and comparison CSV. The quote inputs stay in place. Each row is a separate exit date using the same fixed-rate schedules; payments stop at payoff. Different loan terms can change the lowest-cost option again later. Retained cash earns 0%; taxes, insurance, investment returns and future rate changes are excluded.</p>
+      </details>
       <details class="offers-crossings"><summary>When does A first catch up with B?<span aria-hidden="true">+</span></summary><dl><div><dt>First cost break-even, A versus B</dt><dd data-offers-cost-cross></dd></div><div><dt>First cash-flow break-even, A versus B</dt><dd data-offers-cash-cross></dd></div></dl><p class="offers-help">These dates compare A with B. The table’s other break-even dates compare each offer with keeping the current loan. Zero means the starting-cost and first-payment comparison already meets that test. A first crossing does not guarantee savings at every later date; use your holding-date totals.</p></details>
       <div class="offers-actions"><button type="button" class="button button--primary" data-offer-apply="a" disabled>Apply Offer A</button><button type="button" class="button button--outline" data-offer-apply="b" disabled>Apply Offer B</button><button type="button" class="button button--outline" data-offers-download disabled>Download comparison CSV</button></div>
       <p class="offers-help">Apply updates the main offer’s rate, new term, net transaction costs and financing choice. Your current mortgage and separate cash-budget settings stay in place. Restore previous inputs returns to the plan saved before your first offer application or worked example. After applying, inspect or download its monthly schedule above.</p>
@@ -77,11 +84,30 @@ const cards = [{ id: 'a', label: 'Offer A', offer: refinanceOfferExamples.points
   .offers-crossings dt { font-size: 11px; color: var(--muted); }
   .offers-crossings dd { margin: 7px 0 0; font-size: 16px; color: var(--ink); }
   .offers-crossings p { margin-bottom: 18px; }
+  .offers-timeline { margin-top: 18px; border: 1px solid var(--line); border-radius: 5px; background: white; }
+  .offers-timeline summary { font-size: 13px; padding: 17px; color: var(--blue); }
+  .offers-timeline > p { margin: 0 17px 15px; }
+  .timeline-table { margin: 0 17px 17px; border: 1px solid var(--line); border-radius: 4px; }
+  .timeline-table table { min-width: 850px; table-layout: auto; }
+  .timeline-table thead th:first-child { width: 120px; }
+  .timeline-table :global(th[scope="row"]) { white-space: normal; min-width: 120px; }
+  .timeline-table :global(small) { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 400; }
+  .timeline-table :global(tr[data-selected="true"] > *) { background: #eef2fc; }
+  .timeline-table :global(button) { min-height: 44px; padding: 9px; border: 1px solid var(--line); border-radius: 4px; color: var(--blue); background: white; font-size: 11px; white-space: nowrap; }
+  .timeline-table :global(button:disabled) { color: var(--muted); background: #f8fafc; cursor: default; }
   .offers-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 16px; }
   .offers-actions .button { font-size: 12px; min-height: 44px; }
   .offers-assumptions { margin-top: 18px; }
   .offers-scroll-note { display: none; margin-top: 18px; color: var(--muted); font-size: 11px; }
   @media (max-width: 1000px) { .offers-scroll-note { display: block; } thead th:first-child { width: 120px; } :global(.offers-table tr > :first-child) { position: sticky; left: 0; width: 120px; min-width: 120px; max-width: 120px; white-space: normal; background: white; box-shadow: 1px 0 var(--line); } :global(.offers-table tr[data-offers-total] > :first-child) { background: #eef2fc; } }
   @media (max-width: 760px) { .offers-cards { grid-template-columns: 1fr; } }
-  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .offers-body { padding: 0 14px 18px; } fieldset { padding: 13px; } }
+  @media (max-width: 1000px) { .timeline-table :global(tr > :first-child) { position: sticky; left: 0; z-index: 1; width: 120px; min-width: 120px; max-width: 120px; background: white; box-shadow: 1px 0 var(--line); } .timeline-table :global(tr[data-selected="true"] > :first-child) { background: #eef2fc; } }
+  @media (max-width: 480px) {
+    summary { padding: 16px; font-size: 13px; } .offers-body { padding: 0 14px 18px; } fieldset { padding: 13px; }
+    .offers-timeline { border-inline: 0; border-radius: 0; }
+    .offers-timeline summary { padding-inline: 0; }
+    .offers-timeline > p { margin-inline: 0; }
+    .timeline-table { margin-inline: 0; }
+    .timeline-table thead th:first-child, .timeline-table :global(tr > :first-child) { width: 100px; min-width: 100px; max-width: 100px; }
+  }
 </style>
