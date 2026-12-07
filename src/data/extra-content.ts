@@ -34,7 +34,7 @@ export const extraFaqs = [
   {
     q: 'How do I read an amortization schedule with extra payments?',
     related: { href: '#extra-amortization', label: 'Follow the worked amortization table' },
-    a: 'Each row shows a payment month. Payment includes scheduled principal and interest plus any extras due that month. Interest is the charge for that month, principal is the payment minus interest, and balance is the principal still owed after the payment. The final payment is capped at the amount needed to finish the loan. The worked schedule example explains months 1, 12, and the final month; load that example to compare it with the full table and CSV.',
+    a: 'Each row shows a payment month. Payment includes scheduled principal and interest plus extras used that month. Principal is payment minus interest, and balance is the principal still owed after payment. Extra principal included identifies the part funded by extras; it is already in payment and principal, so do not add it again. The last payment is capped. The worked example explains months 1, 12 and the final month; the full table and CSV use the same columns.',
   },
   {
     q: 'How much extra do I need to pay off my mortgage in 10 years?',
@@ -71,7 +71,8 @@ export const extraFaqs = [
   },
   {
     q: 'Can I choose the month for a one-time extra payment?',
-    a: 'Yes. Month 1 is the next scheduled payment. The chosen lump sum is added in that month after its monthly interest is calculated. An annual extra also starts in its selected month and then repeats every 12 months. Amounts combine when their months coincide, and the last payment is capped at the remaining balance plus that month’s interest.',
+    related: { href: '#extra-payment-funding', label: 'Check cash timing and the extra principal used' },
+    a: 'Yes. Month 1 is the next scheduled payment. The lump sum is added in its selected month after monthly interest is calculated. Annual extras start in the selected month and repeat every 12 months. Extras combine when their months coincide. The final payment is capped, so an entered extra may be used only partly or not at all; amounts scheduled after payoff are not used. Cash timing shows the first 12 payment months’ total, the largest payment and its first occurrence, and the extra principal included through payoff.',
   },
   {
     q: 'Could my lender charge a prepayment penalty?',

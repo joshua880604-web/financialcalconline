@@ -48,7 +48,7 @@ const sections: [string, string][] = [
   ['calculator-comparison', 'Compare tools'], [`${tool.mode}-faq`, 'FAQs'], [`${tool.mode}-sources`, 'Sources & checks'],
 ];
 if (tool.mode === 'extra') {
-  sections.splice(1, 0, ['extra-payoff-target', 'Payoff target']);
+  sections.splice(1, 0, ['extra-payment-funding', 'Cash timing'], ['extra-payoff-target', 'Payoff target']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples'), 0, ['extra-amortization', 'Read the amortization table']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples') + 1, 0, ['extra-one-payment-year', 'One extra payment a year']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-servicer'), 0, ['extra-biweekly-timing', 'Monthly vs. biweekly']);

@@ -14,6 +14,7 @@ export interface PaymentRow {
   month: number;
   payment: number;
   principal: number;
+  extraPrincipal: number;
   interest: number;
   balance: number;
   paid: number;
@@ -100,10 +101,13 @@ export function amortize(loan: Loan): Schedule {
       throw new Error('The monthly principal-and-interest payment must cover interest and reduce the balance.');
     }
     const principal = cents(payment - interest);
+    // Trace only extra principal used in this payment. Do not count unused
+    // planned extras, interest funded by extras, or a final rounding adjustment.
+    const extraPrincipal = Math.min(cents(extra + additional + annualPayment), principal, Math.max(0, cents(payment - Math.max(scheduledPayment, interest))));
     balance = Math.max(0, cents(balance - principal));
     paid = cents(paid + payment);
     totalInterest = cents(totalInterest + interest);
-    rows.push({ month, payment, principal, interest, balance, paid });
+    rows.push({ month, payment, principal, extraPrincipal, interest, balance, paid });
   }
   if (balance > 0) throw new Error('This payment would take more than 50 years to repay the loan. Increase the payment.');
   return { initialBalance: loan.balance, monthlyPayment: scheduledPayment, rows, interest: totalInterest, paid };

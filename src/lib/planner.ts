@@ -5,6 +5,7 @@ import { mortgageExampleInputs } from '../data/mortgage-examples';
 import { trackCalculatorEvent } from './analytics';
 import { mountRefinanceOffers } from './refinance-offer-ui';
 import { netTransactionCosts } from './refinance-offers';
+import { paymentFunding } from './payment-funding';
 
 interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
@@ -98,6 +99,7 @@ function mountPlanner(root: HTMLElement) {
   const statementDetails = root.querySelector<HTMLDetailsElement>('[data-statement]')!;
   const scheduleDetails = root.querySelector<HTMLDetailsElement>('.schedule-details');
   const scheduleTable = root.querySelector<HTMLElement>('[data-schedule]');
+  const fundingDetails = root.querySelector<HTMLDetailsElement>('[data-payment-funding]');
   const canvas = root.querySelector<HTMLCanvasElement>('[data-chart]')!;
   const mode = root.dataset.mode!;
   const compact = root.dataset.compact === 'true';
@@ -340,6 +342,24 @@ function mountPlanner(root: HTMLElement) {
     saveInputs();
   }
 
+  function renderFunding() {
+    if (!fundingDetails) return;
+    const output = fundingDetails.querySelector<HTMLElement>('[data-funding-output]')!;
+    const error = fundingDetails.querySelector<HTMLElement>('[data-funding-error]')!;
+    const valid = !!pendingSchedule && !root.classList.contains('planner--invalid');
+    output.hidden = !valid;
+    error.hidden = valid;
+    if (!valid || !pendingSchedule) return;
+    const funding = paymentFunding(pendingSchedule);
+    const setFunding = (key: string, text: string) => { fundingDetails.querySelector<HTMLElement>(`[data-funding-${key}]`)!.textContent = text; };
+    setFunding('period', funding.paymentMonths < 12 ? `Through payoff in ${funding.paymentMonths} payment ${funding.paymentMonths === 1 ? 'month' : 'months'}` : 'First 12 payment months');
+    setFunding('payments', money(funding.payments, 2));
+    setFunding('extra', money(funding.extraPrincipal, 2));
+    setFunding('largest', money(funding.largestPayment, 2));
+    setFunding('peak-month', `First occurs in month ${funding.largestMonth}.`);
+    setFunding('through-payoff', money(funding.extraThroughPayoff, 2));
+  }
+
   function renderSchedule() {
     if (!scheduleTable) return;
     if (!scheduleDetails?.open || !pendingSchedule || root.classList.contains('planner--invalid')) {
@@ -348,7 +368,7 @@ function mountPlanner(root: HTMLElement) {
       return;
     }
     if (displayedSchedule === pendingSchedule) return;
-    scheduleTable.innerHTML = pendingSchedule.rows.map(row => `<tr><th scope="row">${row.month}</th><td>${money(row.payment, 2)}</td><td>${money(row.principal, 2)}</td><td>${money(row.interest, 2)}</td><td>${money(row.balance, 2)}</td></tr>`).join('');
+    scheduleTable.innerHTML = pendingSchedule.rows.map(row => `<tr><th scope="row">${row.month}</th><td>${money(row.payment, 2)}</td><td>${money(row.principal, 2)}</td><td>${money(row.interest, 2)}</td><td>${money(row.balance, 2)}</td>${mode === 'extra' ? `<td>${money(row.extraPrincipal, 2)}</td>` : ''}</tr>`).join('');
     displayedSchedule = pendingSchedule;
   }
 
@@ -456,6 +476,7 @@ function mountPlanner(root: HTMLElement) {
       const guidance = root.querySelector<HTMLElement>('[data-result-guidance]');
       if (guidance) guidance.hidden = false;
       renderSchedule();
+      renderFunding();
       if (download) download.disabled = false;
       saveInputs();
       renderBudget();
@@ -469,6 +490,7 @@ function mountPlanner(root: HTMLElement) {
       if (guidance) guidance.hidden = true;
       pendingSchedule = null;
       renderSchedule();
+      renderFunding();
       if (download) download.disabled = true;
       renderBudget();
       renderGoal();
@@ -488,6 +510,7 @@ function mountPlanner(root: HTMLElement) {
   });
   scheduleDetails?.addEventListener('toggle', renderSchedule);
   function openRequestedSchedule() {
+    if (fundingDetails && window.location.hash === `#${fundingDetails.id}`) fundingDetails.open = true;
     if (scheduleDetails && window.location.hash === `#${scheduleDetails.id}`) {
       scheduleDetails.open = true;
       renderSchedule();
@@ -656,10 +679,10 @@ function mountPlanner(root: HTMLElement) {
   });
   root.querySelector('[data-download]')?.addEventListener('click', () => {
     if (calculationEventTimer !== undefined) recordCalculation();
-    const lines = ['Scenario,Month,Payment,Principal,Interest,Balance'];
+    const lines = [`Scenario,Month,Payment,Principal,Interest,Balance${mode === 'extra' ? ',Extra principal included' : ''}`];
     for (const scenario of scenarios) {
-      lines.push(`"${scenario.label}",0,0,0,0,${scenario.schedule.initialBalance.toFixed(2)}`);
-      lines.push(...scenario.schedule.rows.map(row => `"${scenario.label}",${row.month},${row.payment.toFixed(2)},${row.principal.toFixed(2)},${row.interest.toFixed(2)},${row.balance.toFixed(2)}`));
+      lines.push(`"${scenario.label}",0,0,0,0,${scenario.schedule.initialBalance.toFixed(2)}${mode === 'extra' ? ',0.00' : ''}`);
+      lines.push(...scenario.schedule.rows.map(row => `"${scenario.label}",${row.month},${row.payment.toFixed(2)},${row.principal.toFixed(2)},${row.interest.toFixed(2)},${row.balance.toFixed(2)}${mode === 'extra' ? `,${row.extraPrincipal.toFixed(2)}` : ''}`));
     }
     downloadCsv(`financial-calc-${mode}-schedule.csv`, lines);
     trackCalculatorEvent('csv_download', mode, compact, 'schedule');
@@ -696,6 +719,7 @@ function mountPlanner(root: HTMLElement) {
   new ResizeObserver(() => drawChart(canvas, series)).observe(canvas.parentElement!);
   document.fonts.ready.then(() => {
     drawChart(canvas, series);
+    if (fundingDetails && window.location.hash === `#${fundingDetails.id}`) fundingDetails.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (goalRequested && goalDetails && window.location.hash === `#${goalDetails.id}`) goalDetails.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   render();

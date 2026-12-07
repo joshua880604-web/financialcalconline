@@ -1,0 +1,44 @@
+---
+import { amortize } from '../lib/mortgage';
+import { paymentFunding } from '../lib/payment-funding';
+import { money } from '../lib/format';
+const funding = paymentFunding(amortize({ balance: 350000, annualRate: 6.5, months: 300, extraMonthly: 200 }));
+---
+<details id="extra-payment-funding" class="payment-funding" data-payment-funding>
+  <summary>Cash timing for this extra-payment plan<span aria-hidden="true">+</span></summary>
+  <div class="funding-body">
+    <p class="funding-intro">Check the cash your entered plan needs before comparing interest savings. These figures follow the plan above; a payoff-target preview changes them only when you apply it.</p>
+    <p data-funding-error hidden>Check the mortgage inputs above to see this plan’s cash timing.</p>
+    <div data-funding-output aria-live="polite" aria-atomic="false">
+      <h3 data-funding-period>First 12 payment months</h3>
+      <dl class="funding-metrics">
+        <div><dt>Total P&amp;I + extra payments</dt><dd data-funding-payments>{money(funding.payments, 2)}</dd></div>
+        <div><dt>Of that, extra principal included</dt><dd data-funding-extra>{money(funding.extraPrincipal, 2)}</dd></div>
+        <div><dt>Largest payment in this period</dt><dd data-funding-largest>{money(funding.largestPayment, 2)}</dd><p data-funding-peak-month>First occurs in month {funding.largestMonth}.</p></div>
+      </dl>
+      <p class="funding-total">Extra principal included through payoff: <strong data-funding-through-payoff>{money(funding.extraThroughPayoff, 2)}</strong>.</p>
+      <p class="funding-note">Extra principal is already included in total payments and principal repaid; do not add it again. The final payment is capped, and payments scheduled after payoff are not used. Extra principal reduces your debt; it is not a loan fee.</p>
+      <a href="#extra-schedule" data-open-schedule>Inspect each payment month and its extra principal</a>
+    </div>
+    <p class="funding-assumptions">Month 1 is your next scheduled payment. This is a monthly model, not a calendar-year budget or confirmation of servicer posting. Taxes, insurance, escrow, fees and investment returns are excluded. Download schedule above exports the same payment rows.</p>
+  </div>
+</details>
+
+<style>
+  .payment-funding { margin-top: 25px; border: 1px solid var(--line); border-radius: 5px; background: #fafbfd; }
+  summary { padding: 20px; font-size: 14px; font-weight: 500; }
+  .funding-body { padding: 0 20px 22px; }
+  .funding-intro, .funding-note, .funding-assumptions, [data-funding-error] { font-size: 12px; line-height: 1.8; color: var(--muted); max-width: 850px; }
+  h3 { font-size: 13px; margin-top: 20px; }
+  .funding-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 15px 0 18px; }
+  .funding-metrics > div { min-width: 0; padding: 18px; background: white; border: 1px solid var(--line); border-radius: 4px; }
+  dt { font-size: 11px; line-height: 1.6; color: var(--muted); }
+  dd { margin: 8px 0 0; font-size: 23px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .funding-metrics p { font-size: 11px; margin-top: 7px; color: var(--muted); line-height: 1.7; }
+  .funding-total { font-size: 13px; line-height: 1.8; }
+  .funding-note { margin-top: 8px; }
+  a { display: inline-block; margin-top: 13px; color: var(--blue); font-size: 12px; line-height: 1.7; text-decoration: underline; text-underline-offset: 3px; }
+  .funding-assumptions { margin-top: 16px; font-size: 11px; }
+  @media (max-width: 760px) { .funding-metrics { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .funding-body { padding: 0 14px 18px; } }
+</style>
