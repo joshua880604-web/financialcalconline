@@ -1,0 +1,32 @@
+---
+import { appPath } from '../lib/paths';
+import { monthlyPayment } from '../lib/mortgage';
+import { money } from '../lib/format';
+import { recastExampleInputs, recastPaymentTargets } from '../data/recast-examples';
+import '../styles/topic-guide.css';
+const baseline = recastExampleInputs['lower-payment'];
+const currentPayment = monthlyPayment(baseline.balance, baseline.rate, baseline.years * 12);
+const afterLump = monthlyPayment(baseline.balance - baseline.lump, baseline.rate, baseline.years * 12);
+const options = recastPaymentTargets.map(target => {
+  const input = recastExampleInputs[target.id];
+  return { ...target, input, payment: monthlyPayment(input.balance - input.lump, input.rate, input.years * 12) };
+});
+---
+<article id="recast-target-payment" class="topic-guide recast-targets" aria-labelledby="recast-target-heading">
+  <div class="example-heading"><h3 id="recast-target-heading">How much principal would reach a $2,000 payment?</h3></div>
+  <p>For the hypothetical {money(baseline.balance)} balance at {baseline.rate}% with {baseline.years} years left, paying {money(baseline.lump)} toward principal lowers modeled monthly P&amp;I from {money(currentPayment, 2)} to {money(afterLump, 2)}. That is {money(currentPayment - afterLump, 2)} less each month. You can also work backward from a payment goal:</p>
+  <p class="scroll-note">Scroll across the table to compare the principal and cash needed.</p>
+  <div class="table-scroll example-table" role="region" aria-label="Recast target-payment examples" tabindex="0"><table><caption class="sr-only">Hypothetical target payments at the same rate and remaining term, with a fee paid separately</caption><thead><tr><th scope="col">Modeled monthly P&amp;I</th><th scope="col">Principal reduction</th><th scope="col">Assumed cash fee</th><th scope="col">Total upfront cash</th></tr></thead><tbody>{options.map(option => <tr data-target-example={option.id}><th scope="row">{money(option.payment, 2)}</th><td>{money(option.input.lump, 2)}</td><td>{money(option.input.fees, 2)}</td><td>{money(option.input.lump + option.input.fees, 2)}</td></tr>)}</tbody></table></div>
+  <div class="example-actions">{options.map(option => <button type="button" class="button button--outline" data-recast-example={option.id} data-recast-example-label={`${money(option.targetPayment)} payment-target example`}>Load {money(option.targetPayment)} target</button>)}</div>
+  <p class="example-note">These fixed examples assume an approved recast, no change to rate or remaining term, and no monthly extras afterward. The {money(baseline.fees)} fee is hypothetical and paid in addition to principal. Loading a case replaces inputs; Restore previous inputs returns to your earlier plan.</p>
+  <p>A lower required payment uses cash that is then unavailable for other needs. Taxes, insurance and PMI are separate, so a P&amp;I target is different from the whole mortgage bill. Confirm eligibility, fees and the effective payment date in the <a href="#recast-eligibility">servicer checklist</a>.</p>
+  <details class="target-method"><summary>How were these target examples calculated?<span aria-hidden="true">+</span></summary><p>For target payment T, monthly rate r and remaining months n, target balance = T × [1 − (1 + r)<sup>−n</sup>] ÷ r. Subtract that balance from today’s principal; at 0% interest, target balance is T × n. The illustrated principal reductions are rounded upward to cents, then checked with the payment formula. Payment rounding means these are formula estimates rather than a minimum-cent search or lender minimums. <a href={appPath('/methodology/#recast-target-examples')}>See the target-example assumptions</a>.</p></details>
+</article>
+
+<style>
+  .recast-targets { padding-top: 28px; margin-top: 27px; border-top: 1px solid var(--line); }
+  .recast-targets .example-actions .button { min-height: 44px; }
+  .target-method { margin-top: 18px; max-width: 850px; border-block: 1px solid var(--line); }
+  .target-method summary { padding-block: 14px; font-size: 13px; color: var(--blue); }
+  .target-method p { padding-bottom: 16px; font-size: 12px; }
+</style>

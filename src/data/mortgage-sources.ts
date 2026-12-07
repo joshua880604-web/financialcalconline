@@ -8,7 +8,7 @@ export interface MortgageSource {
 }
 
 // Record an actual source check here. Content edits must not advance these dates.
-export const mortgageSources: Record<'fannie' | 'chase' | 'payment' | 'rate' | 'penalty' | 'estimate' | 'points', MortgageSource> = {
+export const mortgageSources: Record<'fannie' | 'chase' | 'payment' | 'rate' | 'penalty' | 'estimate' | 'points' | 'biweekly' | 'partial', MortgageSource> = {
   fannie: {
     id: 'fannie', name: 'Fannie Mae', title: 'Processing Additional Principal Payments, C-1.2-01',
     url: 'https://servicing-guide.fanniemae.com/svc/c-1.2-01/processing-additional-principal-payments',
@@ -43,12 +43,24 @@ export const mortgageSources: Record<'fannie' | 'chase' | 'payment' | 'rate' | '
     id: 'estimate', name: 'Consumer Financial Protection Bureau', title: 'Loan Estimate Explainer',
     url: 'https://www.consumerfinance.gov/owning-a-home/loan-estimate/',
     scope: 'Identifies the loan amount, rate, term, projected payments, points, lender credits, closing costs, and cash to close. Helps identify comparison inputs; it does not guarantee eligibility or final terms.',
-    checkedOn: '2026-12-04',
+    checkedOn: '2026-12-07',
   },
   points: {
     id: 'points', name: 'Consumer Financial Protection Bureau', title: 'How should I use lender credits and points?',
     url: 'https://www.consumerfinance.gov/ask-cfpb/how-should-i-use-lender-credits-and-points-also-called-discount-points-en-136/',
     scope: 'Explains the trade-off between upfront points, lender credits, and interest rates, including how the time a borrower keeps the loan affects the comparison.',
     checkedOn: '2026-12-04',
+  },
+  biweekly: {
+    id: 'biweekly-payments', name: 'Chase', title: 'Monthly vs biweekly mortgage payments',
+    url: 'https://www.chase.com/personal/mortgage/education/financing-a-home/monthly-vs-biweekly-mortgage-payments',
+    scope: 'Educational comparison of monthly and biweekly payments, yearly payment counts, possible plan fees, and alternatives. It does not establish the posting rules or terms of every servicer’s plan.',
+    checkedOn: '2026-12-07',
+  },
+  partial: {
+    id: 'partial-payment', name: 'Consumer Financial Protection Bureau', title: 'Regulation Z § 1026.36(c)(1)(ii): partial payments',
+    url: 'https://www.consumerfinance.gov/rules-policy/regulations/1026/36/#c-1-ii',
+    scope: 'For applicable mortgage servicing, describes duties when a servicer retains a partial payment in a suspense or unapplied-funds account. Supports checking actual crediting and posting arrangements; it does not promise acceptance of a particular biweekly plan.',
+    checkedOn: '2026-12-07',
   },
 };

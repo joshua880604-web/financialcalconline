@@ -1,0 +1,41 @@
+---
+import { money } from '../lib/format';
+import { refinanceExampleInputs } from '../data/mortgage-examples';
+import { refinanceFeeWorksheet as worksheet } from '../data/refinance-fee-example';
+import { refinanceSources } from '../data/refinance-content';
+const input = refinanceExampleInputs['quote-costs'];
+const estimate = refinanceSources.find(source => source.id === 'estimate')!;
+---
+<article id="refinance-fee-worksheet" class="worked-example fee-worksheet" aria-labelledby="fee-worksheet-heading">
+  <div class="example-heading"><h3 id="fee-worksheet-heading">Which amount from my refinance quote should I enter?</h3></div>
+  <p>This hypothetical worksheet pays transaction costs in cash. It shows why the amount entered into this model can differ from the cash required at closing.</p>
+  <dl class="worksheet-totals"><div><dt>Transaction-cost input after credit</dt><dd data-worksheet-net>{money(worksheet.netCosts)}</dd></div><div><dt>Illustrative cash needed at closing</dt><dd data-worksheet-cash>{money(worksheet.cashToClose)}</dd></div></dl>
+  <details class="worksheet-items"><summary>Show the itemized teaching worksheet<span aria-hidden="true">+</span></summary>
+    <p class="scroll-note">Scroll across to see how each item is treated.</p>
+    <div class="table-scroll example-table" role="region" aria-label="Hypothetical refinance quote fee mapping" tabindex="0"><table class="fee-table"><caption class="sr-only">Transaction costs, lender credit, and cash items outside this model</caption><thead><tr><th scope="col">Quote item</th><th scope="col">Assumed amount</th><th scope="col">Treatment in this model</th></tr></thead><tbody>
+      {worksheet.transactionItems.map(item => <tr><th scope="row">{item.label}</th><td>{money(item.amount)}</td><td>Transaction cost</td></tr>)}
+      <tr><th scope="row">Transaction subtotal</th><td>{money(worksheet.transactionSubtotal)}</td><td>Sum the five charges above</td></tr>
+      <tr><th scope="row">Applicable lender credit</th><td>−{money(worksheet.lenderCredit)}</td><td>Offsets these transaction charges in this example</td></tr>
+      <tr class="worksheet-result"><th scope="row">Enter as transaction costs</th><td>{money(worksheet.netCosts)}</td><td>Subtotal minus applicable credit, entered once</td></tr>
+      {worksheet.separateCashItems.map(item => <tr><th scope="row">{item.label}</th><td>{money(item.amount)}</td><td>Separate cash item; excluded from this cost comparison</td></tr>)}
+      <tr class="worksheet-result"><th scope="row">Illustrative cash needed</th><td>{money(worksheet.cashToClose)}</td><td>Net transaction costs plus the separate cash items</td></tr>
+    </tbody></table></div>
+    <p class="example-note">This teaching example is not a borrower document or lender quote. The {money(worksheet.transactionItems[1].amount)} points equal 0.5% of this {money(input.balance)} cash-paid loan. A different quote or financed amount can change the charges.</p>
+  </details>
+  <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="quote-costs" data-example-label="Itemized refinance-cost worksheet">Load {money(worksheet.netCosts)} cost example</button></div>
+  <p class="example-note">The button loads {money(input.balance)} at {input.rate}% with {input.years} years left, versus a new {input.newYears}-year loan at {input.newRate}%, with {money(input.fees)} paid upfront and a {input.holdYears}-year holding period. Escrow and prepaids stay outside the model. Restore previous inputs returns to your earlier plan.</p>
+  <p>The {money(worksheet.cashToClose)} cash illustration assumes the new principal equals the existing payoff principal, with no cash-out, other credits or adjustments. Its extra {money(worksheet.separateCash)} still matters for cash availability. An assumed {money(worksheet.laterEscrowRefund)} old-escrow refund arriving later is listed separately; it is not deducted again from the {money(worksheet.netCosts)} transaction input.</p>
+  <p>Use the <a href={estimate.url} target="_blank" rel="noopener noreferrer">CFPB Loan Estimate Explainer</a> to identify your own entries. This calculator’s switch models all entered transaction costs paid upfront or all added to the loan. Mixed financing, daily-interest adjustments and other excluded items need separate analysis.</p>
+</article>
+
+<style>
+  .worksheet-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 22px; margin-top: 20px; max-width: 850px; background: var(--base); border-radius: 6px; }
+  .worksheet-totals dd { font-size: 28px; color: var(--ink); line-height: 1.3; }
+  .worksheet-items { margin-top: 20px; border-block: 1px solid var(--line); max-width: 970px; }
+  .worksheet-items summary { padding-block: 16px; color: var(--blue); font-size: 13px; }
+  .worksheet-items .example-note { margin-bottom: 20px; }
+  .fee-worksheet .fee-table { min-width: 720px; }
+  .worksheet-result { background: #f1f4fc; color: var(--ink); }
+  .fee-worksheet .example-actions .button { min-height: 44px; }
+  @media (max-width: 600px) { .worksheet-totals { grid-template-columns: 1fr; gap: 18px; padding: 18px; } }
+</style>

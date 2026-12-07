@@ -2,10 +2,11 @@ import { mortgageSources } from './mortgage-sources';
 import { refinanceExampleInputs } from './mortgage-examples';
 import { refinanceWorkedExample } from '../lib/worked-examples';
 import { money } from '../lib/format';
+import { refinanceFeeWorksheet } from './refinance-fee-example';
 const holding3 = refinanceWorkedExample(refinanceExampleInputs['hold-3']);
 const holding5 = refinanceWorkedExample(refinanceExampleInputs['hold-5']);
 const longer = refinanceWorkedExample(refinanceExampleInputs['longer-term']);
-export const refinanceUpdatedOn = '2026-12-04';
+export const refinanceUpdatedOn = '2026-12-07';
 
 export const refinanceSources = [
   mortgageSources.estimate, mortgageSources.points, mortgageSources.rate, mortgageSources.penalty,
@@ -39,7 +40,14 @@ export const refinanceFaqs = [
   },
   {
     q: 'Which closing costs should I enter?',
+    related: { href: '#refinance-fee-worksheet', label: 'Map an itemized quote to the input' },
     a: 'Use the nonnegative transaction costs you will bear after applicable lender credits, including points and relevant lender or third-party charges. Separate new escrow reserves and prepaid ongoing taxes or insurance from the refinancing-cost comparison. The model excludes daily-interest adjustments and prepayment penalties; review those separately. Your total cash to close can therefore differ from the fees input.',
+    source: 'estimate',
+  },
+  {
+    q: 'Why is cash to close different from the transaction-cost input?',
+    related: { href: '#refinance-fee-worksheet', label: 'Inspect the fee and cash worksheet' },
+    a: `Cash required at closing can include escrow, prepaids, payoff adjustments and other amounts outside this model’s transaction-cost comparison. In our hypothetical cash-paid worksheet, charges less applicable lender credit produce a ${money(refinanceFeeWorksheet.netCosts)} cost input, while separate cash items bring the illustrated funding need to ${money(refinanceFeeWorksheet.cashToClose)} under its stated assumptions. An old-escrow refund arriving later is separate and is not deducted again from the fee input.`,
     source: 'estimate',
   },
   {

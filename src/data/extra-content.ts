@@ -6,13 +6,26 @@ import { minimumExtraMonthly } from '../lib/mortgage';
 const monthly200 = extraWorkedExample(extraExampleInputs['monthly-200']);
 const oneYearlyPayment = extraWorkedExample(extraExampleInputs['one-yearly-month-12']);
 const tenYearGoal = minimumExtraMonthly({ balance: 350000, annualRate: 6.5, months: 300 }, 120);
-export const extraUpdatedOn = '2026-12-04';
+export const extraUpdatedOn = '2026-12-07';
 
 export const extraSources = [
   mortgageSources.fannie, mortgageSources.penalty, mortgageSources.payment, mortgageSources.rate,
+  mortgageSources.biweekly, mortgageSources.partial,
 ];
 
 export const extraFaqs = [
+  {
+    q: 'Are biweekly payments the same as paying twice a month?',
+    related: { href: '#extra-biweekly-timing', label: 'Compare monthly, twice-monthly and biweekly counts' },
+    a: 'Twice a month produces 24 payments a year; every two weeks is a different calendar. With 26 half-size payments in a year, the total equals 13 full monthly payments rather than 12. Confirm the actual dates, fees and principal-posting arrangements. Annual totals alone do not establish the interest saved.',
+    source: 'biweekly-payments',
+  },
+  {
+    q: 'Does the yearly extra exactly reproduce a biweekly mortgage plan?',
+    related: { href: '#extra-biweekly-timing', label: 'Check the frequency and posting assumptions' },
+    a: 'The yearly preset supplies an extra payment amount on a chosen month in this monthly-interest model. An actual biweekly plan can post money on different dates, retain accepted partial payments or add fees. The tool does not reproduce its daily-interest calendar or processing rules. Ask your servicer how the required full payment and any extras will be credited.',
+    source: 'partial-payment',
+  },
   {
     q: 'How much does one extra mortgage payment per year save?',
     related: { href: '#extra-one-payment-year', label: 'Load and compare the yearly-payment examples' },

@@ -21,7 +21,7 @@ const tools = {
   recast: {
     mode: 'recast' as const, title: 'Mortgage recast calculator',
     seoTitle: 'Mortgage recast calculator: payments, fees & examples',
-    description: 'Calculate a mortgage recast payment and compare fees, extra payments, and refinancing. Includes amortization, three reproducible examples, and eligibility sources.',
+    description: 'Calculate a mortgage recast payment and compare fees, extra payments, and refinancing. Includes target-payment examples, amortization, and eligibility sources.',
     intro: 'A recast lowers required principal and interest after a lump sum, using your current rate and remaining term. Compare it with keeping the old payment and finishing sooner.',
     label: 'recast', updatedOn: recastUpdatedOn, faqs: recastFaqs, sources: recastSources,
   },
@@ -51,9 +51,11 @@ if (tool.mode === 'extra') {
   sections.splice(1, 0, ['extra-payoff-target', 'Payoff target']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples'), 0, ['extra-amortization', 'Read the amortization table']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples') + 1, 0, ['extra-one-payment-year', 'One extra payment a year']);
+  sections.splice(sections.findIndex(([id]) => id === 'extra-servicer'), 0, ['extra-biweekly-timing', 'Monthly vs. biweekly']);
 } else if (tool.mode === 'refinance') {
   sections.splice(sections.findIndex(([id]) => id === 'refinance-examples'), 0,
     ['refinance-break-even-steps', 'Calculate break-even'], ['refinance-rate-drop', 'Rate & fee scenarios']);
+  sections.splice(sections.findIndex(([id]) => id === 'refinance-costs') + 1, 0, ['refinance-fee-worksheet', 'Quote-to-input worksheet']);
 }
 ---
 <Layout title={tool.seoTitle} description={tool.description} updatedAt={tool.updatedOn} citations={tool.sources.map(source => source.url)}>

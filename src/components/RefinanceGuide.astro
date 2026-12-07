@@ -5,6 +5,7 @@ import { refinanceWorkedExample } from '../lib/worked-examples';
 import { refinanceExampleInputs } from '../data/mortgage-examples';
 import { refinanceSources } from '../data/refinance-content';
 import RefinanceSensitivity from './RefinanceSensitivity.astro';
+import RefinanceFeeWorksheet from './RefinanceFeeWorksheet.astro';
 import '../styles/topic-guide.css';
 const longInput = refinanceExampleInputs['longer-term'];
 const longer = refinanceWorkedExample(longInput);
@@ -100,6 +101,7 @@ const source = (id: string) => refinanceSources.find(item => item.id === id)!;
     <div class="section-heading"><h2 id="refinance-costs-heading">Which closing costs belong in the comparison?</h2><p>Identify the transaction costs you will actually bear and how they are paid.</p></div>
     <p>The <a href={source('estimate').url} target="_blank" rel="noopener noreferrer">CFPB Loan Estimate Explainer</a> identifies lender and third-party costs, points, credits, and cash-to-close information. Use the nonnegative refinancing transaction costs after applicable lender credits, including points and relevant lender or third-party charges. Separate escrow reserves and prepaid ongoing taxes or insurance from this model’s refinancing-cost comparison.</p>
     <p><a href={source('points').url} target="_blank" rel="noopener noreferrer">CFPB’s guidance on points and lender credits</a> explains the trade-off between costs at closing and the interest rate. Compare the actual rate and cost combination in each written offer. A “no-cost” label can reflect lender credits, a higher rate, or costs added to the debt; the calculator needs the specific arrangement.</p>
+    <RefinanceFeeWorksheet />
     <div class="servicer-checklist"><h3>Before relying on the estimate, check</h3><ul>
       <li>The contractual interest rate, new term, and whether the quote is fixed-rate.</li>
       <li>The itemized transaction costs, points, lender credits, and any amount financed.</li>

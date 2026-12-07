@@ -1,5 +1,8 @@
 import { mortgageSources } from './mortgage-sources';
-export const recastUpdatedOn = '2026-12-04';
+import { recastExampleInputs } from './recast-examples';
+import { money } from '../lib/format';
+const targetExample = recastExampleInputs['target-2000'];
+export const recastUpdatedOn = '2026-12-07';
 
 export const recastSources = [
   mortgageSources.fannie, mortgageSources.chase,
@@ -8,6 +11,11 @@ export const recastSources = [
 ];
 
 export const recastFaqs = [
+  {
+    q: 'Can I estimate the principal needed for a target recast payment?',
+    related: { href: '#recast-target-payment', label: 'Load a target-payment example' },
+    a: `Yes. The target examples work backward using the existing rate and remaining term. For the hypothetical $350,000 balance at 6.5% with 25 years left, the formula estimate for a $2,000 monthly P&I target is ${money(targetExample.lump, 2)} toward principal, plus an assumed ${money(targetExample.fees)} fee paid separately. These are model illustrations, not lender minimums or eligibility approvals. Escrow and mortgage insurance are separate.`,
+  },
   {
     q: 'Is recasting a mortgage worth it?',
     related: { href: '#recast-worth-it', label: 'Work through the recast decision checklist' },

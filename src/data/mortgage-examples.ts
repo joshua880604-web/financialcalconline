@@ -1,5 +1,6 @@
 import { recastExampleInputs } from './recast-examples';
 import { monthlyPayment } from '../lib/mortgage';
+import { refinanceFeeWorksheet } from './refinance-fee-example';
 
 export type ExampleInputs = Record<string, number | boolean | null>;
 
@@ -25,6 +26,7 @@ export const refinanceExampleInputs = {
   'longer-term': { ...refinanceBase, years: 10, newRate: 6, newYears: 30 },
   'fees-upfront': { ...refinanceBase },
   'fees-financed': { ...refinanceBase, financeFees: true },
+  'quote-costs': { ...refinanceBase, fees: refinanceFeeWorksheet.netCosts },
   'hold-3': { ...refinanceBase, newRate: 6, holdYears: 3 },
   'hold-5': { ...refinanceBase, newRate: 6, holdYears: 5 },
   'hold-10': { ...refinanceBase, newRate: 6, holdYears: 10 },

@@ -10,6 +10,17 @@ export const recastExampleInputs = {
   'lower-payment': { ...baseInputs, budgetOpen: false },
   'keep-paying': { ...baseInputs, recastExtra: 337.61, budgetOpen: false },
   'same-budget': { ...baseInputs, budgetOpen: true },
+  'target-2200': { ...baseInputs, lump: 24174.08, budgetOpen: false },
+  'target-2000': { ...baseInputs, lump: 53794.62, budgetOpen: false },
+  'target-1800': { ...baseInputs, lump: 83415.15, budgetOpen: false },
 } satisfies Record<string, Record<string, number | boolean | null>>;
+
+// Inverse-annuity illustrations, rounded upward to cents and checked independently.
+// These are formula estimates, not lender minimums or a minimum-cent search.
+export const recastPaymentTargets = [
+  { id: 'target-2200', targetPayment: 2200 },
+  { id: 'target-2000', targetPayment: 2000 },
+  { id: 'target-1800', targetPayment: 1800 },
+] as const;
 
 export type RecastExampleId = keyof typeof recastExampleInputs;

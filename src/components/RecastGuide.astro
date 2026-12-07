@@ -4,6 +4,7 @@ import { amortize, compareCashBudget } from '../lib/mortgage';
 import { money, duration } from '../lib/format';
 import { recastExampleInputs } from '../data/recast-examples';
 import { recastSources } from '../data/recast-content';
+import RecastPaymentTargets from './RecastPaymentTargets.astro';
 
 const inputs = recastExampleInputs['lower-payment'];
 const loan = { balance: inputs.balance, annualRate: inputs.rate, months: inputs.years * 12 };
@@ -59,6 +60,8 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
     </dl>
     <div class="formula-note"><h3>How the new payment is calculated</h3><p>New balance = current balance − principal payment.</p><p>Monthly P&amp;I = B × r ÷ [1 − (1 + r)<sup>−n</sup>], where B is the new balance, r is the annual rate divided by 12, and n is the remaining number of monthly payments. At 0% interest, use B ÷ n.</p><a href={appPath('/methodology/')}>Read the rounding rules and full assumptions</a></div>
   </section>
+
+  <RecastPaymentTargets />
 
   <section id="recast-examples" aria-labelledby="recast-examples-heading" class="topic-section worked-examples">
     <div class="section-heading"><h2 id="recast-examples-heading">Three recast examples you can reproduce</h2><p>These are hypothetical calculations, not customer outcomes or lender quotes. Each action loads the stated inputs into the calculator above. Use Restore previous inputs in the calculator to return to your earlier plan.</p></div>

@@ -4,6 +4,7 @@ import { money, duration } from '../lib/format';
 import { extraWorkedExample } from '../lib/worked-examples';
 import { extraExampleInputs } from '../data/mortgage-examples';
 import { extraSources } from '../data/extra-content';
+import PaymentFrequencyGuide from './PaymentFrequencyGuide.astro';
 import '../styles/topic-guide.css';
 const base = extraExampleInputs['monthly-200'];
 const monthlyOptions = (['monthly-100', 'monthly-200', 'monthly-500'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
@@ -111,6 +112,8 @@ const source = (id: string) => extraSources.find(item => item.id === id)!;
       <p class="example-takeaway">In this monthly-interest model, making the principal reduction in month 1 saves {money(lumpOptions[1].plan.interest - lumpOptions[0].plan.interest, 2)} more interest than month 12. Keep the payment date realistic: the tool does not assume that money arriving later is available today.</p>
     </article>
   </section>
+
+  <PaymentFrequencyGuide />
 
   <section id="extra-servicer" class="topic-section" aria-labelledby="extra-servicer-heading">
     <div class="section-heading"><h2 id="extra-servicer-heading">Make sure the extra goes toward principal</h2><p>Confirm the instructions and any charges that apply to your own loan.</p></div>

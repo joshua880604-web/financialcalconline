@@ -1,0 +1,31 @@
+---
+import { money } from '../lib/format';
+import { paymentFrequencyExample as example } from '../data/payment-frequency-example';
+import { extraSources } from '../data/extra-content';
+const biweekly = extraSources.find(source => source.id === 'biweekly-payments')!;
+const partial = extraSources.find(source => source.id === 'partial-payment')!;
+---
+<article id="extra-biweekly-timing" class="worked-example frequency-guide" aria-labelledby="frequency-guide-heading">
+  <div class="example-heading"><h3 id="frequency-guide-heading">Is one extra payment a year the same as paying biweekly?</h3></div>
+  <p>Payment amounts can total the same over a year while reducing principal on different dates. First separate twice a month from every two weeks.</p>
+  <p class="scroll-note">Scroll across to compare the payment counts.</p>
+  <div class="table-scroll example-table" role="region" aria-label="Monthly, semimonthly and biweekly payment arithmetic" tabindex="0"><table><caption class="sr-only">P&I-only illustration with a 2400-dollar monthly payment; the biweekly row assumes 26 payments in that year</caption><thead><tr><th scope="col">Payment arrangement</th><th scope="col">Assumed yearly count</th><th scope="col">Amount each time</th><th scope="col">Yearly total</th><th scope="col">Equivalent full payments</th></tr></thead><tbody>{example.rows.map(row => <tr><th scope="row">{row.label}</th><td>{row.count}</td><td>{money(row.amount)}</td><td>{money(row.count * row.amount)}</td><td>{row.equivalent}</td></tr>)}</tbody></table></div>
+  <p class="example-takeaway">With {money(example.monthlyPI)} monthly P&amp;I in this separate arithmetic illustration, 26 half payments total one extra {money(example.monthlyPI)} over the year. Twice-monthly half payments total the usual 12 full payments. Use the actual payment calendar for the year.</p>
+  <p>The <a href={biweekly.url} target="_blank" rel="noopener noreferrer">Chase monthly-versus-biweekly guide</a> explains the yearly-count comparison and the need to check a lender’s plan and charges. Annual totals alone do not determine interest savings.</p>
+  <details class="frequency-details"><summary>Check posting dates, the full amount due and service fees<span aria-hidden="true">+</span></summary><ul>
+    <li>Ask when each amount reduces principal. Under the applicable <a href={partial.url} target="_blank" rel="noopener noreferrer">CFPB servicing rule</a>, accepted partial payments can be retained in a suspense or unapplied-funds account. Confirm how your servicer applies them.</li>
+    <li>Check the whole periodic payment, including any escrow or other required charges. The P&amp;I-only arithmetic above is not an instruction to split or underpay your actual bill.</li>
+    <li>Confirm enrollment or processing fees and whether you can make additional principal payments directly. This calculator excludes those fees.</li>
+  </ul></details>
+  <div class="example-actions"><a class="button button--outline" href="#extra-yearly-presets">Try a yearly extra using my current P&amp;I</a><a href="#extra-one-payment-year">Compare an earlier or later yearly extra</a></div>
+  <p class="example-note">The preset uses your loan’s current calculated or statement P&amp;I, not the {money(example.monthlyPI)} arithmetic amount above. It adds to monthly and one-time extras already entered. To isolate a yearly plan, set other extras to zero and choose a realistic first posting month.</p>
+  <p>Our tool accrues interest monthly. A yearly extra can compare an amount and a chosen month, but it does not reproduce a biweekly calendar, daily interest, partial-payment holding rules or service charges. Use the monthly schedule to inspect this model and your servicer’s terms to evaluate an actual biweekly plan.</p>
+</article>
+
+<style>
+  .frequency-details { margin-top: 18px; border-block: 1px solid var(--line); max-width: 900px; }
+  .frequency-details summary { padding-block: 16px; color: var(--blue); font-size: 13px; }
+  .frequency-details ul { margin: 0 0 18px; padding-left: 21px; }
+  .frequency-details li + li { margin-top: 9px; }
+  .frequency-guide .example-actions .button { min-height: 44px; }
+</style>
