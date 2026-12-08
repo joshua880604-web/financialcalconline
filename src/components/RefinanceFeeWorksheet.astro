@@ -31,9 +31,9 @@ const estimate = refinanceSources.find(source => source.id === 'estimate')!;
 
 <style>
   .worksheet-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 22px; margin-top: 20px; max-width: 850px; background: var(--base); border-radius: 6px; }
-  .worksheet-totals dd { font-size: 28px; color: var(--ink); line-height: 1.3; }
+  .worksheet-totals dd { font-size: 1.75rem; color: var(--ink); line-height: 1.3; }
   .worksheet-items { margin-top: 20px; border-block: 1px solid var(--line); max-width: 970px; }
-  .worksheet-items summary { padding-block: 16px; color: var(--blue); font-size: 13px; }
+  .worksheet-items summary { padding-block: 16px; color: var(--blue); font-size: var(--text-ui); }
   .worksheet-items .example-note { margin-bottom: 20px; }
   .fee-worksheet .fee-table { min-width: 720px; }
   .worksheet-result { background: #f1f4fc; color: var(--ink); }

@@ -36,13 +36,16 @@ function drawChart(canvas: HTMLCanvasElement, series: ChartSeries[]) {
   const context = canvas.getContext('2d');
   if (!context) return;
   context.scale(ratio, ratio);
-  const bounds = { left: 49, right: width - 12, top: 15, bottom: height - 29 };
   const maxMonths = Math.max(...series.map(item => item.schedule.rows.length), 1);
   const maxBalance = Math.max(...series.map(item => item.schedule.initialBalance), 1);
+  const fontSize = parseFloat(getComputedStyle(canvas).fontSize);
+  context.font = `${fontSize}px "DM Sans", sans-serif`;
+  const balanceLabel = (amount: number) => amount >= 1000000 ? `$${(amount / 1000000).toFixed(1)}m` : `$${Math.round(amount / 1000)}k`;
+  const labelWidth = Math.max(...Array.from({ length: 5 }, (_, tick) => context.measureText(balanceLabel(maxBalance * tick / 4)).width));
+  const bounds = { left: labelWidth + 14, right: width - 12, top: fontSize + 4, bottom: height - fontSize * 2.2 };
   const x = (month: number) => bounds.left + (bounds.right - bounds.left) * month / maxMonths;
   const y = (balance: number) => bounds.bottom - (bounds.bottom - bounds.top) * balance / maxBalance;
-  context.font = '11px "DM Sans", sans-serif';
-  context.fillStyle = '#7a8899';
+  context.fillStyle = '#607084';
   for (let tick = 0; tick <= 4; tick++) {
     const amount = maxBalance * tick / 4;
     const top = y(amount);
@@ -53,12 +56,12 @@ function drawChart(canvas: HTMLCanvasElement, series: ChartSeries[]) {
     context.lineTo(bounds.right, top);
     context.stroke();
     context.textAlign = 'right';
-    const amountLabel = amount >= 1000000 ? `$${(amount / 1000000).toFixed(1)}m` : `$${Math.round(amount / 1000)}k`;
-    context.fillText(amountLabel, bounds.left - 10, top + 4);
+    context.fillText(balanceLabel(amount), bounds.left - 10, top + 4);
   }
-  for (let tick = 0; tick <= 4; tick++) {
-    const month = Math.round(maxMonths * tick / 4);
-    context.textAlign = tick === 0 ? 'left' : tick === 4 ? 'right' : 'center';
+  const tickCount = bounds.right - bounds.left < fontSize * 22 ? 2 : 4;
+  for (let tick = 0; tick <= tickCount; tick++) {
+    const month = Math.round(maxMonths * tick / tickCount);
+    context.textAlign = tick === 0 ? 'left' : tick === tickCount ? 'right' : 'center';
     context.fillText(tick === 0 ? 'Today' : `${+(month / 12).toFixed(1)} yrs`, x(month), height - 7);
   }
   series.forEach((item, index) => {

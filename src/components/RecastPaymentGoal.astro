@@ -41,27 +41,27 @@ import { appPath } from '../lib/paths';
 
 <style>
   .recast-goal { margin-top: 25px; border: 1px solid #dce4ef; border-radius: 7px; background: #fafbfd; }
-  summary { padding: 20px; color: var(--ink); font-size: 14px; font-weight: 500; }
+  summary { padding: 20px; color: var(--ink); font-size: var(--text-body); font-weight: 500; }
   .target-body { padding: 0 20px 22px; }
-  .target-intro, .target-context { max-width: 790px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .target-intro, .target-context { max-width: 790px; font-size: var(--text-body); color: var(--muted); line-height: 1.8; }
   .target-intro { margin-bottom: 21px; }
   .target-field { max-width: 360px; }
-  .target-note, .target-assumptions { font-size: 11px; color: var(--muted); line-height: 1.8; max-width: 850px; }
+  .target-note, .target-assumptions { font-size: var(--text-small); color: var(--muted); line-height: 1.8; max-width: 850px; }
   #recast-target-help { margin-top: 8px; }
-  .target-calculate, .target-apply { margin-top: 18px; font-size: 12px; min-height: 44px; }
+  .target-calculate, .target-apply { margin-top: 18px; font-size: var(--text-small); min-height: 44px; }
   .target-output { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
   .target-context { color: var(--ink); }
-  .target-change { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 10px; max-width: 850px; }
+  .target-change { font-size: var(--text-small); color: var(--muted); line-height: 1.8; margin-top: 10px; max-width: 850px; }
   .target-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0 17px; }
   .target-plans section { min-width: 0; padding: 20px; background: white; border: 1px solid var(--line); border-radius: 5px; }
   .target-plans .target-preview-plan { background: #f1f4fc; }
-  .target-plans h3 { font-size: 14px; margin-bottom: 18px; }
+  .target-plans h3 { font-size: var(--text-reading); margin-bottom: 18px; }
   .target-plans dl { margin: 0; }
   .target-plans dl > div + div { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 14px; }
-  dt { font-size: 11px; color: var(--muted); }
-  dd { margin: 7px 0 0; color: var(--ink); font-size: 19px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
+  dt { font-size: var(--text-small); color: var(--muted); }
+  dd { margin: 7px 0 0; color: var(--ink); font-size: 1.1875rem; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
   .target-assumptions { margin-top: 18px; }
   a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 600px) { .target-plans { grid-template-columns: 1fr; } }
-  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .target-body { padding: 0 14px 18px; } .target-plans section { padding: 16px; } dd { font-size: 20px; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: var(--text-body); } .target-body { padding: 0 14px 18px; } .target-plans section { padding: 16px; } dd { font-size: 1.25rem; } }
 </style>

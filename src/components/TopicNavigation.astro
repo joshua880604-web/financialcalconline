@@ -68,13 +68,13 @@ const linksId = `${prefix}-topic-links`;
 </script>
 
 <style>
-  .topic-navigation { margin: 19px 0 27px; border-block: 1px solid var(--line); color: var(--blue); font-size: 12px; background: white; }
+  .topic-navigation { margin: 19px 0 27px; border-block: 1px solid var(--line); color: var(--blue); font-size: var(--text-small); background: white; }
   .topic-links { display: flex; flex-wrap: wrap; gap: 9px 23px; padding-block: 18px; }
   a:hover, a[aria-current="location"] { text-decoration: underline; text-underline-offset: 4px; }
   .topic-controls { display: none; align-items: center; justify-content: space-between; gap: 20px; min-height: 54px; }
-  .topic-controls button { background: none; color: var(--ink); display: flex; align-items: center; gap: 13px; padding: 14px 0; font-size: 12px; }
-  .topic-controls button span { color: var(--blue); font-size: 18px; line-height: 1; }
-  .back-to-calculator { padding-block: 14px; white-space: nowrap; font-size: 12px; }
+  .topic-controls button { background: none; color: var(--ink); display: flex; align-items: center; gap: 13px; padding: 14px 0; font-size: var(--text-small); }
+  .topic-controls button span { color: var(--blue); font-size: 1.125rem; line-height: 1; }
+  .back-to-calculator { padding-block: 14px; white-space: nowrap; font-size: var(--text-small); }
   @media (max-width: 760px) {
     .topic-navigation { position: sticky; top: 0; z-index: 4; }
     .topic-controls { display: flex; }

@@ -13,17 +13,17 @@ const checkedDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDate
 </section>
 <style>
   .topic-sources { padding-top: 55px; }
-  h2 { font-size: 28px; letter-spacing: -.8px; }
-  h3 { font-size: 14px; line-height: 1.6; }
-  p { font-size: 13px; line-height: 1.85; color: var(--muted); max-width: 870px; margin-top: 12px; }
+  h2 { font-size: 1.75rem; letter-spacing: -.8px; }
+  h3 { font-size: var(--text-body); line-height: 1.6; }
+  p { font-size: var(--text-body); line-height: 1.85; color: var(--muted); max-width: 870px; margin-top: 12px; }
   a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   ol { padding-left: 21px; max-width: 920px; margin: 26px 0; }
   li { padding-left: 6px; margin-top: 23px; }
-  li::marker { color: var(--muted); font-size: 12px; }
-  li p { margin-top: 6px; font-size: 12px; }
-  li .source-check { font-size: 11px; }
+  li::marker { color: var(--muted); font-size: var(--text-small); }
+  li p { margin-top: 6px; font-size: var(--text-body); }
+  li .source-check { font-size: var(--text-small); }
   .verification-note { border-top: 1px solid var(--line); padding-top: 24px; }
-  .verification-note h3 { font-size: 17px; }
+  .verification-note h3 { font-size: var(--text-body); }
   .verification-note p:nth-of-type(2) { display: flex; flex-wrap: wrap; gap: 8px 23px; }
-  @media (max-width: 600px) { .topic-sources { padding-top: 38px; } h2 { font-size: 25px; } }
+  @media (max-width: 600px) { .topic-sources { padding-top: 38px; } h2 { font-size: 1.5625rem; } }
 </style>

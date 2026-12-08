@@ -11,6 +11,6 @@ const date = new Date(`${updatedOn}T00:00:00Z`).toLocaleDateString('en-US', { mo
 <TopicNavigation prefix={prefix} label={`On this ${label} page`} sections={sections} />
 <style>
   .topic-overview { margin-top: -8px; }
-  .topic-byline { display: flex; flex-wrap: wrap; gap: 7px 22px; font-size: 11px; color: var(--muted); margin-top: 17px; }
+  .topic-byline { display: flex; flex-wrap: wrap; gap: 7px 22px; font-size: var(--text-small); color: var(--muted); margin-top: 17px; }
   .topic-byline a { text-decoration: underline; text-underline-offset: 3px; }
 </style>

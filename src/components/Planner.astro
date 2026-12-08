@@ -103,27 +103,27 @@ const initial = {
 
 <style>
   .results-share { margin-top: 12px; color: var(--blue); min-height: 44px; padding-left: 0; }
-  .calculator-availability { margin: 20px; padding: 14px 16px; background: #f1f4fc; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+  .calculator-availability { margin: 20px; padding: 14px 16px; background: #f1f4fc; border: 1px solid var(--line); border-radius: 5px; font-size: var(--text-small); line-height: 1.8; color: var(--muted); }
   .calculator-availability a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .statement-details { border-block: 1px solid var(--line); padding-block: 5px; }
-  .statement-details summary { font-size: 11px; color: var(--blue); padding-block: 6px; gap: 10px; }
+  .statement-details summary { font-size: var(--text-small); color: var(--blue); padding-block: 6px; gap: 10px; }
   .statement-details .field { margin-top: 10px; }
   .statement-details .field-help { margin: 9px 0; }
-  .field-help { color: var(--muted); font-size: 10px; line-height: 1.6; font-weight: 400; }
+  .field-help { color: var(--muted); font-size: var(--text-small); line-height: 1.6; font-weight: 400; }
   .field-help a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .annual-presets { margin-top: -6px; }
   .annual-presets > div { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-  .annual-presets button { border: 1px solid #dce3ef; background: white; color: var(--blue); border-radius: 4px; padding: 7px 8px; font-size: 10px; }
+  .annual-presets button { border: 1px solid #dce3ef; background: white; color: var(--blue); border-radius: 4px; padding: 7px 8px; font-size: var(--text-small); }
   .annual-presets button:hover { background: #eef2fc; }
   .field-grid { align-items: end; }
   .example-session { margin-bottom: 20px; border: 1px solid #dce3ef; border-radius: 4px; padding: 11px 12px; background: #f6f8fc; }
-  .loaded-example { font-size: 11px; color: var(--blue); line-height: 1.7; }
+  .loaded-example { font-size: var(--text-small); color: var(--blue); line-height: 1.7; }
   .example-session .text-button { display: block; text-align: left; margin-top: 8px; text-decoration: underline; text-underline-offset: 3px; }
   .example-session .text-button[hidden] { display: none; }
   .example-session .field-help { margin-top: 8px; }
   .result-guidance { margin-top: 18px; padding: 14px 16px; background: #f6f8fc; border-left: 2px solid #94a4c1; }
-  .result-guidance h3 { font-size: 13px; font-weight: 500; }
-  .result-guidance p { font-size: 12px; color: var(--muted); line-height: 1.75; margin-top: 8px; }
-  .result-guidance a { display: inline-block; margin-top: 10px; font-size: 11px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .result-guidance h3 { font-size: var(--text-reading); font-weight: 500; }
+  .result-guidance p { font-size: var(--text-body); color: var(--muted); line-height: 1.75; margin-top: 8px; }
+  .result-guidance a { display: inline-block; margin-top: 10px; font-size: var(--text-small); color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .planner--compact .statement-details { grid-column: 1 / -1; }
 </style>

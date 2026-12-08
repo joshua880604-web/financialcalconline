@@ -39,31 +39,31 @@ import { appPath } from '../lib/paths';
 
 <style>
   .payoff-goal { margin-top: 25px; border: 1px solid #dce4ef; border-radius: 7px; background: #fafbfd; }
-  summary { padding: 20px; color: var(--ink); font-size: 14px; font-weight: 500; }
+  summary { padding: 20px; color: var(--ink); font-size: var(--text-body); font-weight: 500; }
   .goal-body { padding: 0 20px 22px; }
-  .goal-intro { max-width: 790px; font-size: 12px; color: var(--muted); line-height: 1.8; margin-bottom: 21px; }
+  .goal-intro { max-width: 790px; font-size: var(--text-body); color: var(--muted); line-height: 1.8; margin-bottom: 21px; }
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-  legend { font-size: 12px; font-weight: 500; color: var(--ink); padding: 0; margin-bottom: 14px; }
+  legend { font-size: var(--text-reading); font-weight: 500; color: var(--ink); padding: 0; margin-bottom: 14px; }
   .goal-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; max-width: 460px; }
   .goal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 15px 22px; margin-top: 20px; }
-  .goal-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 11px; color: var(--muted); }
-  .goal-presets button { background: white; border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; color: var(--blue); font-size: 11px; }
+  .goal-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: var(--text-small); color: var(--muted); }
+  .goal-presets button { background: white; border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; color: var(--blue); font-size: var(--text-small); }
   .goal-presets button:hover { background: #eef2fc; }
   .goal-output { margin-top: 25px; padding-top: 22px; border-top: 1px solid var(--line); }
-  .goal-context { color: var(--ink); font-size: 13px; line-height: 1.8; }
-  .goal-change { font-size: 12px; color: var(--muted); line-height: 1.8; max-width: 850px; margin-top: 10px; }
+  .goal-context { color: var(--ink); font-size: var(--text-body); line-height: 1.8; }
+  .goal-change { font-size: var(--text-small); color: var(--muted); line-height: 1.8; max-width: 850px; margin-top: 10px; }
   .goal-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0 17px; }
   .goal-plans section { min-width: 0; border: 1px solid var(--line); border-radius: 5px; padding: 20px; background: white; }
   .goal-plans .goal-target-plan { background: #f1f4fc; }
-  .goal-plans h3 { font-size: 14px; letter-spacing: -.2px; margin-bottom: 18px; }
+  .goal-plans h3 { font-size: var(--text-reading); letter-spacing: -.2px; margin-bottom: 18px; }
   .goal-plans dl { margin: 0; }
   .goal-plans dl > div + div { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 14px; }
-  dt { font-size: 11px; color: var(--muted); }
-  dd { margin: 7px 0 0; color: var(--ink); font-size: 19px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
-  .goal-notes, .goal-assumptions { font-size: 11px; color: var(--muted); line-height: 1.8; max-width: 850px; }
-  .goal-apply { margin-top: 18px; font-size: 12px; }
+  dt { font-size: var(--text-small); color: var(--muted); }
+  dd { margin: 7px 0 0; color: var(--ink); font-size: 1.1875rem; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.4; overflow-wrap: anywhere; }
+  .goal-notes, .goal-assumptions { font-size: var(--text-small); color: var(--muted); line-height: 1.8; max-width: 850px; }
+  .goal-apply { margin-top: 18px; font-size: var(--text-small); }
   .goal-assumptions { margin-top: 18px; }
   .goal-assumptions a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 600px) { .goal-plans { grid-template-columns: 1fr; } }
-  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .goal-body { padding: 0 14px 18px; } .goal-plans section { padding: 16px; } dd { font-size: 20px; } }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: var(--text-body); } .goal-body { padding: 0 14px 18px; } .goal-plans section { padding: 16px; } dd { font-size: 1.25rem; } }
 </style>

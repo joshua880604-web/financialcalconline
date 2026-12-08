@@ -147,13 +147,13 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
   .recast-guide { padding-top: 12px; }
   .topic-section { padding-top: 48px; margin-top: 8px; }
   .section-heading { margin-bottom: 25px; }
-  h2 { font-size: 29px; letter-spacing: -.8px; max-width: 840px; }
+  h2 { font-size: 1.8125rem; letter-spacing: -.8px; max-width: 840px; }
   .section-heading > p { margin-top: 12px; }
-  p, dd, li { font-size: 14px; color: var(--muted); line-height: 1.85; }
+  p, dd, li { font-size: var(--text-reading); color: var(--muted); line-height: 1.85; }
   p { max-width: 850px; }
   p + p { margin-top: 13px; }
   a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-  h3 { font-size: 18px; letter-spacing: -.35px; }
+  h3 { font-size: 1.125rem; letter-spacing: -.35px; }
   .instruction-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 65px; align-items: start; }
   .instruction-steps { padding-left: 22px; margin: 0; }
   .instruction-steps li { padding-left: 8px; margin-bottom: 25px; }
@@ -161,44 +161,44 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
   .instruction-steps h3 { color: var(--ink); margin-bottom: 10px; }
   .instruction-steps li:last-child { margin-bottom: 0; }
   .statement-reference { background: #f6f8fc; padding: 25px; border-radius: 7px; }
-  .statement-reference h3 { font-size: 16px; }
+  .statement-reference h3 { font-size: var(--text-body); }
   dl { margin: 0; }
   .statement-reference dl { margin-top: 20px; }
   .statement-reference dl > div { margin-top: 18px; }
-  dt { font-size: 13px; font-weight: 500; color: var(--ink); }
+  dt { font-size: var(--text-body); font-weight: 500; color: var(--ink); }
   dd { margin: 6px 0 0; }
-  .statement-reference dd, .statement-reference p { font-size: 12px; }
+  .statement-reference dd, .statement-reference p { font-size: var(--text-body); }
   .statement-reference p { margin-top: 23px; }
   .result-definitions { max-width: 970px; }
   .result-definitions > div { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; padding-block: 20px; border-top: 1px solid var(--line); }
-  .result-definitions dt { font-size: 14px; }
+  .result-definitions dt { font-size: var(--text-body); }
   .result-definitions dd { margin: 0; }
   .formula-note { border-left: 3px solid var(--blue); background: #f6f8fc; padding: 23px 26px; margin-top: 20px; max-width: 970px; }
-  .formula-note h3 { margin-bottom: 12px; font-size: 16px; }
-  .formula-note p, .formula-note a { font-size: 13px; }
+  .formula-note h3 { margin-bottom: 12px; font-size: var(--text-body); }
+  .formula-note p, .formula-note a { font-size: var(--text-body); }
   .formula-note a { display: inline-block; margin-top: 13px; }
   .worked-example { padding: 29px 0 31px; border-top: 1px solid var(--line); }
   .worked-example:last-child { padding-bottom: 0; }
   .example-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 17px; }
-  .example-heading h3 { font-size: 22px; }
-  .example-heading .button { text-decoration: none; font-size: 12px; min-height: 41px; flex-shrink: 0; padding: 9px 14px; }
+  .example-heading h3 { font-size: 1.375rem; }
+  .example-heading .button { text-decoration: none; font-size: var(--text-small); min-height: 41px; flex-shrink: 0; padding: 9px 14px; }
   .example-table { margin-block: 23px 19px; border: 1px solid var(--line); border-radius: 6px; }
   table { min-width: 780px; table-layout: fixed; }
   thead th:first-child { width: 26%; }
-  .example-table thead th { font-size: 11px; }
+  .example-table thead th { font-size: var(--text-small); }
   .example-table tbody tr:last-child { background: #f1f4fc; }
   .example-table tbody tr:last-child th, .example-table tbody tr:last-child td { border-bottom: 0; }
   .decision-table { min-width: 700px; }
   .decision-table tbody td, .decision-table tbody th { white-space: normal; vertical-align: top; line-height: 1.7; }
   .example-takeaway { color: var(--ink); }
-  .example-note { font-size: 12px; }
+  .example-note { font-size: var(--text-small); }
   .example-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; padding-block: 24px; margin-block: 23px 19px; background: #f6f8fc; border-radius: 6px; padding-inline: 25px; }
-  .example-metrics dd { font-size: 23px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
-  .example-metrics small { display: block; font-size: 11px; color: var(--muted); margin-top: 5px; letter-spacing: 0; }
-  .scroll-note { display: none; margin-top: 17px; font-size: 11px; }
+  .example-metrics dd { font-size: 1.4375rem; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+  .example-metrics small { display: block; font-size: var(--text-small); color: var(--muted); margin-top: 5px; letter-spacing: 0; }
+  .scroll-note { display: none; margin-top: 17px; font-size: var(--text-small); }
   .decision-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 38px; margin-top: 25px; }
   .decision-options h3 { margin-bottom: 12px; }
-  .decision-options p { font-size: 13px; }
+  .decision-options p { font-size: var(--text-body); }
   .servicer-checklist { max-width: 900px; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 24px; }
   .servicer-checklist h3 { margin-bottom: 16px; }
   .servicer-checklist ul { margin: 0 0 17px; padding-left: 19px; }
@@ -215,18 +215,18 @@ const source = (id: string) => recastSources.find(item => item.id === id)!;
     .result-definitions > div { grid-template-columns: 1fr; gap: 9px; }
     .decision-options { grid-template-columns: 1fr; gap: 25px; }
     .example-metrics { gap: 20px; padding: 21px; }
-    .example-metrics dd { font-size: 19px; }
+    .example-metrics dd { font-size: 1.1875rem; }
   }
   @media (max-width: 600px) {
-    h2 { font-size: 25px; }
+    h2 { font-size: 1.5625rem; }
     .topic-section { padding-top: 36px; }
     .section-heading { margin-bottom: 22px; }
-    p, dd, li { font-size: 13px; }
+    p, dd, li { font-size: var(--text-reading); }
     .example-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
-    .example-heading h3 { font-size: 21px; }
+    .example-heading h3 { font-size: 1.3125rem; }
     .example-metrics { grid-template-columns: 1fr; gap: 17px; }
     .example-metrics > div + div { border-top: 1px solid var(--line); padding-top: 14px; }
-    .example-metrics dd { font-size: 24px; }
+    .example-metrics dd { font-size: 1.5rem; }
     .formula-note { padding: 20px; }
   }
 </style>
