@@ -22,9 +22,10 @@ const initial = {
 }[mode];
 ---
 <section class:list={['planner', `planner--${mode}`, { 'planner--compact': compact }]} data-planner data-mode={mode} data-compact={compact} aria-label="Mortgage calculator">
+  <p class="calculator-availability" data-calculator-availability role="status">Enable JavaScript to enter your own numbers. You can read the <a href={compact ? appPath('/methodology/') : `#${mode}-examples`}>{compact ? 'calculation guide' : 'worked examples below'}</a>.</p>
   {compact && <div class="preview-tabs"><span>Mortgage recast</span><a href={appPath('/mortgage/extra-payments/')}>Extra payments</a><a href={appPath('/mortgage/refinance-break-even/')}>Refinance</a></div>}
   <div class="planner-layout">
-    <form class="loan-form" novalidate>
+    <form class="loan-form" novalidate inert>
       <div class="form-heading"><h2>{compact ? 'Start with your numbers' : 'Your current mortgage'}</h2><button type="button" class="text-button" data-reset>Reset</button></div>
       {!compact && <div class="example-session" data-example-session hidden>
         <p class="loaded-example" data-example-status role="status" hidden></p>
@@ -96,6 +97,8 @@ const initial = {
 </script>
 
 <style>
+  .calculator-availability { margin: 20px; padding: 14px 16px; background: #f1f4fc; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+  .calculator-availability a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .statement-details { border-block: 1px solid var(--line); padding-block: 5px; }
   .statement-details summary { font-size: 11px; color: var(--blue); padding-block: 6px; gap: 10px; }
   .statement-details .field { margin-top: 10px; }

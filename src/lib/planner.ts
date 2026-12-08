@@ -6,6 +6,7 @@ import { trackCalculatorEvent } from './analytics';
 import { mountRefinanceOffers } from './refinance-offer-ui';
 import { netTransactionCosts } from './refinance-offers';
 import { paymentFunding } from './payment-funding';
+import { focusFormError, showFormFieldErrors } from './form-validation';
 
 interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
@@ -87,6 +88,7 @@ function drawChart(canvas: HTMLCanvasElement, series: ChartSeries[]) {
 }
 
 function mountPlanner(root: HTMLElement) {
+  if (root.dataset.plannerReady === 'true') return;
   const form = root.querySelector<HTMLFormElement>('form.loan-form')!;
   const budgetForm = root.querySelector<HTMLFormElement>('[data-budget-form]');
   const budgetDetails = root.querySelector<HTMLDetailsElement>('[data-budget-comparison]');
@@ -228,8 +230,9 @@ function mountPlanner(root: HTMLElement) {
     const output = root.querySelector<HTMLElement>('[data-budget-output]')!;
     const download = root.querySelector<HTMLButtonElement>('[data-budget-download]')!;
     try {
+      const validFields = showFormFieldErrors(budgetForm);
       if (root.classList.contains('planner--invalid')) throw new Error('Update the current mortgage inputs above before comparing the cash budget.');
-      if (!budgetForm.checkValidity()) throw new Error('Check the cash-budget inputs and use values within the shown limits.');
+      if (!validFields) throw new Error('Check the marked cash-budget fields.');
       if (!field('years')!.value.trim()) throw new Error('Enter the contractual remaining term above. The recast option needs it, even when you use a statement payment.');
       const holdingMonths = Math.round(value('budgetYears') * 12);
       const recastFee = mode === 'recast' ? value('fees') : value('budgetRecastFee');
@@ -260,11 +263,12 @@ function mountPlanner(root: HTMLElement) {
     const output = root.querySelector<HTMLElement>('[data-recast-goal-output]')!;
     const apply = root.querySelector<HTMLButtonElement>('[data-recast-goal-apply]')!;
     try {
+      const validFields = showFormFieldErrors(goalForm!);
       // The existing principal payment is being replaced, so it need not be valid.
       if (['balance', 'rate', 'years', 'payment', 'fees', 'recastExtra'].some(name => !(field(name) as HTMLInputElement).checkValidity())) {
         throw new Error('Check your current balance, rate, contractual term, statement payment, fee and monthly extra above.');
       }
-      if (!goalForm!.checkValidity()) throw new Error('Enter a target monthly P&I between $0.01 and $50,000,000, with no more than two decimal places.');
+      if (!validFields) throw new Error('Enter a target monthly P&I between $0.01 and $50,000,000, with no more than two decimal places.');
       const loan = currentLoan();
       amortize(loan); // Validate any statement payment without using it as the target.
       recastGoal = minimumRecastPrincipal(loan, value('targetPayment'));
@@ -299,8 +303,9 @@ function mountPlanner(root: HTMLElement) {
     const output = root.querySelector<HTMLElement>('[data-goal-output]')!;
     const apply = root.querySelector<HTMLButtonElement>('[data-goal-apply]')!;
     try {
+      const validFields = showFormFieldErrors(goalForm);
       if (root.classList.contains('planner--invalid') || !form.checkValidity()) throw new Error('Update the current mortgage and payment inputs above before finding a payoff target.');
-      if (!goalForm.checkValidity()) throw new Error('Enter whole years from 0 to 50 and additional months from 0 to 11. Choose at least one month and no more than 50 years in total.');
+      if (!validFields) throw new Error('Enter whole years from 0 to 50 and additional months from 0 to 11. Choose at least one month and no more than 50 years in total.');
       const currentPlan = pendingSchedule;
       if (!currentPlan) throw new Error('Update your current extra-payment plan above before comparing a payoff target.');
       const target = value('goalYears') * 12 + value('goalMonths');
@@ -377,7 +382,7 @@ function mountPlanner(root: HTMLElement) {
     const download = root.querySelector<HTMLButtonElement>('[data-download]');
     try {
       (field('years') as HTMLInputElement).required = mode === 'recast' || !field('payment')!.value.trim();
-      if (!form.checkValidity()) throw new Error('Check the highlighted inputs. Enter a balance above zero and use values within the shown limits.');
+      if (!showFormFieldErrors(form)) throw new Error('Check the marked fields above. Enter a balance above zero and use values within the shown limits.');
       const balance = value('balance');
       const rate = value('rate');
       const loan = currentLoan();
@@ -503,6 +508,7 @@ function mountPlanner(root: HTMLElement) {
     startCalculator();
     render();
     recordCalculation();
+    focusFormError(form, root.querySelector<HTMLElement>('[data-error]')!);
     if (window.matchMedia('(max-width: 600px)').matches && !root.classList.contains('planner--invalid')) {
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       root.querySelector('.results')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
@@ -611,7 +617,7 @@ function mountPlanner(root: HTMLElement) {
     recordCalculation();
   }));
   budgetDetails?.addEventListener('toggle', () => { renderBudget(); saveInputs(); });
-  budgetForm?.addEventListener('submit', event => { event.preventDefault(); renderBudget(); });
+  budgetForm?.addEventListener('submit', event => { event.preventDefault(); renderBudget(); focusFormError(budgetForm, root.querySelector<HTMLElement>('[data-budget-error]')!, form); });
   budgetForm?.addEventListener('input', () => { markUserNumbers(); renderBudget(); });
   root.querySelectorAll<HTMLButtonElement>('[data-budget-years]').forEach(button => button.addEventListener('click', () => {
     markUserNumbers();
@@ -619,7 +625,7 @@ function mountPlanner(root: HTMLElement) {
     renderBudget();
   }));
   goalDetails?.addEventListener('toggle', () => { renderGoal(); saveInputs(); });
-  goalForm?.addEventListener('submit', event => { event.preventDefault(); renderGoal(); });
+  goalForm?.addEventListener('submit', event => { event.preventDefault(); renderGoal(); focusFormError(goalForm, root.querySelector<HTMLElement>(mode === 'recast' ? '[data-recast-goal-error]' : '[data-goal-error]')!, form); });
   goalForm?.addEventListener('input', () => renderGoal());
   root.querySelectorAll<HTMLButtonElement>('[data-goal-years]').forEach(button => button.addEventListener('click', () => {
     field('goalYears')!.value = button.dataset.goalYears!;
@@ -725,6 +731,11 @@ function mountPlanner(root: HTMLElement) {
   render();
   updateExamplePanel();
   openRequestedSchedule();
+  // Enable inputs only after all submission handlers are installed. Without
+  // JavaScript, native forms must not put loan values into a GET request.
+  root.querySelectorAll<HTMLFormElement>('form').forEach(form => { form.inert = false; });
+  root.querySelector<HTMLElement>('[data-calculator-availability]')!.hidden = true;
+  root.dataset.plannerReady = 'true';
 }
 
 export function mountPlanners() {

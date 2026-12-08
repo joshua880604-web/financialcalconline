@@ -5,7 +5,7 @@ import { appPath } from '../lib/paths';
   <summary>Find extra for a payoff target<span aria-hidden="true">+</span></summary>
   <div class="goal-body">
     <p class="goal-intro">Choose when you want to finish paying this loan. Preview the minimum modeled monthly extra and compare it with your current extra-payment plan, using the same yearly and one-time entries above.</p>
-    <form data-goal-form novalidate>
+    <form data-goal-form novalidate inert>
       <fieldset><legend>Target repayment period</legend><div class="goal-fields">
         <label class="field">Years<div class="input-wrap"><input name="goalYears" type="number" min="0" max="50" step="1" value="10" required inputmode="numeric" /><span>years</span></div></label>
         <label class="field">Additional months<div class="input-wrap"><input name="goalMonths" type="number" min="0" max="11" step="1" value="0" required inputmode="numeric" /><span>months</span></div></label>

@@ -3,6 +3,7 @@ import type { OfferComparison, RefinanceOffer } from './refinance-offers';
 import type { Loan } from './mortgage';
 import { duration, money } from './format';
 import { trackCalculatorEvent } from './analytics';
+import { focusFormError, showFormFieldErrors } from './form-validation';
 
 interface OfferHooks {
   loan(): Loan;
@@ -46,7 +47,7 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
   function render() {
     if (!details!.open) { comparison = null; return; }
     try {
-      if (!form!.checkValidity()) throw new Error('Check both offers: rates must be 0–25%, terms 1–50 whole years, and charges and credits $0–$1,000,000 with no more than two decimal places.');
+      if (!showFormFieldErrors(form!)) throw new Error('Check the marked offer fields: rates must be 0–25%, terms 1–50 whole years, and charges and credits $0–$1,000,000 with no more than two decimal places.');
       const a = readOffer('a'); const b = readOffer('b');
       comparison = compareRefinanceOffers(hooks.loan(), a, b, hooks.holdingMonths());
       for (const [id, quote] of [['a', a], ['b', b]] as const) {
@@ -88,7 +89,7 @@ export function mountRefinanceOffers(root: HTMLElement, hooks: OfferHooks) {
   const recordCompare = () => { if (comparison) { hooks.start(); trackCalculatorEvent('refinance_offer_compare', 'refinance', false); } };
   details.addEventListener('toggle', () => { render(); hooks.persist(); });
   form.addEventListener('input', () => { copyStatus.hidden = true; render(); });
-  form.addEventListener('submit', event => { event.preventDefault(); render(); recordCompare(); });
+  form.addEventListener('submit', event => { event.preventDefault(); render(); recordCompare(); focusFormError(form, error, root.querySelector<HTMLFormElement>('.loan-form')!); });
   root.querySelectorAll<HTMLButtonElement>('[data-offers-years]').forEach(button => button.addEventListener('click', () => { hooks.changeHoldingYears(Number(button.dataset.offersYears)); render(); recordCompare(); }));
   timelineRows.addEventListener('click', event => {
     const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-offers-horizon]') : null;

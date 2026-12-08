@@ -110,8 +110,10 @@ button { border: 0; }
 .form-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; font-size: 10px; color: #78869a; }
 .privacy-dot { width: 5px; height: 5px; border-radius: 50%; background: #72918a; }
 .form-error { font-size: 12px; line-height: 1.5; color: #a33d39; background: #fff1ef; padding: 10px; margin-top: 14px; border-radius: 5px; }
+.field--invalid .input-wrap, .field--invalid select { border-color: #a33d39; box-shadow: 0 0 0 1px #a33d3920; }
+.field-error { color: #a33d39; font-size: 11px; font-weight: 400; line-height: 1.6; }
 .planner--invalid .results { opacity: .4; }
-.planner--invalid .comparison-details { opacity: .4; }
+.planner--invalid .comparison-table, .planner--invalid .horizon-detail { opacity: .4; }
 .planner--invalid input:invalid { color: #a33d39; }
 .results { padding: 30px 33px 23px; min-width: 0; }
 .results-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; color: #728398; }

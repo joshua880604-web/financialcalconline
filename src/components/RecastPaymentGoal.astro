@@ -5,7 +5,7 @@ import { appPath } from '../lib/paths';
   <summary>Find principal for my target payment<span aria-hidden="true">+</span></summary>
   <div class="target-body">
     <p class="target-intro">Use your balance, interest rate and remaining contractual term above. Enter the monthly principal and interest you want after a recast; the preview keeps your current plan in place until you choose to apply it.</p>
-    <form data-goal-form novalidate>
+    <form data-goal-form novalidate inert>
       <label class="field target-field">Target required monthly P&amp;I<div class="input-wrap"><span>$</span><input name="targetPayment" type="number" min="0.01" max="50000000" step="0.01" value="2000" required inputmode="decimal" aria-describedby="recast-target-help" /></div></label>
       <p id="recast-target-help" class="target-note">Exclude escrow, mortgage insurance and voluntary extra payments.</p>
       <button class="button button--dark target-calculate" type="submit">Calculate principal needed</button>

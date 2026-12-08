@@ -9,7 +9,7 @@ const cards = [{ id: 'a', label: 'Offer A', offer: refinanceOfferExamples.points
   <div class="offers-body">
     <p class="offers-intro">Use the current mortgage and holding period above. The starting rates and costs are hypothetical examples; replace them with your written quotes. Previewing leaves the main offer in place until you choose Apply.</p>
     <p class="offers-period">Compare after <strong data-offers-period>5 years</strong>. <a href="#refinance-holding-period">Change the holding period</a>, or try <span class="offers-period-presets">{[3, 5, 10].map(years => <button type="button" data-offers-years={years}>{years} years</button>)}</span></p>
-    <form data-offers-form novalidate>
+    <form data-offers-form novalidate inert>
       <p class="offers-help" id="offers-cost-help">Charges include discount points once, before credits. Subtract only the lender credit applicable to those charges. Escrow, prepaids and daily-interest adjustments stay outside this comparison. <a href="#refinance-points-credits">See points and credit examples</a>.</p>
       <div class="offers-cards">{cards.map(({ id, label, offer }) => <fieldset>
         <legend>{label}</legend>

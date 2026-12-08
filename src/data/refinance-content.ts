@@ -10,7 +10,7 @@ const holding5 = refinanceWorkedExample(refinanceExampleInputs['hold-5']);
 const longer = refinanceWorkedExample(refinanceExampleInputs['longer-term']);
 const pointsThree = compareRefinanceOffers(offerExampleLoan, refinanceOfferExamples.points, refinanceOfferExamples.noPoints, 36);
 const pointsFive = compareRefinanceOffers(offerExampleLoan, refinanceOfferExamples.points, refinanceOfferExamples.noPoints, 60);
-export const refinanceUpdatedOn = '2026-12-07';
+export const refinanceUpdatedOn = '2026-12-08';
 
 export const refinanceSources = [
   mortgageSources.estimate, mortgageSources.points, mortgageSources.rate, mortgageSources.penalty,

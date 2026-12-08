@@ -6,7 +6,7 @@ import { minimumExtraMonthly } from '../lib/mortgage';
 const monthly200 = extraWorkedExample(extraExampleInputs['monthly-200']);
 const oneYearlyPayment = extraWorkedExample(extraExampleInputs['one-yearly-month-12']);
 const tenYearGoal = minimumExtraMonthly({ balance: 350000, annualRate: 6.5, months: 300 }, 120);
-export const extraUpdatedOn = '2026-12-07';
+export const extraUpdatedOn = '2026-12-08';
 
 export const extraSources = [
   mortgageSources.fannie, mortgageSources.penalty, mortgageSources.payment, mortgageSources.rate,

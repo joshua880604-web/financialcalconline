@@ -2,7 +2,7 @@ import { mortgageSources } from './mortgage-sources';
 import { recastExampleInputs } from './recast-examples';
 import { money } from '../lib/format';
 const targetExample = recastExampleInputs['target-2000'];
-export const recastUpdatedOn = '2026-12-07';
+export const recastUpdatedOn = '2026-12-08';
 
 export const recastSources = [
   mortgageSources.fannie, mortgageSources.chase,
