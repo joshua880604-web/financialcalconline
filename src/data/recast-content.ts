@@ -14,7 +14,7 @@ export const recastFaqs = [
   {
     q: 'Can I estimate the principal needed for a target recast payment?',
     related: { href: '#recast-payment-target', label: 'Find principal for your own payment target' },
-    a: `Yes. Enter your loan above, then open Find principal for my target payment. The helper searches whole-cent principal reductions using the rounded payment formula and previews the principal, required P&I and cash including the entered fee. Apply it only when you want to replace the one-time principal payment. The separate fixed $2,000 example uses the inverse formula and estimates ${money(targetExample.lump, 2)} toward principal, plus an assumed ${money(targetExample.fees)} fee; rounding can make it differ slightly from the helper. Neither result establishes a lender minimum or approval. Escrow and mortgage insurance are separate.`,
+    a: `Yes. Enter your loan above, then open Find principal for my target payment. Compare your entered plan with the target preview: principal reduction, required P&I, planned P&I plus monthly extras, and cash including the fee. Apply replaces the one-time principal amount; an amount already in use needs no further application. Restore previous inputs returns to the saved plan. The separate fixed $2,000 example uses the inverse formula and estimates ${money(targetExample.lump, 2)} toward principal, plus an assumed ${money(targetExample.fees)} fee; rounding can make it differ slightly from the helper. Neither result establishes a lender minimum or approval. Escrow and mortgage insurance are separate.`,
   },
   {
     q: 'Is recasting a mortgage worth it?',

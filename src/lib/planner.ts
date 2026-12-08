@@ -277,6 +277,24 @@ function mountPlanner(root: HTMLElement) {
       set('recast-goal-principal', money(principal, 2));
       set('recast-goal-payment', `${money(recastGoal.monthlyPayment, 2)}/mo`);
       set('recast-goal-cash', money(principal + fee, 2));
+      set('recast-goal-planned', `${money(recastGoal.monthlyPayment + value('recastExtra'), 2)}/mo`);
+      const currentPlan = pendingSchedule;
+      const validCurrent = !!currentPlan && !root.classList.contains('planner--invalid');
+      root.querySelector<HTMLElement>('[data-recast-current-output]')!.hidden = !validCurrent;
+      root.querySelector<HTMLElement>('[data-recast-current-unavailable]')!.hidden = validCurrent;
+      if (validCurrent && currentPlan) {
+        set('recast-current-principal', money(value('lump'), 2));
+        set('recast-current-payment', `${money(currentPlan.monthlyPayment, 2)}/mo`);
+        set('recast-current-planned', `${money(currentPlan.monthlyPayment + value('recastExtra'), 2)}/mo`);
+        set('recast-current-cash', money(value('lump') + value('fees'), 2));
+        const cashChange = Math.round((principal + fee - value('lump') - value('fees')) * 100) / 100;
+        const paymentChange = Math.round((recastGoal.monthlyPayment - currentPlan.monthlyPayment) * 100) / 100;
+        const cashMeaning = cashChange === 0 ? 'uses the same upfront cash' : `uses ${money(Math.abs(cashChange), 2)} ${cashChange > 0 ? 'more' : 'less'} upfront cash`;
+        const paymentMeaning = paymentChange === 0 ? 'keeps the same required P&I' : `makes required P&I ${money(Math.abs(paymentChange), 2)} ${paymentChange < 0 ? 'lower' : 'higher'} each month`;
+        set('recast-goal-change', principal > 0 ? `Compared with your entered recast plan, the target preview ${cashMeaning} and ${paymentMeaning}.` : 'This model target needs no principal reduction or action fee. Your entered plan stays in place; confirm the actual required payment with your servicer.');
+      } else {
+        set('recast-goal-change', 'A valid target preview can replace the invalid principal amount. Correct the entered amount to see a before-and-after comparison.');
+      }
       set('recast-goal-context', principal > 0
         ? `Using ${money(loan.balance, 2)} at ${loan.annualRate}% with ${duration(loan.months)} remaining, this principal reduction puts modeled required P&I at or below ${money(value('targetPayment'), 2)} per month.`
         : `The modeled payment for your current balance, rate and contractual term is already at or below ${money(value('targetPayment'), 2)}. No principal reduction or recast fee is needed to meet this model target; your plan has not changed.`);
@@ -285,7 +303,9 @@ function mountPlanner(root: HTMLElement) {
         : 'This compares P&I recalculated from the remaining contractual term. If your statement payment differs, confirm the actual required amount with your servicer. An unchanged model target does not approve a change to your bill.');
       output.hidden = false;
       error.hidden = true;
-      apply.disabled = principal === 0;
+      const alreadyApplied = validCurrent && principal > 0 && principal === value('lump');
+      apply.disabled = principal === 0 || alreadyApplied;
+      apply.textContent = alreadyApplied ? 'Already using this principal amount' : 'Use this principal amount';
     } catch (caught) {
       recastGoal = null;
       error.textContent = caught instanceof Error ? caught.message : 'Check the payment target and try again.';
@@ -641,7 +661,7 @@ function mountPlanner(root: HTMLElement) {
   }));
   root.querySelector('[data-recast-goal-apply]')?.addEventListener('click', () => {
     renderGoal();
-    if (!recastGoal || recastGoal.principalPayment === 0) return;
+    if (!recastGoal || recastGoal.principalPayment === 0 || recastGoal.principalPayment === value('lump')) return;
     clearCalculationEvent();
     rememberPreviousInputs();
     startCalculator();
