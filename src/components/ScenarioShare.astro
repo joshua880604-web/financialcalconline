@@ -1,0 +1,35 @@
+---
+interface Props { mode: 'recast' | 'extra' | 'refinance'; }
+const { mode } = Astro.props;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+---
+<details class="scenario-share" id={`${mode}-share`} data-scenario-share data-page-url={pageUrl}>
+  <summary>Share this calculation<span aria-hidden="true">+</span></summary>
+  <div class="share-body">
+    <p>Reopen the current inputs and any open target, offer or cash-budget comparisons. Targets stay previews until applied; results recalculate when the link is opened.</p>
+    <p class="share-privacy" id={`${mode}-share-privacy`}>Calculation links contain the included loan amounts, rates and payments in readable form. Anyone with the link can view them. To share without your numbers, copy the page link.</p>
+    <div class="share-actions">
+      <button type="button" class="button button--primary" data-share-copy disabled aria-describedby={`${mode}-share-privacy`}>Copy calculation link</button>
+      <button type="button" class="button button--outline" data-share-native hidden disabled aria-describedby={`${mode}-share-privacy`}>Share calculation…</button>
+      <button type="button" class="button button--outline" data-share-page disabled>Copy page link</button>
+    </div>
+    <p class="share-status" data-share-status role="status" hidden></p>
+    <label class="share-link" data-share-fallback hidden>Link to copy<input type="url" readonly data-share-link spellcheck="false" aria-label="Generated share link" /><span>Select the link and copy it with your browser or keyboard.</span></label>
+    <p class="share-note">The calculation link is created in your browser. Its data is in the # fragment, which is not included in the page request. The link is not encrypted. Use the schedule CSV for a fixed record of results.</p>
+  </div>
+</details>
+<style>
+  .scenario-share { margin: 22px 0; border: 1px solid var(--line); border-radius: 6px; background: #fafbfd; }
+  summary { padding: 18px 20px; font-size: 14px; font-weight: 500; }
+  .share-body { padding: 0 20px 20px; }
+  p { font-size: 12px; line-height: 1.8; color: var(--muted); max-width: 850px; }
+  .share-privacy { margin-top: 12px; color: var(--ink); }
+  .share-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .button { min-height: 44px; font-size: 12px; }
+  .share-status { margin-top: 14px; color: var(--ink); }
+  .share-link { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--ink); }
+  input { width: 100%; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--ink); font-size: 12px; }
+  .share-link span, .share-note { font-size: 11px; color: var(--muted); line-height: 1.8; }
+  .share-note { margin-top: 15px; }
+  @media (max-width: 480px) { summary { padding: 16px; font-size: 13px; } .share-body { padding: 0 14px 18px; } .share-actions { flex-direction: column; align-items: stretch; } }
+</style>

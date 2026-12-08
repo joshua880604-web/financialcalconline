@@ -19,7 +19,7 @@ const updatedPages: Record<string, string> = {
   '/mortgage/extra-payments/': extraUpdatedOn,
   '/mortgage/refinance-break-even/': refinanceUpdatedOn,
   '/methodology/': '2026-12-08',
-  '/about/': '2026-12-07',
+  '/about/': '2026-12-08',
   '/editorial-policy/': '2026-12-04',
 };
 

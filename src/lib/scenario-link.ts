@@ -1,0 +1,68 @@
+export type CalculatorMode = 'recast' | 'extra' | 'refinance';
+export interface SharedScenario {
+  version: 1;
+  calculator: CalculatorMode;
+  inputs: Record<string, string | boolean>;
+  panels: { budget: boolean; goal: boolean; offers: boolean };
+}
+
+export const scenarioPrefix = '#scenario=';
+export const maxScenarioLength = 8000;
+const mainFields: Record<CalculatorMode, string[]> = {
+  recast: ['balance', 'rate', 'years', 'payment', 'lump', 'fees', 'recastExtra'],
+  extra: ['balance', 'rate', 'years', 'payment', 'extra', 'annual', 'annualMonth', 'lump', 'lumpMonth'],
+  refinance: ['balance', 'rate', 'years', 'payment', 'newRate', 'newYears', 'fees', 'financeFees', 'holdYears'],
+};
+const budgetFields = ['cashBudget', 'budgetYears', 'budgetRate', 'budgetTerm', 'budgetFees'];
+const offerFields = ['offeraRate', 'offeraYears', 'offeraCharges', 'offeraCredit', 'offeraFinanced', 'offerbRate', 'offerbYears', 'offerbCharges', 'offerbCredit', 'offerbFinanced'];
+const booleans = new Set(['financeFees', 'offeraFinanced', 'offerbFinanced']);
+const invalid = () => new Error('This calculation link is invalid or uses an unsupported version.');
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+const exactKeys = (value: Record<string, unknown>, keys: string[]) => Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+
+export function scenarioFields(mode: CalculatorMode, panels: SharedScenario['panels']): string[] {
+  return [
+    ...mainFields[mode],
+    ...(panels.budget ? [...budgetFields, ...(mode === 'recast' ? [] : ['budgetRecastFee', 'budgetRecastExtra'])] : []),
+    ...(panels.goal ? mode === 'recast' ? ['targetPayment'] : ['goalYears', 'goalMonths'] : []),
+    ...(panels.offers ? offerFields : []),
+  ];
+}
+
+function validate(value: unknown, expectedMode: CalculatorMode): SharedScenario {
+  if (!record(value) || !exactKeys(value, ['version', 'calculator', 'inputs', 'panels']) || value.version !== 1 || value.calculator !== expectedMode) throw invalid();
+  if (!Object.hasOwn(mainFields, expectedMode) || !record(value.inputs) || !record(value.panels) || !exactKeys(value.panels, ['budget', 'goal', 'offers'])) throw invalid();
+  const panels = value.panels;
+  if (Object.values(panels).some(flag => typeof flag !== 'boolean') || (expectedMode === 'refinance' && panels.goal) || (expectedMode !== 'refinance' && panels.offers)) throw invalid();
+  const flags = { budget: panels.budget as boolean, goal: panels.goal as boolean, offers: panels.offers as boolean };
+  const fields = scenarioFields(expectedMode, flags);
+  if (!exactKeys(value.inputs, fields)) throw invalid();
+  const inputs: SharedScenario['inputs'] = {};
+  for (const key of fields) {
+    const input = value.inputs[key];
+    if (booleans.has(key)) {
+      if (typeof input !== 'boolean') throw invalid();
+    } else {
+      if (typeof input !== 'string' || input.length > 40) throw invalid();
+      if (input === '' && ['payment', 'years'].includes(key)) { inputs[key] = input; continue; }
+      if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(input) || !Number.isFinite(Number(input)) || Number(input) > 50000000) throw invalid();
+    }
+    inputs[key] = input;
+  }
+  return { version: 1, calculator: expectedMode, inputs, panels: flags };
+}
+
+export function encodeScenario(scenario: SharedScenario): string {
+  const clean = validate(scenario, scenario.calculator);
+  const hash = scenarioPrefix + btoa(JSON.stringify(clean)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  if (hash.length > maxScenarioLength) throw invalid();
+  return hash;
+}
+
+export function decodeScenario(hash: string, expectedMode: CalculatorMode): SharedScenario {
+  if (!hash.startsWith(scenarioPrefix) || hash.length > maxScenarioLength) throw invalid();
+  const body = hash.slice(scenarioPrefix.length);
+  if (!body || !/^[a-zA-Z0-9_-]+$/.test(body)) throw invalid();
+  try { return validate(JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/'))), expectedMode); }
+  catch { throw invalid(); }
+}

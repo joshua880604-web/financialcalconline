@@ -7,6 +7,7 @@ import PayoffGoal from './PayoffGoal.astro';
 import ExtraPaymentFunding from './ExtraPaymentFunding.astro';
 import RecastPaymentGoal from './RecastPaymentGoal.astro';
 import RefinanceOffers from './RefinanceOffers.astro';
+import ScenarioShare from './ScenarioShare.astro';
 interface Props { mode: 'recast' | 'extra' | 'refinance'; compact?: boolean; }
 const { mode, compact = false } = Astro.props;
 const payment = monthlyPayment(350000, 6.5, 300);
@@ -30,7 +31,7 @@ const initial = {
       {!compact && <div class="example-session" data-example-session hidden>
         <p class="loaded-example" data-example-status role="status" hidden></p>
         <button type="button" class="text-button" data-restore-inputs hidden>Restore previous inputs</button>
-        <p class="field-help" data-restore-help hidden>Restore the inputs from before your first {mode === 'refinance' ? 'offer application or worked example' : 'target application or worked example'} in this tab, including your comparison settings.</p>
+        <p class="field-help" data-restore-help hidden>Restore the inputs from before your first {mode === 'refinance' ? 'offer application, shared calculation or worked example' : 'target application, shared calculation or worked example'} in this tab, including your comparison settings.</p>
       </div>}
       <div class="field-grid">
         <label class="field field--full">Remaining loan balance<div class="input-wrap"><span>$</span><input name="balance" type="number" min="1" max="50000000" step="0.01" value="350000" required inputmode="decimal" /></div></label>
@@ -76,12 +77,14 @@ const initial = {
       <div class="chart-heading"><span data-chart-heading>Your remaining balance</span><span class="chart-legend"><i class="legend-original"></i>Current loan<i class="legend-new"></i><span data-series-label>{initial.series}</span></span></div>
       <div class="chart-container"><canvas data-chart role="img" aria-label="Projected loan balance over time for your current loan and alternative plan"></canvas></div>
       <p class="chart-caption" data-chart-caption>{initial.caption}</p>
+      {!compact && <button type="button" class="text-button results-share" data-share-open disabled>Share this calculation <span aria-hidden="true">↗</span></button>}
       {compact && <a class="preview-detail" href={appPath('/mortgage/recast/')}>Explore your full recast comparison <span class="arrow" aria-hidden="true">↗</span></a>}
     </div>
   </div>
   {!compact && <div class="comparison-details">
     <div class="detail-heading"><div><h2>Look at the whole picture.</h2><p data-table-description>Compare the monthly commitment and the interest ahead.</p></div><button type="button" class="button button--outline" data-download>Download schedule <span aria-hidden="true">↓</span></button></div>
     <div class="table-scroll"><table class="comparison-table"><caption class="sr-only">Your mortgage scenario comparison</caption><thead><tr><th scope="col">Your options</th><th scope="col">Monthly principal & interest</th><th scope="col">Remaining interest</th><th scope="col">Paid off in</th></tr></thead><tbody data-comparison></tbody></table></div>
+    <ScenarioShare mode={mode} />
     {mode === 'refinance' && <div class="horizon-detail" data-horizon></div>}
     {mode === 'extra' && <><ExtraPaymentFunding /><PayoffGoal /></>}
     {mode === 'recast' && <RecastPaymentGoal />}
@@ -97,6 +100,7 @@ const initial = {
 </script>
 
 <style>
+  .results-share { margin-top: 12px; color: var(--blue); min-height: 44px; padding-left: 0; }
   .calculator-availability { margin: 20px; padding: 14px 16px; background: #f1f4fc; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; line-height: 1.8; color: var(--muted); }
   .calculator-availability a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
   .statement-details { border-block: 1px solid var(--line); padding-block: 5px; }

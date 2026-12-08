@@ -2,6 +2,7 @@
 import { appPath } from '../lib/paths';
 import BackToTop from '../components/BackToTop.astro';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
+import IncomingScenario from '../components/IncomingScenario.astro';
 import '../styles/global.css';
 interface Props {
   title: string;
@@ -83,6 +84,7 @@ const navigation = [
     {publishedAt && updatedAt && <meta property="article:modified_time" content={updatedAt} />}
     <script type="application/ld+json" set:html={structuredData} />
     <link rel="icon" href={appPath('/favicon.svg')} type="image/svg+xml" />
+    {path.includes('/mortgage/') && <IncomingScenario />}
     <GoogleAnalytics />
   </head>
   <body>

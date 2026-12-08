@@ -7,6 +7,9 @@ import { mountRefinanceOffers } from './refinance-offer-ui';
 import { netTransactionCosts } from './refinance-offers';
 import { paymentFunding } from './payment-funding';
 import { focusFormError, showFormFieldErrors } from './form-validation';
+import { scenarioFields } from './scenario-link';
+import type { CalculatorMode, SharedScenario } from './scenario-link';
+import { mountScenarioSharing } from './scenario-sharing';
 
 interface Scenario { label: string; schedule: Schedule; extraMonthly?: number; }
 interface ChartSeries { label: string; schedule: Schedule; color: string; }
@@ -105,6 +108,8 @@ function mountPlanner(root: HTMLElement) {
   const canvas = root.querySelector<HTMLCanvasElement>('[data-chart]')!;
   const mode = root.dataset.mode!;
   const compact = root.dataset.compact === 'true';
+  let sharing: ReturnType<typeof mountScenarioSharing> = null;
+  let importingScenario = false;
   let scenarios: Scenario[] = [];
   let series: ChartSeries[] = [];
   let budgetScenarios: CashBudgetScenario[] = [];
@@ -185,13 +190,17 @@ function mountPlanner(root: HTMLElement) {
     panel.hidden = status.hidden && previousInputs === null;
   }
 
-  function rememberPreviousInputs() {
-    if (previousInputs) return;
-    previousInputs = {
+  function captureInputs(): PreviousInputs {
+    return {
       fields: Object.fromEntries(inputElements().map(input => [input.name, input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value])),
       statementOpen: statementDetails.open, budgetOpen: budgetDetails?.open ?? false, goalOpen: goalDetails?.open ?? false,
       offersOpen: offersDetails?.open ?? false,
     };
+  }
+
+  function rememberPreviousInputs(snapshot?: PreviousInputs) {
+    if (previousInputs) return;
+    previousInputs = snapshot ?? captureInputs();
     try { sessionStorage.setItem(previousInputsKey, JSON.stringify(previousInputs)); } catch { /* In-memory recovery remains available. */ }
   }
 
@@ -201,6 +210,8 @@ function mountPlanner(root: HTMLElement) {
   }
 
   function saveInputs() {
+    if (importingScenario) return;
+    sharing?.refresh();
     const shared = savedInputs('financial-calc:loan');
     const specific = savedInputs(`financial-calc:${mode}`);
     for (const input of inputElements()) {
@@ -751,6 +762,58 @@ function mountPlanner(root: HTMLElement) {
   render();
   updateExamplePanel();
   openRequestedSchedule();
+  if (!compact) {
+    const activePanels = () => ({ budget: budgetDetails?.open ?? false, goal: goalDetails?.open ?? false, offers: offersDetails?.open ?? false });
+    const validSharedView = () => !root.classList.contains('planner--invalid') && [
+      [budgetDetails, '[data-budget-error]'],
+      [goalDetails, mode === 'recast' ? '[data-recast-goal-error]' : '[data-goal-error]'],
+      [offersDetails, '[data-offers-error]'],
+    ].every(([panel, selector]) => !(panel instanceof HTMLDetailsElement && panel.open) || root.querySelector<HTMLElement>(selector as string)?.hidden === true);
+    const applySnapshot = (snapshot: PreviousInputs) => {
+      form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset();
+      for (const input of inputElements()) {
+        const stored = snapshot.fields[input.name];
+        if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = stored === true;
+        else if (typeof stored === 'string') input.value = stored;
+      }
+      statementDetails.open = snapshot.statementOpen;
+      if (budgetDetails) budgetDetails.open = snapshot.budgetOpen;
+      if (goalDetails) goalDetails.open = snapshot.goalOpen;
+      if (offersDetails) offersDetails.open = snapshot.offersOpen === true;
+    };
+    sharing = mountScenarioSharing(root, mode as CalculatorMode, {
+      signature: () => JSON.stringify(captureInputs()),
+      report: message => updateExamplePanel(message),
+      read: () => {
+        render();
+        if (!validSharedView()) throw new Error('Correct the open comparisons.');
+        const panels = activePanels();
+        const inputs: SharedScenario['inputs'] = {};
+        for (const name of scenarioFields(mode as CalculatorMode, panels)) {
+          const input = field(name)!;
+          inputs[name] = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value;
+        }
+        return { version: 1, calculator: mode as CalculatorMode, inputs, panels };
+      },
+      load: scenario => {
+        const saved = captureInputs();
+        const incoming: PreviousInputs = { fields: scenario.inputs, statementOpen: !!scenario.inputs.payment, budgetOpen: scenario.panels.budget, goalOpen: scenario.panels.goal, offersOpen: scenario.panels.offers };
+        clearCalculationEvent();
+        importingScenario = true;
+        try {
+          applySnapshot(incoming);
+          render();
+          if (!validSharedView()) throw new Error('Invalid shared calculation.');
+        } catch {
+          applySnapshot(saved); render();
+          throw new Error('Invalid shared calculation.');
+        } finally { importingScenario = false; }
+        rememberPreviousInputs(saved); saveInputs();
+        set('example', 'Shared calculation');
+        updateExamplePanel('Shared calculation loaded. Targets remain previews until applied. Restore previous inputs returns to your saved plan.');
+      },
+    });
+  }
   // Enable inputs only after all submission handlers are installed. Without
   // JavaScript, native forms must not put loan values into a GET request.
   root.querySelectorAll<HTMLFormElement>('form').forEach(form => { form.inert = false; });

@@ -1,0 +1,14 @@
+<script is:inline>
+  (() => {
+    const capture = () => {
+      if (!location.hash.startsWith('#scenario=')) return;
+      window.financialCalcSharedHash = location.hash.length <= 8000 ? location.hash : '#scenario=invalid';
+      // Run before analytics: retain the incoming data only in memory and
+      // remove the fragment before any third-party tag reads the page URL.
+      try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
+      window.dispatchEvent(new Event('financial-calc-scenario'));
+    };
+    capture();
+    window.addEventListener('hashchange', capture);
+  })();
+</script>
