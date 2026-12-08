@@ -532,6 +532,7 @@ function mountPlanner(root: HTMLElement) {
       renderGoal();
       offersComparison?.render();
     }
+    if (!importingScenario) sharing?.refresh();
   }
 
   form.addEventListener('submit', event => {
@@ -577,6 +578,7 @@ function mountPlanner(root: HTMLElement) {
   });
   root.querySelector('[data-reset]')?.addEventListener('click', () => {
     clearCalculationEvent();
+    sharing?.clearReceived();
     form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset(); statementDetails.open = false;
     if (budgetDetails) budgetDetails.open = false;
     if (goalDetails) goalDetails.open = false;
@@ -590,6 +592,7 @@ function mountPlanner(root: HTMLElement) {
       if (!previousInputs) return;
       clearCalculationEvent();
       const saved = previousInputs;
+      sharing?.clearReceived();
       offersForm?.reset();
       for (const input of inputElements()) {
         const stored = Object.prototype.hasOwnProperty.call(saved.fields, input.name) ? saved.fields[input.name] : undefined;
@@ -764,6 +767,15 @@ function mountPlanner(root: HTMLElement) {
   openRequestedSchedule();
   if (!compact) {
     const activePanels = () => ({ budget: budgetDetails?.open ?? false, goal: goalDetails?.open ?? false, offers: offersDetails?.open ?? false });
+    const collectScenario = (): SharedScenario => {
+      const panels = activePanels();
+      const inputs: SharedScenario['inputs'] = {};
+      for (const name of scenarioFields(mode as CalculatorMode, panels)) {
+        const input = field(name)!;
+        inputs[name] = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value;
+      }
+      return { version: 1, calculator: mode as CalculatorMode, inputs, panels };
+    };
     const validSharedView = () => !root.classList.contains('planner--invalid') && [
       [budgetDetails, '[data-budget-error]'],
       [goalDetails, mode === 'recast' ? '[data-recast-goal-error]' : '[data-goal-error]'],
@@ -783,17 +795,12 @@ function mountPlanner(root: HTMLElement) {
     };
     sharing = mountScenarioSharing(root, mode as CalculatorMode, {
       signature: () => JSON.stringify(captureInputs()),
+      current: collectScenario,
       report: message => updateExamplePanel(message),
       read: () => {
         render();
         if (!validSharedView()) throw new Error('Correct the open comparisons.');
-        const panels = activePanels();
-        const inputs: SharedScenario['inputs'] = {};
-        for (const name of scenarioFields(mode as CalculatorMode, panels)) {
-          const input = field(name)!;
-          inputs[name] = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value;
-        }
-        return { version: 1, calculator: mode as CalculatorMode, inputs, panels };
+        return collectScenario();
       },
       load: scenario => {
         const saved = captureInputs();
@@ -810,7 +817,7 @@ function mountPlanner(root: HTMLElement) {
         } finally { importingScenario = false; }
         rememberPreviousInputs(saved); saveInputs();
         set('example', 'Shared calculation');
-        updateExamplePanel('Shared calculation loaded. Targets remain previews until applied. Restore previous inputs returns to your saved plan.');
+        updateExamplePanel('');
       },
     });
   }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeScenario, encodeScenario, scenarioFields, maxScenarioLength } from '../src/lib/scenario-link.ts';
+import { decodeScenario, encodeScenario, scenarioFields, maxScenarioLength, scenarioIdentity } from '../src/lib/scenario-link.ts';
 import type { CalculatorMode, SharedScenario } from '../src/lib/scenario-link.ts';
 
 const make = (calculator: CalculatorMode, panels = { budget: false, goal: false, offers: false }): SharedScenario => ({
@@ -70,4 +70,25 @@ test('closed panels cannot carry hidden comparison settings', () => {
   const scenario = make('refinance');
   assert.throws(() => decodeScenario(raw({ ...scenario, inputs: { ...scenario.inputs, offeraRate: '5.5' } }), 'refinance'));
   assert.throws(() => decodeScenario(raw({ ...scenario, panels: { ...scenario.panels, offers: true } }), 'refinance'));
+});
+
+test('shared reference identity normalizes numeric spelling without changing checkbox meaning', () => {
+  const original = make('refinance');original.inputs.balance = '350000.00';original.inputs.rate = '6.500';
+  const current = { ...original, inputs: { ...original.inputs, balance: '3.5e5', rate: '6.5' } };
+  assert.equal(scenarioIdentity(original), scenarioIdentity(current));
+  assert.notEqual(scenarioIdentity(original), scenarioIdentity({ ...current, inputs: { ...current.inputs, financeFees: true } }));
+});
+
+test('shared reference distinguishes blank or invalid amounts and actual edits from the original', () => {
+  const original = make('extra');original.inputs.extra = '0';original.inputs.payment = '';
+  for (const value of ['1', '', 'NaN', 'Infinity']) assert.notEqual(scenarioIdentity(original), scenarioIdentity({ ...original, inputs: { ...original.inputs, extra: value } }));
+  assert.notEqual(scenarioIdentity(original), scenarioIdentity({ ...original, inputs: { ...original.inputs, payment: '0' } }));
+});
+
+test('shared reference compares included comparisons while ignoring closed-panel defaults', () => {
+  const original = make('recast');
+  assert.equal(scenarioIdentity(original), scenarioIdentity({ ...original, inputs: { ...original.inputs, targetPayment: '2000' } }));
+  const withGoal = make('recast', { budget: false, goal: true, offers: false });
+  assert.notEqual(scenarioIdentity(original), scenarioIdentity(withGoal));
+  assert.notEqual(scenarioIdentity(withGoal), scenarioIdentity({ ...withGoal, inputs: { ...withGoal.inputs, targetPayment: '2000' } }));
 });

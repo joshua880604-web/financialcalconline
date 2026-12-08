@@ -66,3 +66,15 @@ export function decodeScenario(hash: string, expectedMode: CalculatorMode): Shar
   try { return validate(JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/'))), expectedMode); }
   catch { throw invalid(); }
 }
+
+// Compare the included calculation, rather than numeric spelling or unrelated
+// closed-panel defaults. Blank optional values remain distinct from zero.
+export function scenarioIdentity(scenario: SharedScenario): string {
+  return JSON.stringify([
+    scenario.version, scenario.calculator, scenario.panels.budget, scenario.panels.goal, scenario.panels.offers,
+    scenarioFields(scenario.calculator, scenario.panels).map(key => {
+      const value = scenario.inputs[key];
+      return [key, typeof value === 'boolean' || value === '' ? value : Number.isFinite(Number(value)) ? Number(value) : ['invalid', value]];
+    }),
+  ]);
+}

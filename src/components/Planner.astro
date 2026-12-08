@@ -8,6 +8,7 @@ import ExtraPaymentFunding from './ExtraPaymentFunding.astro';
 import RecastPaymentGoal from './RecastPaymentGoal.astro';
 import RefinanceOffers from './RefinanceOffers.astro';
 import ScenarioShare from './ScenarioShare.astro';
+import ReceivedScenario from './ReceivedScenario.astro';
 interface Props { mode: 'recast' | 'extra' | 'refinance'; compact?: boolean; }
 const { mode, compact = false } = Astro.props;
 const payment = monthlyPayment(350000, 6.5, 300);
@@ -24,6 +25,7 @@ const initial = {
 ---
 <section class:list={['planner', `planner--${mode}`, { 'planner--compact': compact }]} data-planner data-mode={mode} data-compact={compact} aria-label="Mortgage calculator">
   <p class="calculator-availability" data-calculator-availability role="status">Enable JavaScript to enter your own numbers. You can read the <a href={compact ? appPath('/methodology/') : `#${mode}-examples`}>{compact ? 'calculation guide' : 'worked examples below'}</a>.</p>
+  {!compact && <ReceivedScenario mode={mode} />}
   {compact && <div class="preview-tabs"><span>Mortgage recast</span><a href={appPath('/mortgage/extra-payments/')}>Extra payments</a><a href={appPath('/mortgage/refinance-break-even/')}>Refinance</a></div>}
   <div class="planner-layout">
     <form class="loan-form" novalidate inert>

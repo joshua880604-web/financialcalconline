@@ -1,4 +1,4 @@
-type CalculatorEvent = 'calculator_start' | 'calculation_complete' | 'example_load' | 'payoff_goal_apply' | 'recast_goal_apply' | 'refinance_offer_compare' | 'refinance_offer_apply' | 'csv_download' | 'scenario_share' | 'scenario_load';
+type CalculatorEvent = 'calculator_start' | 'calculation_complete' | 'example_load' | 'payoff_goal_apply' | 'recast_goal_apply' | 'refinance_offer_compare' | 'refinance_offer_apply' | 'csv_download' | 'scenario_share' | 'scenario_load' | 'scenario_restore';
 type DownloadType = 'schedule' | 'cash_budget' | 'offer_comparison';
 
 declare global {

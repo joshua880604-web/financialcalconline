@@ -1,0 +1,25 @@
+---
+interface Props { mode: 'recast' | 'extra' | 'refinance'; }
+const { mode } = Astro.props;
+---
+<section class="received-scenario" data-shared-view hidden aria-labelledby={`${mode}-received-heading`}>
+  <div>
+    <h2 id={`${mode}-received-heading`} tabindex="-1">Opened from a shared calculation</h2>
+    <p data-shared-original></p>
+    <p data-shared-plan></p>
+    <p data-shared-included></p>
+    <p class="received-state" data-shared-state role="status"></p>
+  </div>
+  <button class="button button--outline" type="button" data-shared-revert disabled>Return to shared calculation</button>
+  <p class="received-note">Return restores the inputs and included comparisons from this link. Restore previous inputs brings back your earlier saved plan. Targets remain previews until applied.</p>
+</section>
+<style>
+  .received-scenario { margin: 20px; padding: 18px 20px; border: 1px solid #dce4ef; border-radius: 6px; background: #f1f4fc; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 22px; align-items: start; }
+  h2 { font-size: 15px; line-height: 1.6; font-weight: 500; }
+  p { font-size: 12px; line-height: 1.8; color: var(--muted); margin-top: 7px; overflow-wrap: anywhere; }
+  .received-state { color: var(--ink); }
+  .received-note { grid-column: 1 / -1; margin-top: 0; font-size: 11px; }
+  button { min-height: 44px; font-size: 11px; }
+  button:disabled { color: var(--muted); background: #f8fafc; cursor: default; }
+  @media (max-width: 760px) { .received-scenario { grid-template-columns: minmax(0, 1fr); padding: 16px; margin: 16px; gap: 12px; } button { justify-self: start; } }
+</style>
