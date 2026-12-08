@@ -92,3 +92,24 @@ test('shared reference compares included comparisons while ignoring closed-panel
   assert.notEqual(scenarioIdentity(original), scenarioIdentity(withGoal));
   assert.notEqual(scenarioIdentity(withGoal), scenarioIdentity({ ...withGoal, inputs: { ...withGoal.inputs, targetPayment: '2000' } }));
 });
+
+test('version-two extra-payment links carry an open timing budget while legacy links still round-trip unchanged', () => {
+  const legacy = make('extra');
+  assert.deepEqual(decodeScenario(encodeScenario(legacy), 'extra'), legacy);
+  const scenario: SharedScenario = { ...legacy, version: 2, panels: { ...legacy.panels, timing: true }, inputs: { ...legacy.inputs, timingBudget: '2400.01' } };
+  assert.deepEqual(decodeScenario(encodeScenario(scenario), 'extra'), scenario);
+  assert.notEqual(scenarioIdentity(scenario), scenarioIdentity({ ...scenario, inputs: { ...scenario.inputs, timingBudget: '2401' } }));
+});
+
+test('timing links enforce version, mode, panel and complete allowed fields', () => {
+  const legacy = make('extra');
+  const scenario: SharedScenario = { ...legacy, version: 2, panels: { ...legacy.panels, timing: true }, inputs: { ...legacy.inputs, timingBudget: '2400' } };
+  for (const value of [
+    { ...scenario, version: 1 }, { ...scenario, version: 3 },
+    { ...scenario, panels: { ...scenario.panels, timing: false } },
+    { ...scenario, inputs: legacy.inputs }, { ...scenario, inputs: { ...scenario.inputs, email: 'private@example.com' } },
+  ]) assert.throws(() => decodeScenario(raw(value), 'extra'));
+  assert.throws(() => decodeScenario(raw({ ...scenario, calculator: 'recast' }), 'recast'));
+  assert.throws(() => decodeScenario(raw({ ...scenario, calculator: 'refinance' }), 'refinance'));
+  assert.throws(() => decodeScenario(raw({ ...legacy, inputs: { ...legacy.inputs, timingBudget: '2400' } }), 'extra'));
+});

@@ -1,9 +1,9 @@
 export type CalculatorMode = 'recast' | 'extra' | 'refinance';
 export interface SharedScenario {
-  version: 1;
+  version: 1 | 2;
   calculator: CalculatorMode;
   inputs: Record<string, string | boolean>;
-  panels: { budget: boolean; goal: boolean; offers: boolean };
+  panels: { budget: boolean; goal: boolean; offers: boolean; timing?: boolean };
 }
 
 export const scenarioPrefix = '#scenario=';
@@ -26,15 +26,18 @@ export function scenarioFields(mode: CalculatorMode, panels: SharedScenario['pan
     ...(panels.budget ? [...budgetFields, ...(mode === 'recast' ? [] : ['budgetRecastFee', 'budgetRecastExtra'])] : []),
     ...(panels.goal ? mode === 'recast' ? ['targetPayment'] : ['goalYears', 'goalMonths'] : []),
     ...(panels.offers ? offerFields : []),
+    ...(mode === 'extra' && panels.timing ? ['timingBudget'] : []),
   ];
 }
 
 function validate(value: unknown, expectedMode: CalculatorMode): SharedScenario {
-  if (!record(value) || !exactKeys(value, ['version', 'calculator', 'inputs', 'panels']) || value.version !== 1 || value.calculator !== expectedMode) throw invalid();
-  if (!Object.hasOwn(mainFields, expectedMode) || !record(value.inputs) || !record(value.panels) || !exactKeys(value.panels, ['budget', 'goal', 'offers'])) throw invalid();
+  if (!record(value) || !exactKeys(value, ['version', 'calculator', 'inputs', 'panels']) || ![1, 2].includes(value.version as number) || value.calculator !== expectedMode) throw invalid();
+  const hasTiming = value.version === 2;
+  if (!Object.hasOwn(mainFields, expectedMode) || !record(value.inputs) || !record(value.panels) || !exactKeys(value.panels, hasTiming ? ['budget', 'goal', 'offers', 'timing'] : ['budget', 'goal', 'offers'])) throw invalid();
   const panels = value.panels;
+  if (hasTiming && (expectedMode !== 'extra' || panels.timing !== true)) throw invalid();
   if (Object.values(panels).some(flag => typeof flag !== 'boolean') || (expectedMode === 'refinance' && panels.goal) || (expectedMode !== 'refinance' && panels.offers)) throw invalid();
-  const flags = { budget: panels.budget as boolean, goal: panels.goal as boolean, offers: panels.offers as boolean };
+  const flags = { budget: panels.budget as boolean, goal: panels.goal as boolean, offers: panels.offers as boolean, ...(hasTiming ? { timing: true } : {}) };
   const fields = scenarioFields(expectedMode, flags);
   if (!exactKeys(value.inputs, fields)) throw invalid();
   const inputs: SharedScenario['inputs'] = {};
@@ -49,7 +52,7 @@ function validate(value: unknown, expectedMode: CalculatorMode): SharedScenario 
     }
     inputs[key] = input;
   }
-  return { version: 1, calculator: expectedMode, inputs, panels: flags };
+  return { version: hasTiming ? 2 : 1, calculator: expectedMode, inputs, panels: flags };
 }
 
 export function encodeScenario(scenario: SharedScenario): string {
@@ -71,7 +74,7 @@ export function decodeScenario(hash: string, expectedMode: CalculatorMode): Shar
 // closed-panel defaults. Blank optional values remain distinct from zero.
 export function scenarioIdentity(scenario: SharedScenario): string {
   return JSON.stringify([
-    scenario.version, scenario.calculator, scenario.panels.budget, scenario.panels.goal, scenario.panels.offers,
+    scenario.version, scenario.calculator, scenario.panels.budget, scenario.panels.goal, scenario.panels.offers, scenario.panels.timing === true,
     scenarioFields(scenario.calculator, scenario.panels).map(key => {
       const value = scenario.inputs[key];
       return [key, typeof value === 'boolean' || value === '' ? value : Number.isFinite(Number(value)) ? Number(value) : ['invalid', value]];

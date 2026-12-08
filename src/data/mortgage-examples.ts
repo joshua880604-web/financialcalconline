@@ -15,6 +15,7 @@ export const extraExampleInputs = {
   'monthly-500': { ...extraBase, extra: 500 },
   'spread-2400': { ...extraBase, extra: 200 },
   'annual-2400': { ...extraBase, annual: 2400 },
+  'annual-2400-start': { ...extraBase, annual: 2400, annualMonth: 1 },
   'one-yearly-month-1': { ...extraBase, annual: onePayment, annualMonth: 1 },
   'one-yearly-month-12': { ...extraBase, annual: onePayment, annualMonth: 12 },
   'lump-now': { ...extraBase, lump: 10000, lumpMonth: 1 },

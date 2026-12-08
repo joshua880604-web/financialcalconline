@@ -45,7 +45,7 @@ export function mountScenarioSharing(root: HTMLElement, mode: CalculatorMode, ho
         ? `Original extras: ${money(Number(original.extra), 2)}/mo, ${money(Number(original.annual), 2)} yearly from month ${Number(original.annualMonth)}, ${money(Number(original.lump), 2)} once in month ${Number(original.lumpMonth)}.`
         : `Original main offer: ${Number(original.newRate)}% for ${duration(Math.round(Number(original.newYears) * 12))}, ${money(Number(original.fees), 2)} costs ${original.financeFees ? 'financed' : 'paid upfront'}; ${duration(Math.round(Number(original.holdYears) * 12))} holding period.`;
     root.querySelector<HTMLElement>('[data-shared-plan]')!.textContent = plan;
-    const included = [received.panels.goal ? mode === 'recast' ? 'payment target' : 'payoff target' : '', received.panels.budget ? 'cash budget' : '', received.panels.offers ? 'two refinance offers' : ''].filter(Boolean);
+    const included = [received.panels.goal ? mode === 'recast' ? 'payment target' : 'payoff target' : '', received.panels.budget ? 'cash budget' : '', received.panels.offers ? 'two refinance offers' : '', received.panels.timing ? `payment timing with ${money(Number(original.timingBudget), 2)} annual budget` : ''].filter(Boolean);
     root.querySelector<HTMLElement>('[data-shared-included]')!.textContent = included.length ? `Included comparisons: ${included.join(', ')}.` : 'Main calculation only.';
     receivedState.textContent = changed ? 'Your current inputs or included comparisons differ from the shared calculation.' : 'You are viewing the original shared inputs.';
     revert.disabled = !changed;

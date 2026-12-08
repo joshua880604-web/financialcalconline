@@ -1,0 +1,57 @@
+---
+import { appPath } from '../lib/paths';
+---
+<details id="extra-payment-timing" class="payment-timing" data-payment-timing>
+  <summary>Compare monthly vs. yearly extras<span aria-hidden="true">+</span></summary>
+  <div class="timing-body">
+    <p class="timing-intro">Compare monthly and yearly payments using one annual extra budget and your mortgage above. Your main plan stays in place until you apply an arrangement.</p>
+    <form data-timing-form novalidate inert>
+      <label class="field timing-field">Annual extra-principal budget<div class="input-wrap"><span>$</span><input name="timingBudget" type="number" min="0" max="12000000" step="0.01" value="2400" required inputmode="decimal" aria-describedby="extra-timing-budget-help" /></div></label>
+      <p class="timing-note" id="extra-timing-budget-help">The budget repeats every 12 payment months until payoff. A single one-time cash amount is a different comparison.</p>
+      <div class="timing-actions"><button class="button button--dark" type="submit">Compare payment timing</button><button class="text-button" type="button" data-timing-download disabled>Download timing comparison ↓</button></div>
+      <p class="form-error" data-timing-error role="alert" hidden></p>
+    </form>
+    <div data-timing-output hidden>
+      <p class="timing-summary" data-timing-summary role="status"></p>
+      <p class="timing-note" data-timing-allocation></p>
+      <p class="timing-scroll-note">Scroll across to compare every amount. Apply a row to inspect its full repayment schedule above.</p>
+      <div class="table-scroll timing-table" role="region" aria-label="Extra-payment timing at the same annual budget" tabindex="0"><table>
+        <caption class="sr-only">No extras versus monthly, first-month yearly and twelfth-month yearly extras. All use the same mortgage.</caption>
+        <thead><tr><th scope="col">Payment arrangement</th><th scope="col">Future interest</th><th scope="col">Interest saved</th><th scope="col">Paid off in</th><th scope="col">First 12 months paid</th><th scope="col">Largest first-year payment</th><th scope="col">Extra principal through payoff</th><th scope="col">Use this arrangement</th></tr></thead>
+        <tbody data-timing-rows></tbody>
+      </table></div>
+      <p class="timing-note" data-timing-status role="status" hidden></p>
+    </div>
+    <p class="timing-note timing-assumptions">These previews use only the current balance, rate, remaining term or statement P&amp;I. Your main plan's monthly, yearly and one-time extras are replaced when you apply a row. Earlier yearly payments need that cash available then. Extras stop at payoff and the last payment is capped, so lifetime extra principal can differ despite the same annual plan. P&amp;I only; monthly interest and cent rounding, with no escrow, fees, penalties or investment returns. Restore previous inputs returns to your earlier saved plan. <a href={appPath('/methodology/#extra-payment-timing')}>Timing assumptions and rounding</a>.</p>
+  </div>
+</details>
+
+<style>
+  .payment-timing { margin-top: 25px; border: 1px solid var(--line); border-radius: 7px; background: #fafbfd; }
+  summary { padding: 20px; color: var(--ink); font-size: var(--text-body); font-weight: 500; }
+  .timing-body { padding: 0 20px 22px; }
+  .timing-intro, .timing-summary { color: var(--muted); font-size: var(--text-body); line-height: 1.8; max-width: 900px; }
+  form { margin-top: 20px; }
+  .timing-field { max-width: 330px; }
+  .timing-note, .timing-scroll-note { font-size: var(--text-small); line-height: 1.8; color: var(--muted); max-width: 950px; margin-top: 12px; }
+  .timing-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 18px; }
+  .timing-actions .button { min-height: 44px; }
+  [data-timing-output] { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 22px; }
+  .timing-summary { color: var(--ink); }
+  .timing-table { margin-top: 16px; border: 1px solid var(--line); border-radius: 5px; background: white; }
+  table { min-width: 1100px; table-layout: fixed; }
+  thead th { white-space: normal; }
+  thead th:first-child { width: 170px; }
+  .timing-table :global(td) { white-space: normal; overflow-wrap: anywhere; }
+  .timing-table :global(th[scope="row"]) { min-width: 170px; max-width: 190px; white-space: normal; }
+  .timing-table :global(small) { display: block; margin-top: 5px; font-size: var(--text-small); color: var(--muted); line-height: 1.6; white-space: normal; }
+  .timing-table :global(button) { min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; color: var(--blue); background: white; font-size: var(--text-small); white-space: normal; }
+  .timing-table :global(tr[data-applied="true"] > *) { background: #eef2fc; }
+  .timing-table :global(button:disabled) { color: var(--muted); cursor: default; }
+  .timing-assumptions { margin-top: 18px; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+  .timing-table :global(tr > :first-child) { position: sticky; left: 0; z-index: 1; background: white; box-shadow: 1px 0 var(--line); }
+  .timing-table :global(thead > tr > :first-child) { background: #f8fafc; }
+  .timing-table :global(tr[data-applied="true"] > :first-child) { background: #eef2fc; }
+  @media (max-width: 480px) { summary { padding: 16px; } .timing-body { padding: 0 14px 18px; } thead th:first-child { width: 115px; } .timing-actions { align-items: flex-start; flex-direction: column; } }
+</style>

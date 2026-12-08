@@ -6,7 +6,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 <details class="scenario-share" id={`${mode}-share`} data-scenario-share data-page-url={pageUrl}>
   <summary>Share this calculation<span aria-hidden="true">+</span></summary>
   <div class="share-body">
-    <p>Reopen the current inputs and any open target, offer or cash-budget comparisons. Targets stay previews until applied; results recalculate when the link is opened.</p>
+    <p>Reopen the current inputs and any open target, offer, payment-timing or cash-budget comparisons. Comparisons stay previews until applied; results recalculate when the link is opened.</p>
     <p class="share-privacy" id={`${mode}-share-privacy`}>Calculation links contain the included loan amounts, rates and payments in readable form. Anyone with the link can view them. To share without your numbers, copy the page link.</p>
     <div class="share-actions">
       <button type="button" class="button button--primary" data-share-copy disabled aria-describedby={`${mode}-share-privacy`}>Copy calculation link</button>

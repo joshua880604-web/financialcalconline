@@ -28,7 +28,7 @@ const tools = {
   'extra-payments': {
     mode: 'extra' as const, title: 'Mortgage calculator with extra payments',
     seoTitle: 'Mortgage calculator with extra payments: payoff & examples',
-    description: 'Find the monthly extra for a payoff target, or compare monthly, yearly, and one-time mortgage payments. Includes amortization and reproducible examples.',
+    description: 'Compare monthly and yearly extras at the same annual budget, find extra for a payoff target, and inspect interest, cash needs, amortization and examples.',
     intro: 'See how extra principal changes your interest and payoff date. Compare monthly, yearly, and one-time payments with your current loan.',
     label: 'extra-payment', updatedOn: extraUpdatedOn, faqs: extraFaqs, sources: extraSources,
   },
@@ -48,7 +48,7 @@ const sections: [string, string][] = [
   ['calculator-comparison', 'Compare tools'], [`${tool.mode}-faq`, 'FAQs'], [`${tool.mode}-sources`, 'Sources & checks'],
 ];
 if (tool.mode === 'extra') {
-  sections.splice(1, 0, ['extra-payment-funding', 'Cash timing'], ['extra-payoff-target', 'Payoff target']);
+  sections.splice(1, 0, ['extra-payment-funding', 'Cash timing'], ['extra-payment-timing', 'Monthly vs. yearly'], ['extra-payoff-target', 'Payoff target']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples'), 0, ['extra-amortization', 'Read the amortization table']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-examples') + 1, 0, ['extra-one-payment-year', 'One extra payment a year']);
   sections.splice(sections.findIndex(([id]) => id === 'extra-servicer'), 0, ['extra-biweekly-timing', 'Monthly vs. biweekly']);

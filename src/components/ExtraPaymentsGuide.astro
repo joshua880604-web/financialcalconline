@@ -5,6 +5,7 @@ import { extraWorkedExample } from '../lib/worked-examples';
 import { extraExampleInputs } from '../data/mortgage-examples';
 import { extraSources } from '../data/extra-content';
 import PaymentFrequencyGuide from './PaymentFrequencyGuide.astro';
+import { paymentFunding } from '../lib/payment-funding';
 import '../styles/topic-guide.css';
 const base = extraExampleInputs['monthly-200'];
 const monthlyOptions = (['monthly-100', 'monthly-200', 'monthly-500'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
@@ -13,7 +14,7 @@ const scheduleExample = monthlyOptions[1];
 const sampleRows = [scheduleExample.plan.rows[0], scheduleExample.plan.rows[11], scheduleExample.plan.rows[scheduleExample.plan.rows.length - 1]];
 const firstRow = sampleRows[0];
 const lastRow = sampleRows[2];
-const annualOptions = (['spread-2400', 'annual-2400'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
+const annualOptions = (['spread-2400', 'annual-2400-start', 'annual-2400'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const onePaymentOptions = (['one-yearly-month-1', 'one-yearly-month-12'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const lumpOptions = (['lump-now', 'lump-later'] as const).map(id => ({ id, input: extraExampleInputs[id], ...extraWorkedExample(extraExampleInputs[id]) }));
 const source = (id: string) => extraSources.find(item => item.id === id)!;
@@ -98,11 +99,12 @@ const source = (id: string) => extraSources.find(item => item.id === id)!;
 
     <article id="extra-example-yearly" class="worked-example">
       <div class="example-heading"><h3>The same planned $2,400 a year, paid at different times</h3></div>
-      <p>Compare {money(annualOptions[0].input.extra)} each month with {money(annualOptions[1].input.annual)} in month 12 and every 12 months afterward. Both plans budget the same annual extra while the loan remains outstanding; payments are capped when the loan is paid off.</p>
-      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="spread-2400" data-example-label="Annual budget spread monthly">Load $200 monthly</button><button type="button" class="button button--outline" data-planner-example="annual-2400" data-example-label="Year-end extra-payment example">Load $2,400 yearly</button></div>
+      <p>Compare {money(annualOptions[0].input.extra)} each month with {money(annualOptions[1].input.annual)} every 12 payment months, first in month 1 or month 12. All three plan the same annual extra while the loan remains outstanding. Money must be available at its scheduled payment time, and payments stop at payoff.</p>
+      <div class="example-actions"><button type="button" class="button button--outline" data-planner-example="spread-2400" data-example-label="Annual budget spread monthly">Load $200 monthly</button><button type="button" class="button button--outline" data-planner-example="annual-2400-start" data-example-label="First-month yearly extra-payment example">Load $2,400 from month 1</button><button type="button" class="button button--outline" data-planner-example="annual-2400" data-example-label="Year-end extra-payment example">Load $2,400 from month 12</button><a href="#extra-payment-timing">Compare your own annual budget</a></div>
       <p class="scroll-note">Scroll across the table to compare every figure.</p>
-      <div class="table-scroll example-table" role="region" aria-label="Monthly versus yearly extra-payment worked example" tabindex="0"><table><caption class="sr-only">A planned 2400-dollar annual extra budget, paid monthly versus at year end</caption><thead><tr><th scope="col">Payment timing</th><th scope="col">Monthly extra</th><th scope="col">Yearly extra</th><th scope="col">Paid off in</th><th scope="col">Future interest</th></tr></thead><tbody>{annualOptions.map(option => <tr data-example-row={option.id}><th scope="row">{option.input.annual ? 'Month 12, then yearly' : 'Every month'}</th><td>{money(option.input.extra, 2)}</td><td>{money(option.input.annual, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{money(option.plan.interest, 2)}</td></tr>)}</tbody></table></div>
-      <p class="example-takeaway">Spreading this annual budget across the monthly payments saves {money(annualOptions[1].plan.interest - annualOptions[0].plan.interest, 2)} more interest than waiting until the end of each year. Principal is reduced earlier in the year. A lump sum available at the start of the year would have different timing again.</p>
+      <div class="table-scroll example-table" role="region" aria-label="Monthly versus yearly extra-payment worked example" tabindex="0"><table class="table--six"><caption class="sr-only">A planned 2400-dollar annual extra budget, paid monthly or yearly from month 1 or month 12</caption><thead><tr><th scope="col">Payment timing</th><th scope="col">Monthly extra</th><th scope="col">Yearly extra</th><th scope="col">Paid off in</th><th scope="col">Future interest</th><th scope="col">Extra principal through payoff</th></tr></thead><tbody>{annualOptions.map(option => <tr data-example-row={option.id}><th scope="row">{option.input.annual ? `Month ${option.input.annualMonth}, then yearly` : 'Every month'}</th><td>{money(option.input.extra, 2)}</td><td>{money(option.input.annual, 2)}</td><td>{duration(option.plan.rows.length)}</td><td>{money(option.plan.interest, 2)}</td><td>{money(paymentFunding(option.plan).extraThroughPayoff, 2)}</td></tr>)}</tbody></table></div>
+      <p class="example-takeaway">Spreading this annual budget monthly saves {money(annualOptions[2].plan.interest - annualOptions[0].plan.interest, 2)} more interest than waiting until month 12 each year. Paying the yearly amount from month 1 saves {money(annualOptions[0].plan.interest - annualOptions[1].plan.interest, 2)} more than the monthly arrangement, with a larger first-month payment. The same planned annual budget can produce different lifetime extra principal because each schedule stops at payoff.</p>
+      <p class="example-note">This is a repeating annual budget, not a single $2,400 fund spread over one year only. The model does not value cash reserves or other uses of the money. Use <a href="#extra-payment-timing">the timing comparison</a> to see first-year cash needs and the largest payment for your own budget.</p>
     </article>
 
     <article id="extra-example-lump" class="worked-example">

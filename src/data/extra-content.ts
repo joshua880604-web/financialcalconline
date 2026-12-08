@@ -57,8 +57,8 @@ export const extraFaqs = [
   },
   {
     q: 'Is it better to pay extra monthly or once a year?',
-    related: { href: '#extra-example-yearly', label: 'Compare monthly and yearly payment timing' },
-    a: 'Compare the same annual extra amount and the actual timing. In the monthly-interest model, $200 paid each month reduces principal earlier than $2,400 paid at the end of each year, so it saves more interest. A yearly payment at the beginning of the year is a different timing comparison. Cash availability, other debt, and investment returns are outside this calculation.',
+    related: { href: '#extra-payment-timing', label: 'Compare your annual budget at three payment timings' },
+    a: 'It depends on when the yearly amount is available and paid. Compare monthly extras with a yearly amount first paid in month 1 or month 12 using the same annual plan. In the monthly-interest model, spreading $2,400 across the year saves more interest than waiting until month 12; having $2,400 available for month 1 each year reduces principal earlier again. The timing comparison also shows first-year payments, the largest payment and actual extra principal through payoff. The annual budget repeats until payoff; it is not one single cash amount used only once. Cash reserves, other debt and investment returns are outside the calculation.',
   },
   {
     q: 'Should I designate an extra payment as principal or escrow?',

@@ -4,6 +4,7 @@ import { duration, money, payoffDate } from './format';
 import { mortgageExampleInputs } from '../data/mortgage-examples';
 import { trackCalculatorEvent } from './analytics';
 import { mountRefinanceOffers } from './refinance-offer-ui';
+import { mountExtraPaymentTiming } from './extra-payment-timing-ui';
 import { netTransactionCosts } from './refinance-offers';
 import { paymentFunding } from './payment-funding';
 import { focusFormError, showFormFieldErrors } from './form-validation';
@@ -104,6 +105,9 @@ function mountPlanner(root: HTMLElement) {
   const offersForm = root.querySelector<HTMLFormElement>('[data-offers-form]');
   const offersDetails = root.querySelector<HTMLDetailsElement>('[data-offer-comparison]');
   let offersComparison: ReturnType<typeof mountRefinanceOffers> = null;
+  const timingForm = root.querySelector<HTMLFormElement>('[data-timing-form]');
+  const timingDetails = root.querySelector<HTMLDetailsElement>('[data-payment-timing]');
+  let timingComparison: ReturnType<typeof mountExtraPaymentTiming> = null;
   const statementDetails = root.querySelector<HTMLDetailsElement>('[data-statement]')!;
   const scheduleDetails = root.querySelector<HTMLDetailsElement>('.schedule-details');
   const scheduleTable = root.querySelector<HTMLElement>('[data-schedule]');
@@ -133,7 +137,7 @@ function mountPlanner(root: HTMLElement) {
     if (!root.classList.contains('planner--invalid')) trackCalculatorEvent('calculation_complete', mode, compact);
   };
 
-  const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name) || goalForm?.elements.namedItem(name) || offersForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
+  const field = (name: string) => (form.elements.namedItem(name) || budgetForm?.elements.namedItem(name) || goalForm?.elements.namedItem(name) || offersForm?.elements.namedItem(name) || timingForm?.elements.namedItem(name)) as HTMLInputElement | HTMLSelectElement | null;
   const value = (name: string, fallback = 0) => field(name)?.value.trim() ? Number(field(name)!.value) : fallback;
   const set = (name: string, text: string) => { const element = root.querySelector(`[data-${name}]`); if (element) element.textContent = text; };
   const setTone = (name: string, tone: 'positive' | 'neutral' | 'caution') => {
@@ -147,10 +151,11 @@ function mountPlanner(root: HTMLElement) {
     budgetOpen: boolean;
     goalOpen: boolean;
     offersOpen?: boolean;
+    timingOpen?: boolean;
   }
   const previousInputsKey = `financial-calc:before-example:${mode}`;
   let previousInputs: PreviousInputs | null = null;
-  const inputElements = () => [...Array.from(form.elements), ...Array.from(budgetForm?.elements || []), ...Array.from(goalForm?.elements || []), ...Array.from(offersForm?.elements || [])]
+  const inputElements = () => [...Array.from(form.elements), ...Array.from(budgetForm?.elements || []), ...Array.from(goalForm?.elements || []), ...Array.from(offersForm?.elements || []), ...Array.from(timingForm?.elements || [])]
     .filter((input): input is HTMLInputElement | HTMLSelectElement => (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) && !!input.name);
   function savedInputs(key: string): SavedInputs {
     try { return JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch { return {}; }
@@ -169,6 +174,7 @@ function mountPlanner(root: HTMLElement) {
     if (budgetDetails) budgetDetails.open = saved.budgetOpen === true;
     if (goalDetails) goalDetails.open = saved.goalOpen === true || goalRequested;
     if (offersDetails) offersDetails.open = saved.offersOpen === true || window.location.hash === `#${offersDetails.id}`;
+    if (timingDetails) timingDetails.open = saved.timingOpen === true || window.location.hash === `#${timingDetails.id}`;
     if (Object.keys(saved).length) set('example', 'Saved numbers');
   } catch { /* The calculator also works when browser storage is unavailable. */ }
 
@@ -178,7 +184,8 @@ function mountPlanner(root: HTMLElement) {
       if (saved && saved.fields && typeof saved.fields === 'object' && !Array.isArray(saved.fields)
         && Object.values(saved.fields).every(value => typeof value === 'string' || typeof value === 'boolean')
         && [saved.statementOpen, saved.budgetOpen, saved.goalOpen].every(value => typeof value === 'boolean')
-        && (saved.offersOpen === undefined || typeof saved.offersOpen === 'boolean')) previousInputs = saved;
+        && (saved.offersOpen === undefined || typeof saved.offersOpen === 'boolean')
+        && (saved.timingOpen === undefined || typeof saved.timingOpen === 'boolean')) previousInputs = saved;
     } catch { /* Recovery still works in memory when storage is unavailable. */ }
   }
 
@@ -198,6 +205,7 @@ function mountPlanner(root: HTMLElement) {
       fields: Object.fromEntries(inputElements().map(input => [input.name, input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value])),
       statementOpen: statementDetails.open, budgetOpen: budgetDetails?.open ?? false, goalOpen: goalDetails?.open ?? false,
       offersOpen: offersDetails?.open ?? false,
+      timingOpen: timingDetails?.open ?? false,
     };
   }
 
@@ -224,6 +232,7 @@ function mountPlanner(root: HTMLElement) {
     if (budgetDetails) specific.budgetOpen = budgetDetails.open;
     if (goalDetails) specific.goalOpen = goalDetails.open;
     if (offersDetails) specific.offersOpen = offersDetails.open;
+    if (timingDetails) specific.timingOpen = timingDetails.open;
     try {
       sessionStorage.setItem('financial-calc:loan', JSON.stringify(shared));
       sessionStorage.setItem(`financial-calc:${mode}`, JSON.stringify(specific));
@@ -521,6 +530,7 @@ function mountPlanner(root: HTMLElement) {
       renderBudget();
       renderGoal();
       offersComparison?.render();
+      timingComparison?.render();
     } catch (caught) {
       error.textContent = caught instanceof Error ? caught.message : 'Check your loan details and try again.';
       error.hidden = false;
@@ -534,6 +544,7 @@ function mountPlanner(root: HTMLElement) {
       renderBudget();
       renderGoal();
       offersComparison?.render();
+      timingComparison?.render();
     }
     if (!importingScenario) sharing?.refresh();
   }
@@ -582,10 +593,11 @@ function mountPlanner(root: HTMLElement) {
   root.querySelector('[data-reset]')?.addEventListener('click', () => {
     clearCalculationEvent();
     sharing?.clearReceived();
-    form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset(); statementDetails.open = false;
+    form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset(); timingForm?.reset(); statementDetails.open = false;
     if (budgetDetails) budgetDetails.open = false;
     if (goalDetails) goalDetails.open = false;
     if (offersDetails) offersDetails.open = false;
+    if (timingDetails) timingDetails.open = false;
     if (!compact) clearPreviousInputs();
     updateExamplePanel('');
     set('example', 'Example numbers'); render();
@@ -597,6 +609,7 @@ function mountPlanner(root: HTMLElement) {
       const saved = previousInputs;
       sharing?.clearReceived();
       offersForm?.reset();
+      timingForm?.reset();
       for (const input of inputElements()) {
         const stored = Object.prototype.hasOwnProperty.call(saved.fields, input.name) ? saved.fields[input.name] : undefined;
         if (input instanceof HTMLInputElement && input.type === 'checkbox' && typeof stored === 'boolean') input.checked = stored;
@@ -606,6 +619,7 @@ function mountPlanner(root: HTMLElement) {
       if (budgetDetails) budgetDetails.open = saved.budgetOpen;
       if (goalDetails) goalDetails.open = saved.goalOpen;
       if (offersDetails) offersDetails.open = saved.offersOpen === true;
+      if (timingDetails) timingDetails.open = saved.timingOpen === true;
       clearPreviousInputs();
       render();
       set('example', 'Restored numbers');
@@ -619,7 +633,7 @@ function mountPlanner(root: HTMLElement) {
       if (!inputs) return;
       clearCalculationEvent();
       rememberPreviousInputs();
-      form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset();
+      form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset(); timingForm?.reset();
       for (const [name, savedValue] of Object.entries(inputs)) {
         const input = field(name);
         if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = savedValue === true;
@@ -629,6 +643,7 @@ function mountPlanner(root: HTMLElement) {
       if (budgetDetails) budgetDetails.open = inputs.budgetOpen === true;
       if (goalDetails) goalDetails.open = false;
       if (offersDetails) offersDetails.open = inputs.offersOpen === true;
+      if (timingDetails) timingDetails.open = false;
       render();
       trackCalculatorEvent('example_load', mode, compact);
       set('example', 'Worked example');
@@ -759,6 +774,29 @@ function mountPlanner(root: HTMLElement) {
     changeHoldingYears: years => { clearCalculationEvent(); field('holdYears')!.value = String(years); markUserNumbers(); render(); },
     persist: saveInputs, start: startCalculator,
   });
+  timingComparison = mountExtraPaymentTiming(root, {
+    loan: () => {
+      if (['balance', 'rate', 'years', 'payment'].some(name => !(field(name) as HTMLInputElement).checkValidity())) throw new Error('Check the current balance, rate, remaining term or statement P&I above.');
+      return currentLoan();
+    },
+    currentExtras: () => {
+      if (['extra', 'annual', 'annualMonth', 'lump', 'lumpMonth'].some(name => !(field(name) as HTMLInputElement).checkValidity())) return null;
+      return { extraMonthly: value('extra'), extraYearly: value('annual'), annualStartMonth: value('annualMonth'), lumpSum: value('lump'), lumpMonth: value('lumpMonth') };
+    },
+    apply: extras => {
+      clearCalculationEvent(); rememberPreviousInputs(); startCalculator();
+      field('extra')!.value = extras.extraMonthly.toFixed(2); field('annual')!.value = extras.extraYearly.toFixed(2);
+      field('annualMonth')!.value = String(extras.annualStartMonth); field('lump')!.value = '0'; field('lumpMonth')!.value = '1';
+      markUserNumbers(); render();
+      updateExamplePanel('Payment timing applied. Monthly, yearly and one-time extras were replaced. Restore previous inputs returns to your saved plan.');
+      recordCalculation();
+      const result = root.querySelector<HTMLElement>('.results')!;
+      result.tabIndex = -1; result.focus({ preventScroll: true });
+      result.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      return !root.classList.contains('planner--invalid');
+    },
+    persist: saveInputs, start: startCalculator,
+  });
   new ResizeObserver(() => drawChart(canvas, series)).observe(canvas.parentElement!);
   document.fonts.ready.then(() => {
     drawChart(canvas, series);
@@ -769,7 +807,7 @@ function mountPlanner(root: HTMLElement) {
   updateExamplePanel();
   openRequestedSchedule();
   if (!compact) {
-    const activePanels = () => ({ budget: budgetDetails?.open ?? false, goal: goalDetails?.open ?? false, offers: offersDetails?.open ?? false });
+    const activePanels = () => ({ budget: budgetDetails?.open ?? false, goal: goalDetails?.open ?? false, offers: offersDetails?.open ?? false, ...(timingDetails?.open ? { timing: true } : {}) });
     const collectScenario = (): SharedScenario => {
       const panels = activePanels();
       const inputs: SharedScenario['inputs'] = {};
@@ -777,15 +815,16 @@ function mountPlanner(root: HTMLElement) {
         const input = field(name)!;
         inputs[name] = input instanceof HTMLInputElement && input.type === 'checkbox' ? input.checked : input.value;
       }
-      return { version: 1, calculator: mode as CalculatorMode, inputs, panels };
+      return { version: panels.timing ? 2 : 1, calculator: mode as CalculatorMode, inputs, panels };
     };
     const validSharedView = () => !root.classList.contains('planner--invalid') && [
       [budgetDetails, '[data-budget-error]'],
       [goalDetails, mode === 'recast' ? '[data-recast-goal-error]' : '[data-goal-error]'],
       [offersDetails, '[data-offers-error]'],
+      [timingDetails, '[data-timing-error]'],
     ].every(([panel, selector]) => !(panel instanceof HTMLDetailsElement && panel.open) || root.querySelector<HTMLElement>(selector as string)?.hidden === true);
     const applySnapshot = (snapshot: PreviousInputs) => {
-      form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset();
+      form.reset(); budgetForm?.reset(); goalForm?.reset(); offersForm?.reset(); timingForm?.reset();
       for (const input of inputElements()) {
         const stored = snapshot.fields[input.name];
         if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = stored === true;
@@ -795,6 +834,7 @@ function mountPlanner(root: HTMLElement) {
       if (budgetDetails) budgetDetails.open = snapshot.budgetOpen;
       if (goalDetails) goalDetails.open = snapshot.goalOpen;
       if (offersDetails) offersDetails.open = snapshot.offersOpen === true;
+      if (timingDetails) timingDetails.open = snapshot.timingOpen === true;
     };
     sharing = mountScenarioSharing(root, mode as CalculatorMode, {
       signature: () => JSON.stringify(captureInputs()),
@@ -807,7 +847,7 @@ function mountPlanner(root: HTMLElement) {
       },
       load: scenario => {
         const saved = captureInputs();
-        const incoming: PreviousInputs = { fields: scenario.inputs, statementOpen: !!scenario.inputs.payment, budgetOpen: scenario.panels.budget, goalOpen: scenario.panels.goal, offersOpen: scenario.panels.offers };
+        const incoming: PreviousInputs = { fields: scenario.inputs, statementOpen: !!scenario.inputs.payment, budgetOpen: scenario.panels.budget, goalOpen: scenario.panels.goal, offersOpen: scenario.panels.offers, timingOpen: scenario.panels.timing === true };
         clearCalculationEvent();
         importingScenario = true;
         try {
